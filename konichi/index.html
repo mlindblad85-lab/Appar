@@ -55,7 +55,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 <header class="top wrap">
   <div class="row">
     <div class="brand"><div class="seal" aria-hidden="true">好日</div><div><h1>Kōnichi <span class="tsub">– en god dag</span></h1><p id="dateLine">&nbsp;</p></div></div>
-    <button class="gear" id="gear" aria-label="Inställningar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+    <div style="display:flex;gap:8px"><button class="gear" id="jrBtn" hidden aria-label="Vandringar" style="position:relative;font:400 20px/1 serif">道<i id="jrDot" style="position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--shu)"></i></button><button class="gear" id="gear" aria-label="Inställningar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
   </div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="idag" aria-selected="true">Idag</button>
@@ -628,12 +628,14 @@ function vIdag(){
   h+='</div>';
   if(S.jr&&JOUR[S.jr.id]){const J0=JOUR[S.jr.id],dn=jrDone();let dots='';for(let i=0;i<J0.len;i++)dots+=`<i class="${i<dn?'on':''}"></i>`;
     h+=`<div class="sheet"><div class="kick">Vandring</div><div class="day"><h3 class="serif" style="font-size:28px;font-weight:300">${J0.n}</h3><div class="kanji" style="font-size:20px">${J0.k}</div></div><div class="jdots ${J0.len>12?'many':''}">${dots}</div><p class="small mut">Dag ${Math.min(dn,J0.len)} av ${J0.len}. En missad dag gör bara vandringen en dag längre.</p><button class="link" data-act="jrstop">Avbryt vandringen</button></div>`}
-  else if(!S.jrAsked&&!P){let n=0;for(let y=startD();y<=ds;y=addD(y,1))if(doneOn(y))n++;if(n>=30){S.jrAsked=true;persist();setTimeout(()=>jrPick(n),600)}}
+  else if(!S.jrAsked&&!P&&jrEligible()){S.jrAsked=true;persist();setTimeout(()=>jrPick(1),600)}
   const mon=monOf(ds);h+='<div class="sheet"><div class="kick">Veckan</div><div class="week" style="margin-top:8px">';
   for(let i=0;i<7;i++){const x=addD(mon,i),td=typeDone(x),pl=dayType(x);h+=`<div class="${x===ds?'now':''}">${stroke(td||pl,!!td)}${esc(pl==='fix'?(fixOn(x)||{}).n||'Egen':DAY[pl].n)}<div class="dot"></div></div>`}
   $('v-idag').innerHTML=h+'</div></div>'}
 function sumLine(e){const r=Object.values(e.reps||{}).reduce((a,b)=>a+b,0);return[e.min?e.min+' min':'',r?nf(r)+' repetitioner':'',e.med?Math.round(e.med/60)+' min stillhet':''].filter(Boolean).join(' · ')}
-function jrPick(n){$('dlgC').innerHTML=`<div class="kick">Vandringar</div><h2 style="font-size:32px;font-weight:300;margin:4px 0 10px">${n?'Du har varit här i '+n+' dagar':'Välj din vandring'}</h2><p class="mut">${n?'Vill du ta nästa steg? En vandring är ett litet åtagande med en början och ett slut. När den är fullbordad får du ett sigill i din sigillbok.':'En vandring är ett litet åtagande med en början och ett slut. När den är fullbordad får du ett sigill i din sigillbok.'}</p>${Object.entries(JOUR).map(([k,j])=>`<div class="mem"><div><span class="nm">${j.n}</span> <span class="mut">${j.k}</span><div class="small mut">${j.d}</div></div><button class="bow" data-jr="${k}">Börja</button></div>`).join('')}<div class="row2"><button data-act="discard">Inte nu</button></div>`;$('dlg').hidden=false}
+function jrEligible(){let n=0;for(let y=startD();y<=today();y=addD(y,1))if(doneOn(y))n++;return n>=3&&addD(startD(),7)<=today()}
+function jrUI(){const b=$('jrBtn');if(!b)return;b.hidden=!(prof().done&&!S.jr&&jrEligible());$('jrDot').hidden=!!S.jrSeen}
+function jrPick(n){if(!n){S.jrSeen=true;persist()}$('dlgC').innerHTML=`<div class="kick">Vandringar</div><h2 style="font-size:32px;font-weight:300;margin:4px 0 10px">${n?'En vecka med Kōnichi':'Välj din vandring'}</h2><p class="mut">${n?'Vill du ta nästa steg? En vandring är ett litet åtagande med en början och ett slut. När den är fullbordad får du ett sigill i din sigillbok.':'En vandring är ett litet åtagande med en början och ett slut. När den är fullbordad får du ett sigill i din sigillbok.'}</p>${Object.entries(JOUR).map(([k,j])=>`<div class="mem"><div><span class="nm">${j.n}</span> <span class="mut">${j.k}</span><div class="small mut">${j.d}</div></div><button class="bow" data-jr="${k}">Börja</button></div>`).join('')}<div class="row2"><button data-act="discard">Inte nu</button></div><p class="small mut" style="margin-top:12px">Du hittar vandringarna när som helst under ikonen bredvid kugghjulet.</p>`;$('dlg').hidden=false;jrUI()}
 
 /* ---------- Sanghan ---------- */
 function vSanghaSB(){const ds=today();let h='<div class="sheet"><div class="kick">Sanghan</div><h2 style="font-size:34px;font-weight:300;margin:4px 0 8px">De som övar tillsammans</h2><p class="mut">Ingen tävling och inga placeringar. Här ser ni bara att ni finns och att stunden blev av. Det enda som delas är vilken sorts stund det var och var ni är på er vandring.</p>';
@@ -739,7 +741,7 @@ function vSet(){if(!D)D=JSON.parse(JSON.stringify(S.set));if(!PD)PD=JSON.parse(J
 function mix(k,v){const o=['s','r','q'].filter(x=>x!==k),rest=100-v,sum=D[o[0]]+D[o[1]]||1;let a=Math.round(D[o[0]]/sum*rest/5)*5;a=Math.max(5,Math.min(rest-5,a));D[k]=v;D[o[0]]=a;D[o[1]]=rest-a}
 
 function show(t){tab=t;if(t==='sangha')pullGroup();document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===t));['idag','sangha','stat','prog','set'].forEach(v=>$('v-'+v).hidden=v!==t);if(t!=='set'){D=null;if(prof().done)PD=null}render();window.scrollTo(0,0)}
-function render(){checkJr();vIdag();if(tab==='sangha')vSangha();if(tab==='stat')vStat();if(tab==='prog')vProg();if(tab==='set')vSet()}
+function render(){checkJr();vIdag();jrUI();if(tab==='sangha')vSangha();if(tab==='stat')vStat();if(tab==='prog')vProg();if(tab==='set')vSet()}
 
 /* ---------- Ljud ---------- */
 let AC=null,mute=false;
@@ -866,6 +868,7 @@ document.addEventListener('input',ev=>{const t=ev.target,d=t.dataset||{};
   if(PD&&d.fxm!=null)PD.fixed[+d.fxm].min=Math.max(5,Math.min(240,+t.value||45))});
 document.addEventListener('change',ev=>{const t=ev.target,d=t.dataset||{};if(t.id==='kg'){const v=parseFloat(t.value);if(v>0&&v<100){S.kg=v;persist()}}
   if(PD&&d.fxd!=null)PD.fixed[+d.fxd].d=+t.value;if(PD&&d.fxa!=null)PD.fixed[+d.fxa].auto=t.checked});
+$('jrBtn').onclick=()=>jrPick();
 $('gear').onclick=()=>show(tab==='set'?'idag':'set');
 $('bPause').onclick=()=>{if(!P)return;if(P.paused)resume();else{P.paused=Date.now();$('bPause').textContent='Fortsätt'}};
 $('bNext').onclick=()=>P&&go(1);
