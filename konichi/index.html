@@ -490,6 +490,7 @@ function quote(ds){const d=parse(ds),n=Math.floor(Date.UTC(d.getFullYear(),d.get
 const fresh=()=>({v:4,start:null,kg:12,tempo:{},log:{},noSwim:[],set:{...DEFSET},name:'',share:false,bows:{},prof:null,jr:null,stamps:[],br:{mane:'box',still:'calm',med:'res'},salt:Math.random().toString(36).slice(2,10)});
 function norm(o){const s=Object.assign(fresh(),o||{});s.set=Object.assign({...DEFSET},s.set||{});s.br=Object.assign({mane:'box',still:'calm',med:'res'},s.br||{});['bows','tempo','log'].forEach(k=>s[k]=s[k]||{});['noSwim','stamps'].forEach(k=>s[k]=s[k]||[]);
   if(!s.prof&&(s.start||Object.keys(s.log).length))s.prof={done:true,kropp:3,vary:true,fixed:[{d:0,n:'Simning',min:45,auto:true}]};
+  for(const k in s.log)if(s.log[k]&&s.log[k].note)delete s.log[k].note;
   for(const k in s.log)if(s.log[k].t==='swim'){s.log[k].t='fix';s.log[k].name=s.log[k].name||'Simning'}return s}
 
 const SBM=/github\.io$/.test(location.hostname),SBURL='https://zlmtmewpxsmbeifuarrr.supabase.co',SBKEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpsbXRtZXdweHNtYmVpZnVhcnJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NzI1MDEsImV4cCI6MjExMjE0ODUwMX0.b0_o-8yjtHBkwo4HBRK5M6S50Fsf05NDIoqtyQz023w';
@@ -557,7 +558,7 @@ function steps(t,ds,cfg){
     out.push({k:'breath',pz:'seat',bc:'mane',dur:br,n:'Andning',c:'Drick ett glas vatten först. Följ sedan ringen.'});
     for(let i=0;i<n;i++){const f=FLOW[i%FLOW.length];out.push({k:'flow',dur:flow/n,n:f[0],c:f[1],pz:f[2],mir:/höger/.test(f[0])})}
     out.push({k:'med',pz:'seat',bc:'med',dur:med,n:'Närvaro',c:'Sitt bekvämt. Följ andningen. När tankarna vandrar återvänder du till nästa andetag.'});
-    out.push({k:'journal',pz:'seat',dur:120,n:'Tacksamhet',c:'Tre saker du är tacksam för, eller en intention för dagen.'});return out}
+    out.push({k:'journal',pz:'seat',dur:120,n:'Tacksamhet',c:'Ta fram papper och penna. Skriv tre saker du är tacksam för, eller en intention för dagen. Det du skriver stannar hos dig.'});return out}
   const p=plan(t,ds),light=t==='C',sS=T*cfg.s/100*(light?.85:1),mS=T*cfg.r/100+(light?T*cfg.s/100*.15:0),qS=Math.max(30,T*cfg.q/100-4);
   const open=Math.min(240,Math.max(120,mS*.45)),wn=Math.max(2,Math.min(4,Math.round(open/60)));
   for(let i=0;i<wn;i++)out.push({k:'warm',dur:open/wn,n:WARM[i][0],c:WARM[i][1],pz:WARM[i][2],kb:WARM[i][2]==='halo'});
@@ -601,7 +602,7 @@ function vIdag(){
   if(!prof().done||OB===2){if(!PD)PD=JSON.parse(JSON.stringify(prof()));
     if(OB===0)h+=`<div class="sheet"><div class="kick">Välkommen</div><h2 style="font-size:40px;font-weight:300;margin:4px 0 14px">En stund för dig själv</h2>
     <p>Kōnichi betyder god dag. Namnet kommer från zenmästaren Ummon, som sa att varje dag är en god dag.</p>
-    <p>Här får du en halvtimme om dagen där kropp och sinne får mötas. Vissa dagar rör du dig lugnt och långsamt. Andra dagar sitter du stilla, andas och låter tacksamheten få plats. Det enda du behöver är en matta och något som väger ett par kilo och går att hålla i båda händerna. Det kan vara en kettlebell, en hantel eller en vattenflaska, det som finns hemma.</p>
+    <p>Här får du en halvtimme om dagen där kropp och sinne får mötas. Vissa dagar rör du dig lugnt och långsamt. Andra dagar sitter du stilla, andas och låter tacksamheten få plats. Det enda du behöver är en matta och något som väger ett par kilo och går att hålla i båda händerna. Det kan vara en kettlebell, en hantel eller en vattenflaska, det som finns hemma. Lägg gärna också ett litet anteckningsblock och en penna bredvid mattan.</p>
     <p>Innan vi börjar vill vi lära känna din vecka lite. Det tar en minut, och sedan formar Kōnichi ett schema som passar just dig.</p><button class="go" data-ob="1">Låt oss börja</button></div>`;
     else if(OB===1)h+=`<div class="sheet"><div class="kick">Steg 1 av 2</div><h2 style="font-size:36px;font-weight:300;margin:4px 0 10px">Berätta om din vecka</h2><p class="mut">Det finns inga rätt eller fel svar. Välj det som känns lagom just nu. Du kan alltid ändra senare.</p><div class="kick" style="margin-top:6px">Vad heter du?</div><p class="small mut" style="margin-top:2px">Ditt namn visas i sanghan, gemenskapen av alla som övar med Kōnichi. Där ser ni att ni finns och att stunden blev av, aldrig något mer.</p><input type="text" id="obName" maxlength="40" value="${esc(PD.name||S.name||'')}" placeholder="Ditt förnamn" style="width:100%;margin-bottom:22px">${profUI(PD)}<button class="go" data-act="profform">Forma min vecka</button><button class="link" data-ob="0">Tillbaka</button></div>`;
     else{const mon=monOf(ds);h+=`<div class="sheet"><div class="kick">Steg 2 av 2</div><h2 style="font-size:36px;font-weight:300;margin:4px 0 10px">Din vecka är klar</h2><p class="mut">Så här ser den här veckan ut. Varje stund tar ungefär en halvtimme och guidas steg för steg, så du behöver inte kunna något i förväg.</p><table><tbody>${WD.map((wd,i)=>{const x=addD(mon,i),t=dayType(x),y=t==='fix'?fixInfo(fixOn(x)):DAY[t];return`<tr><td>${wd}</td><td><b>${esc(y.n)}</b> <span class="mut">${y.k}</span><br><span class="small mut">${esc(y.sub)}</span></td></tr>`}).join('')}</tbody></table>
@@ -616,13 +617,13 @@ function vIdag(){
     h+=`<div class="note">${dn?esc(Y.n)+' är noterad för idag.':'Inte noterad än.'}</div>`+(fx.auto?`<button class="link" data-act="skipfix" data-d="${ds}">${dn?'Jag gjorde den inte idag':'Jag gjorde den ändå'}</button>`:dn?`<button class="link" data-act="del" data-d="${ds}">Ångra</button>`:`<button class="go" data-act="logfix">Markera som gjord</button>`);h+=`<div class="chips" style="margin:4px 0 22px"><span class="small mut">En annan stund idag:</span>${['A','B','C','calm'].map(k=>`<button data-ovr="${k}" aria-pressed="${t===k}">${DAY[k].n}</button>`).join('')}</div>`;}
   else{
     const st=steps(t,ds),tot=st.reduce((a,s)=>a+s.dur,0),g=parts(st);
-    if(e&&e.done)h+=`<div class="note">Stunden är klar.<br><span class="small mut">${esc(sumLine(e))}</span>${e.note?'<br><span class="small">'+esc(e.note)+'</span>':''}</div><button class="link" data-act="run" data-t="${t}">Gå igenom stunden igen</button>`;
+    if(e&&e.done)h+=`<div class="note">Stunden är klar.<br><span class="small mut">${esc(sumLine(e))}</span></div><button class="link" data-act="run" data-t="${t}">Gå igenom stunden igen</button>`;
     else h+=`<button class="go" style="margin-top:4px" data-act="run" data-t="${t}">Börja</button><button class="link" data-act="quick" data-t="${t}">Markera som gjord utan timer</button>`;
     h+=`<div class="chips" style="margin:4px 0 22px"><span class="small mut">En annan stund idag:</span>${['A','B','C','calm'].map(k=>`<button data-ovr="${k}" aria-pressed="${t===k}">${DAY[k].n}</button>`).join('')}</div>`;
     h+='<div class="kick" style="margin-top:6px">Så ser stunden ut</div>';
     h+=`<div class="tl"><i class="o" style="width:${g.o/tot*100}%"></i><i class="m" style="width:${g.m/tot*100}%"></i><i class="c" style="width:${g.c/tot*100}%"></i><i class="q" style="width:${g.q/tot*100}%"></i></div>
     <div class="tll"><span>${t==='calm'?'Andning och flöde':'Öppna och rörelse'}</span><span>${Math.round(tot/60)} min</span></div><ul class="plan">`;
-    if(t==='calm'){[['breath','Andning',PAT[S.br.mane].n.toLowerCase()+'sandning'],['flow','Flöde',''],['med','Närvaro','först '+PAT[S.br.med].n.toLowerCase()+'sandning, sedan fritt'],['journal','Tacksamhet','skrivs in och sparas']].forEach(([k,n,x])=>{const ss=st.filter(s=>s.k===k),du=ss.reduce((a,s)=>a+s.dur,0),at=st.slice(0,st.indexOf(ss[0])).reduce((a,s)=>a+s.dur,0);
+    if(t==='calm'){[['breath','Andning',PAT[S.br.mane].n.toLowerCase()+'sandning'],['flow','Flöde',''],['med','Närvaro','först '+PAT[S.br.med].n.toLowerCase()+'sandning, sedan fritt'],['journal','Tacksamhet','med papper och penna']].forEach(([k,n,x])=>{const ss=st.filter(s=>s.k===k),du=ss.reduce((a,s)=>a+s.dur,0),at=st.slice(0,st.indexOf(ss[0])).reduce((a,s)=>a+s.dur,0);
         h+=`<li><span class="t">${fmt(at)}</span><div><div class="n">${n}</div><div class="s">${Math.round(du/60)} min${k==='flow'?' · '+ss.map(s=>esc(s.n)).join(', '):x?' · '+x:''}</div></div></li>`})}
     else{const p=plan(t,ds);let acc=0;const first={},sets={};let coolAt=0,sitAt=0;
       st.forEach(s=>{if(s.ex){if(first[s.ex]==null)first[s.ex]=acc;sets[s.ex]=s.sets}if(s.k==='cool'&&!coolAt)coolAt=acc;if(s.k==='sit'&&!sitAt)sitAt=acc;acc+=s.dur});
@@ -795,7 +796,7 @@ function tick(){if(!P)return;const s=P.st[P.i],e=el();
   $('pvCue').textContent=s.k==='rest'?REST[P.rest]+(nx&&nx.n?' Sedan '+nx.n.toLowerCase()+'.':''):(s.c||'');
   $('pvX').textContent=nx&&s.k!=='rest'&&s.k!=='tyst'?'Sedan: '+(nx.k==='rest'?'andetag':nx.n):'';
   const isW=s.k==='work',isH=s.k==='hold',bs=brNow(s,e);
-  $('pvBar').hidden=!isW;$('pvTempo').hidden=!(isW||isH);$('pvJ').hidden=s.k!=='journal';$('pvC').toggleAttribute('hidden',!bs);$('pvR').textContent='';$('pvPh').textContent='';
+  $('pvBar').hidden=!isW;$('pvTempo').hidden=!(isW||isH);$('pvJ').hidden=true;$('pvC').toggleAttribute('hidden',!bs);$('pvR').textContent='';$('pvPh').textContent='';
   if(bs){$('pvPh').textContent=bs.lab;if(!bs.free){$('pvR').textContent=String(Math.max(1,Math.ceil(bs.left-.05)));if(bs.i!==P.bi){if(P.bi>=0)click(.18);P.bi=bs.i}}else $('pvR').textContent='Guiden tonar ut. Andas i din egen takt.'}
   else if(isW){const d=tempoOf(s.ex),r=curReps(e),fr=(Math.max(0,e-P.seg)%d)/d,ph=fr<.45?'Ner':fr<.6?'Paus':'Upp';
     if(r!==P.last){P.last=r;click()}P.ph=ph;$('pvM').style.left=(fr*100)+'%';$('pvPh').textContent=POSES[s.pz]&&POSES[s.pz].K?'Ett varv':ph;$('pvR').textContent=`Repetition ${r+1} av cirka ${Math.floor(s.dur/d)}`;$('tv').textContent=String(d).replace('.',',')+' s per rep'}
@@ -807,18 +808,17 @@ function tempoLive(dir){const s=P.st[P.i];if(!s||!s.ex)return;const e=el();
   else{changeTempo(s.ex,dir);P.st.forEach(x=>{if(x.ex===s.ex&&x.k==='hold'&&x!==s)x.dur=tempoOf(s.ex)});s.dur=Math.max(e+3,tempoOf(s.ex))}
   tick()}
 function stopP(){clearInterval(timer);try{P&&P.lock&&P.lock.release()}catch(e){}$('pv').hidden=true}
-function finish(){const run=P.run;run.note=$('pvJ').value.trim();stopP();P=null;bell();setTimeout(bell,2600);summary(run)}
+function finish(){const run=P.run;stopP();P=null;bell();setTimeout(bell,2600);summary(run)}
 function quick(t){const run={t,reps:{},holds:{},tut:0,med:0,secs:S.set.len*60,note:''};steps(t,today()).forEach(s=>{if(s.k==='work'){run.reps[s.ex]=(run.reps[s.ex]||0)+repsIn(s.ex,s.dur);run.tut+=s.dur}if(s.k==='hold'){run.holds[s.ex]=(run.holds[s.ex]||0)+s.dur;run.tut+=s.dur}if(['med','breath','sit'].includes(s.k))run.med+=s.dur});summary(run)}
 let pend=null;
 function summary(run){pend=run;const r=Object.values(run.reps).reduce((a,b)=>a+b,0);
   $('dlgC').innerHTML=`<div class="kick">${DAY[run.t].n}</div><h2 style="font-size:36px;font-weight:300;margin:4px 0 10px">Stunden är klar.</h2>
   <p class="mut">${Math.round(run.secs/60)} minuter${r?' · '+nf(r)+' repetitioner':''}${run.med?' · '+Math.round(run.med/60)+' min stillhet':''}</p>
-  ${run.t==='calm'?`<textarea id="sumNote" placeholder="Tacksamhet eller intention">${esc(run.note)}</textarea>`:''}
   <div class="row2"><button data-act="discard">Släpp</button><button class="pri" data-act="save">Spara</button></div>`;$('dlg').hidden=false}
-function saveRun(){const run=pend,ds=today(),n=$('sumNote');if(n)run.note=n.value.trim();
+function saveRun(){const run=pend,ds=today();
   const e=S.log[ds]&&S.log[ds].done?S.log[ds]:{done:1,t:run.t,min:0,reps:{},holds:{},tut:0,med:0,kg:S.kg};
   e.t=run.t;e.min=(e.min||0)+Math.round(run.secs/60);e.reps=e.reps||{};e.holds=e.holds||{};for(const k in run.reps)e.reps[k]=(e.reps[k]||0)+run.reps[k];for(const k in run.holds)e.holds[k]=(e.holds[k]||0)+Math.round(run.holds[k]);
-  e.tut=Math.round((e.tut||0)+run.tut);{const n=new Date();e.at=n.getHours()*60+n.getMinutes()}e.med=Math.round((e.med||0)+run.med);if(run.note)e.note=run.note;e.kg=S.kg;
+  e.tut=Math.round((e.tut||0)+run.tut);{const n=new Date();e.at=n.getHours()*60+n.getMinutes()}e.med=Math.round((e.med||0)+run.med);delete e.note;e.kg=S.kg;
   S.log[ds]=e;persist();$('dlg').hidden=true;pend=null;render();setTimeout(askPush,700)}
 function endAsk(){P.paused=P.paused||Date.now();$('dlgC').innerHTML=`<h2 style="font-size:30px;font-weight:300;margin-bottom:8px">Avsluta stunden?</h2><p class="mut">Det du hunnit kan sparas.</p><div class="row2"><button data-act="resume">Fortsätt</button><button class="pri" data-act="endsave">Spara och avsluta</button></div><button class="link" data-act="endtrash">Avsluta utan att spara</button>`;$('dlg').hidden=false}
 const resume=()=>{if(P&&P.paused){P.t0+=Date.now()-P.paused;P.paused=0;$('bPause').textContent='Paus'}};
