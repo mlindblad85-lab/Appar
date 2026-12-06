@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kōnichi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#F4F1EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kōnichi">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE stilla, kort, i presens, utan utropstecken
+   IDEA ett ark washipapper där dagen skrivs med en pensel, sigillet 好日 som enda röda märke
+   PICTURE dagens morgon som ett tidsschema med stora tunna tider och sju penseldrag för veckan
+   COLOUR washi och sumi, shu för det som sker nu, mossa för lugna morgnar
+   TYPE Newsreader för siffror och rubriker, IBM Plex Sans för text; LAYOUT en kolumn, luft, hårfina linjer */
+:root{color-scheme:light dark;--bg:light-dark(#F4F1EA,#151412);--sur:light-dark(#FBF9F4,#1E1C19);--ink:light-dark(#1F1D1A,#ECE7DD);--mut:light-dark(#6E6A62,#9A948A);--line:light-dark(#DAD4C8,#2E2B27);--shu:light-dark(#B5523B,#D8745A);--moss:light-dark(#5E6B4E,#8F9C7C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+:root{--paper:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .32 0 0 0 .11 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='520'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.006 .09' numOctaves='2' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .44 0 0 0 0 .34 0 0 0 .16 -.03'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>")}
+body{margin:0;background-color:var(--bg);background-image:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3,.serif{font-family:Newsreader,Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--shu);outline-offset:3px}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(5vw,18px)}
+.mut{color:var(--mut)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:26px 0 8px}
+.top .row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.brand{display:flex;align-items:center;gap:14px}
+.seal{width:46px;height:46px;border-radius:5px;background:var(--shu);color:var(--bg);display:grid;place-items:center;font:500 17px/1 serif;letter-spacing:1px;writing-mode:vertical-rl;flex:none}
+.top h1{font-size:clamp(34px,8vw,46px);font-weight:300}
+.top p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.tsub{font-family:Newsreader,serif;font-style:italic;font-size:17px;font-weight:300;color:var(--mut)}
+.gear{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:transparent;display:grid;place-items:center;flex:none}
+.tabs{display:flex;gap:2px;margin-top:22px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;background:none;padding:12px 14px;min-height:46px;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.line{font-family:Newsreader,serif;font-style:italic;font-size:18px;color:var(--mut);margin:22px 0 4px}
+.line small{display:block;font-style:normal;font-family:"IBM Plex Sans",sans-serif;font-size:13px;margin-top:2px}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6"/></filter></svg>
+<header class="top wrap">
+  <div class="row">
+    <div class="brand"><div class="seal" aria-hidden="true">好日</div><div><h1>Kōnichi <span class="tsub">– en god dag</span></h1><p id="dateLine">&nbsp;</p></div></div>
+    <button class="gear" id="gear" aria-label="Inställningar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="idag" aria-selected="true">Idag</button>
+    <button role="tab" data-tab="sangha" aria-selected="false">Sanghan</button>
+    <button role="tab" data-tab="stat" aria-selected="false">Spåren</button>
+    <button role="tab" data-tab="prog" aria-selected="false">Övningarna</button>
+    <button role="tab" data-tab="set" aria-selected="false" hidden>Inställningar</button>
+  </nav>
+</header>
+
+<style>
+main{padding-bottom:70px}
+.sheet{background:color-mix(in srgb,var(--sur) 66%,transparent);border:1px solid var(--line);border-radius:6px;padding:clamp(20px,5vw,32px);margin:18px 0}
+.kick{font-size:13px;color:var(--mut);letter-spacing:.02em}
+.day{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.day h2{font-size:clamp(40px,11vw,60px);font-weight:300;margin:2px 0 6px}
+.kanji{font:400 30px/1 serif;color:var(--shu);border:1.5px solid var(--shu);border-radius:4px;padding:6px 7px;flex:none}
+.sub{color:var(--mut);margin:0 0 18px}
+.tl{display:flex;gap:3px;height:4px;margin:4px 0 6px}
+.tl i{display:block;height:100%;border-radius:2px}
+.tl .o{background:var(--moss);opacity:.6}.tl .m{background:var(--ink)}.tl .c{background:var(--moss)}.tl .q{background:var(--shu)}
+.tll{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:10px}
+.plan{list-style:none;margin:0;padding:0}
+.plan li{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.plan .t{font-family:Newsreader,serif;font-weight:300;font-size:28px;color:var(--mut)}
+.plan .n{font-weight:500}
+.plan .s{font-size:14px;color:var(--mut)}
+.tempo{display:flex;align-items:center;gap:2px;white-space:nowrap}
+.tempo button{width:44px;height:44px;border-radius:4px;border:1px solid var(--line);background:transparent;font-size:19px}
+.tempo span{font-size:13px;min-width:60px;text-align:center;color:var(--mut)}
+.go{display:block;width:100%;border:0;border-radius:4px;background:var(--ink);color:var(--bg);font-size:17px;font-weight:500;padding:17px;margin-top:22px;min-height:58px}
+.link{background:none;border:0;color:var(--ink);padding:12px 0;min-height:44px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}
+.note{border-left:2px solid var(--shu);padding:6px 0 6px 14px;margin-top:18px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.chips button{border:1px solid var(--line);background:transparent;border-radius:4px;padding:8px 13px;min-height:44px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px;color:var(--mut)}
+.week svg{width:100%;height:58px;display:block}
+.week .dot{width:6px;height:6px;border-radius:50%;margin:4px auto 0;background:transparent}
+.week .now .dot{background:var(--shu)}
+.bows{font-family:Newsreader,serif;font-style:italic;font-size:18px}
+@media(max-width:600px){.plan li{grid-template-columns:56px minmax(0,1fr)}.plan .tempo{grid-column:2}.plan .t{font-size:23px}}
+</style>
+<main class="wrap">
+  <section id="v-idag"></section>
+  <section id="v-sangha" hidden></section>
+  <section id="v-stat" hidden></section>
+  <section id="v-prog" hidden></section>
+  <section id="v-set" hidden></section>
+</main>
+
+<style>
+.stage{position:relative;width:min(230px,58vw);aspect-ratio:1;margin:2px 0}
+.stage .enso{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:absolute;inset:0;width:100%;height:100%;color:var(--ink);transition:inset .8s,opacity .8s}
+.stage.sit .fig{inset:24%;width:52%;height:52%}.stage.dim .fig{opacity:.32}.stage.none .fig{opacity:0}
+.fig path,.thumb path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:5}
+.fig .tr,.thumb .tr{stroke-width:7.5}.fig .far,.thumb .far{stroke-width:3.6;opacity:.36}.fig .gr,.thumb .gr{stroke-width:2;opacity:.45}.fig .kb,.thumb .kb{fill:currentColor;stroke-width:2}
+.fig path{stroke-dasharray:1 1}
+.fig.draw path{animation:draw 1.5s cubic-bezier(.3,.6,.3,1) both}
+.fig.draw path:nth-child(2){animation-delay:.1s}.fig.draw path:nth-child(3){animation-delay:.25s}.fig.draw path:nth-child(4){animation-delay:.4s}.fig.draw path:nth-child(5){animation-delay:.5s}.fig.draw path:nth-child(6){animation-delay:.65s}.fig.draw path:nth-child(7){animation-delay:.8s}.fig.draw path:nth-child(8){animation-delay:.95s}.fig.draw path:nth-child(9){animation-delay:1.1s}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.thumb{width:64px;height:64px;color:var(--ink);flex:none;display:block}
+.pv{position:fixed;inset:0;background-color:var(--bg);background-image:var(--paper);color:var(--ink);z-index:20;display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) max(5vw,18px) max(18px,env(safe-area-inset-bottom));overflow:auto;transition:background .9s}
+.pv[hidden]{display:none}
+.pv.dark{background:#0d0c0b;color:#6E6A62}
+.pvtop{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut)}
+.prog{height:2px;background:var(--line);margin:10px 0 0}
+.prog i{display:block;height:100%;background:var(--ink);width:0}
+.pvmid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;padding:14px 0}
+.pvk{font-size:14px;color:var(--mut)}
+.pvn{font-family:Newsreader,serif;font-size:clamp(30px,8vw,46px);font-weight:300;line-height:1.1;text-wrap:balance}
+.pvbig{font-family:Newsreader,serif;font-size:clamp(52px,15vw,84px);font-weight:300;line-height:1}
+.pvrep{font-size:16px;color:var(--mut);min-height:24px}
+.rep{width:min(380px,90%);height:1px;background:var(--line);position:relative;margin:10px 0 26px}
+.rep i{position:absolute;top:-5px;width:11px;height:11px;border-radius:50%;background:var(--shu);left:0;margin-left:-5px}
+.rep b{position:absolute;top:10px;font-size:11px;font-weight:500;letter-spacing:.12em;color:var(--mut)}
+.phase{font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--shu);min-height:20px}
+.enso{transform:scale(.62);transition:transform 1s linear;color:var(--ink)}
+.cue{max-width:500px;color:var(--mut);font-size:17px}
+.pvnext{font-size:14px;color:var(--mut)}
+.pvctl{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.pvctl button,.pvt button{border:1px solid var(--line);background:transparent;border-radius:4px;padding:12px 15px;min-height:50px}
+.pvctl .main{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:120px}
+.pvt{display:flex;align-items:center;gap:10px;justify-content:center}
+.pvt span{min-width:110px;font-size:14px;color:var(--mut)}
+textarea{width:100%;max-width:520px;min-height:120px;border-radius:4px;border:1px solid var(--line);padding:12px;font:16px/1.5 "IBM Plex Sans",sans-serif;background:var(--sur);color:var(--ink)}
+.dlg{position:fixed;inset:0;background:rgba(15,13,11,.55);z-index:30;display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.dlg[hidden]{display:none}
+.dlg .sheet{width:min(520px,100%);margin:0;background:var(--sur)}
+.rate{display:flex;gap:6px;margin:8px 0 4px}
+.rate button{flex:1;min-height:50px;border-radius:4px;border:1px solid var(--line);background:transparent;font-family:Newsreader,serif;font-size:20px}
+.rate button[aria-pressed=true]{background:var(--shu);color:var(--bg);border-color:var(--shu)}
+.row2{display:flex;gap:8px;margin-top:18px}
+.row2 button{flex:1;min-height:52px;border-radius:4px;border:1px solid var(--line);background:transparent}
+.row2 .pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<div class="pv" id="pv" hidden>
+  <div class="pvtop"><span id="pvA">&nbsp;</span><span id="pvB">&nbsp;</span></div>
+  <div class="prog"><i id="pvP"></i></div>
+  <div class="pvmid">
+    <div class="pvk" id="pvK"></div>
+    <div class="pvn" id="pvN"></div>
+    <div class="stage none" id="stg">
+      <svg class="enso" id="pvC" hidden viewBox="0 0 200 200" aria-hidden="true"><g filter="url(#ink)"><path d="M138 40 C100 18 46 32 32 82 C18 132 58 176 106 172 C150 168 178 128 168 86 C163 66 152 54 140 47" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" opacity=".8"/><path d="M60 50 C40 70 34 100 42 128" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".3"/></g></svg>
+      <svg class="fig" id="pvF" viewBox="0 0 200 200" aria-hidden="true"><g filter="url(#ink)"><path data-k="gr" class="gr" pathLength="1"/><path data-k="pr" class="gr" pathLength="1"/><path data-k="l2" class="far" pathLength="1"/><path data-k="a2" class="far" pathLength="1"/><path data-k="sp" class="tr" pathLength="1"/><path data-k="l1" pathLength="1"/><path data-k="hd" pathLength="1"/><path data-k="a1" pathLength="1"/><path data-k="kb" class="kb" pathLength="1"/></g></svg>
+    </div>
+    <div class="pvbig" id="pvT">0:00</div>
+    <div class="phase" id="pvPh"></div>
+    <div class="rep" id="pvBar" hidden><i id="pvM"></i><b style="left:0">NER</b><b style="left:45%">PAUS</b><b style="right:0">UPP</b></div>
+    <div class="pvrep" id="pvR"></div>
+    <div class="cue" id="pvCue"></div>
+    <textarea id="pvJ" hidden placeholder="Tre saker jag är tacksam för, eller en intention för dagen"></textarea>
+    <div class="pvt" id="pvTempo" hidden><button id="tm" aria-label="Snabbare">−</button><span id="tv"></span><button id="tp" aria-label="Långsammare">+</button></div>
+    <div class="pvnext" id="pvX"></div>
+  </div>
+  <div class="pvctl"><button id="bPrev">Bakåt</button><button class="main" id="bPause">Paus</button><button id="bNext">Hoppa över</button><button id="bSnd">Ljud på</button><button id="bEnd">Avsluta</button></div>
+</div>
+<div class="dlg" id="dlg" hidden><div class="sheet" id="dlgC"></div></div>
+
+<style>
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+.big .n{font-family:Newsreader,serif;font-weight:300;font-size:clamp(34px,9vw,52px);line-height:1}
+.big span{font-size:13px;color:var(--mut)}
+.ensonum{position:relative;width:min(120px,100%);aspect-ratio:1;display:grid;place-items:center}
+.ensonum svg{position:absolute;inset:0;width:100%;height:100%;color:var(--ink)}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:20px 0 8px}
+.heat button{aspect-ratio:1;border:0;border-radius:2px;background:var(--line);padding:0;opacity:.55}
+.heat .s{background:var(--ink);opacity:.88}.heat .c{background:var(--moss);opacity:.85}.heat .w{background:var(--ink);opacity:.4}
+.heat .x{opacity:.15}.heat .now{outline:1.5px solid var(--shu);outline-offset:1px}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.facts{list-style:none;padding:0;margin:0}
+.facts li{padding:14px 0;border-top:1px solid var(--line);font-family:Newsreader,serif;font-size:20px;font-style:italic;line-height:1.35}
+.knee{display:flex;align-items:flex-end;gap:5px;height:80px;margin-top:12px}
+.knee i{flex:1;background:var(--moss);border-radius:2px 2px 0 0;min-height:3px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:9px 4px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+td.r{text-align:right}
+.info{min-height:24px;font-size:14px}
+.mem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.mem .nm{font-family:Newsreader,serif;font-size:22px}
+.stamp{display:inline-block;font-size:13px;color:var(--shu);border:1px solid var(--shu);border-radius:3px;padding:1px 7px;margin-left:8px;vertical-align:3px}
+.mini{display:flex;gap:3px;margin-top:6px}
+.mini i{width:9px;height:18px;border-radius:2px;background:var(--line)}
+.mini .s{background:var(--ink)}.mini .c{background:var(--moss)}.mini .w{background:var(--ink);opacity:.45}
+.bow{border:1px solid var(--line);background:transparent;border-radius:4px;padding:10px 14px;min-height:46px}
+.bow[disabled]{color:var(--mut);cursor:default}
+input[type=text],input[type=number]{font-size:16px;min-height:46px;border-radius:4px;border:1px solid var(--line);padding:8px 10px;background:var(--bg);color:var(--ink)}
+.sl{margin:22px 0}
+.sl label{display:flex;justify-content:space-between;font-weight:500}
+.sl label span{font-family:Newsreader,serif;font-size:22px;font-weight:300}
+.sl input{width:100%;accent-color:var(--ink);height:34px}
+.mix{display:flex;height:8px;gap:3px;margin:10px 0}
+.mix i{border-radius:2px}
+</style>
+
+<style>
+.fig.front .far,.thumb.front .far{stroke-width:5;opacity:1}
+.fig.front .tr,.thumb.front .tr{stroke-width:5}
+.week>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.jdots{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 6px}
+.jdots i{width:14px;height:26px;border-radius:3px;background:var(--line)}
+.jdots.many i{width:8px;height:20px;gap:4px}
+.jdots i.on{background:var(--ink)}
+.seals{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:16px;margin-top:12px;text-align:center}
+.sealbig{width:64px;height:64px;margin:0 auto 6px;border-radius:6px;background:var(--shu);color:var(--bg);display:grid;place-items:center;font:500 30px/1 serif;transform:rotate(-3deg)}
+.fx{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.fx input[type=text]{flex:1 1 140px}.fx input[type=number]{width:74px}
+select{font:16px "IBM Plex Sans",sans-serif;min-height:46px;border-radius:4px;border:1px solid var(--line);padding:8px;background:var(--bg);color:var(--ink)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink);vertical-align:-4px}
+</style>
+<script>
+{
+const EX={
+boxsq:{n:'Goblet squat till stol',c:'Kettlebellen mot bröstet. Sätt dig långsamt mot stolen, nudda lätt och res dig. Knäna pekar åt samma håll som tårna.',k:'r',d:5,kb:1,cat:'ben'},
+gobpaus:{n:'Goblet squat med paus',c:'Sjunk ner på tre sekunder. Sitt kvar i botten och låt höfterna öppnas.',k:'r',d:6,kb:1,cat:'ben'},
+split:{n:'Splitknäböj',c:'Ett ben fram och ett bak. Bakre knät sjunker rakt ner mot mattan, främre knät stannar över foten.',k:'r',d:5,s:1,kb:1,cat:'ben'},
+rodd1:{n:'Framåtböjd enarmsrodd',c:'Ena handen mot knät. Dra kettlebellen mot höften och låt ryggen sträckas ut i botten.',k:'r',d:5,s:1,kb:1,cat:'drag'},
+rodd2:{n:'Framåtböjd rodd, båda händer',c:'Kettlebellen i hornen. Rak rygg, dra mot naveln och sänk långsamt.',k:'r',d:5,kb:1,cat:'drag'},
+roddp:{n:'Rodd med paus i toppen',c:'Håll två sekunder i toppen. Skulderbladen möts.',k:'r',d:6,s:1,kb:1,cat:'drag'},
+rdl:{n:'Rumänsk marklyft',c:'Mjuka knän. Höften går bakåt tills baksidan av låren sträcks. Res dig genom att föra höften fram.',k:'r',d:5,kb:1,cat:'baksida'},
+rdl1s:{n:'Enbens marklyft med stöd',c:'Lätt hand mot väggen. Fäll fram på ett ben medan det andra går rakt bakåt.',k:'r',d:5,s:1,kb:1,cat:'baksida'},
+rdl1:{n:'Enbens rumänsk marklyft',c:'Utan stöd. Höften pekar mot golvet. Balans går före djup.',k:'r',d:6,s:1,kb:1,cat:'baksida'},
+pushk:{n:'Armhävningar på knä',c:'En rak linje från knä till huvud. Sänk dig på tre sekunder.',k:'r',d:4,cat:'push'},
+push:{n:'Långsamma armhävningar',c:'Magen spänd. Ner på tre, upp på två.',k:'r',d:5,cat:'push'},
+pushp:{n:'Armhävningar med paus',c:'Stanna en handsbredd från golvet. Två sekunder. Tryck upp.',k:'r',d:6,cat:'push'},
+twist:{n:'Russian twist',c:'Luta dig bakåt med rak rygg. Kettlebellen går från sida till sida. Vridningen kommer från bröstet.',k:'r',d:3,kb:1,cat:'bal'},
+sideplank:{n:'Sidoplanka',c:'Armbågen under axeln, höften hög. Andas lugnt.',k:'h',d:30,s:1,cat:'bal'},
+carry:{n:'Suitcase carry',c:'Kettlebellen i ena handen. Gå långsamt utan att luta dig.',k:'h',d:35,s:1,kb:1,cat:'bal'},
+deadbug:{n:'Dead bug',c:'Ländryggen mot mattan. Motsatt arm och ben sträcks långsamt på utandningen.',k:'r',d:5,cat:'bal'},
+birddog:{n:'Bird dog',c:'På alla fyra. Motsatt arm och ben sträcks ut. Håll en stund och byt.',k:'r',d:5,cat:'bal'},
+superman:{n:'Superman',c:'På mage. Armar och ben lyfts lätt från mattan och sänks lugnt.',k:'r',d:5,cat:'bal'},
+stepdown:{n:'Step down från trappsteg',c:'På nedersta trappsteget. Andra hälen sänks mot golvet på tre sekunder, knät rakt över tårna.',k:'r',d:5,s:1,cat:'ben'},
+reverse:{n:'Bakåtutfall med kettlebell',c:'Kliv bakåt och sänk knät mot mattan. Tyngden vilar på främre hälen.',k:'r',d:5,s:1,kb:1,cat:'ben'},
+splitp:{n:'Splitknäböj med paus',c:'Stanna två sekunder strax ovanför mattan. Lugnt upp.',k:'r',d:6,s:1,kb:1,cat:'ben'},
+halo:{n:'Halos',c:'Kettlebellen upp och ner i hornen. För den runt huvudet, nära kroppen.',k:'r',d:4,kb:1,cat:'press'},
+press:{n:'Enarms axelpress',c:'Från axeln rakt upp. Sänk på tre sekunder.',k:'r',d:5,s:1,kb:1,cat:'press'},
+pike:{n:'Pike push up',c:'Höften högt som ett upp och nervänt V. Huvudet sjunker mot golvet mellan händerna.',k:'r',d:5,cat:'push'},
+bridge:{n:'Glute bridge med paus',c:'Fötterna nära rumpan. Höften upp, två sekunder i toppen.',k:'r',d:5,cat:'baksida'},
+bridge1:{n:'Enbens glute bridge',c:'Ett ben i luften, höften rak. Lugnt upp och ner.',k:'r',d:5,s:1,cat:'baksida'},
+thrust:{n:'Hip thrust mot soffan',c:'Skulderbladen mot soffkanten, kettlebellen på höften. Pressa upp och håll kort.',k:'r',d:5,kb:1,cat:'baksida'},
+windl:{n:'Windmill utan vikt',c:'Ena armen rakt upp. Höften fälls åt sidan och handen glider längs benet. Blicken mot handen.',k:'r',d:6,s:1,cat:'bal'},
+twists:{n:'Långsam russian twist',c:'Fyra sekunder per sida och en kort paus ute.',k:'r',d:5,kb:1,cat:'bal'},
+wind:{n:'Kettlebell windmill',c:'Lätt kettlebell rakt upp. Höften fälls åt sidan och andra handen glider mot foten.',k:'r',d:7,s:1,kb:1,cat:'bal'},
+wall:{n:'Väggsittning',c:'Ryggen mot väggen. Knäna i nittio grader, eller högre om knät säger ifrån.',k:'h',d:40,cat:'ben'},
+wallkb:{n:'Väggsittning med kettlebell',c:'Som väggsittning, med kettlebellen vilande i knät.',k:'h',d:45,cat:'ben'},
+cossack:{n:'Cossack squat',c:'Brett stående. Sjunk över ena benet med det andra rakt. Bara så djupt det känns bra.',k:'r',d:6,s:1,cat:'ben'},
+birdp:{n:'Bird dog med paus',c:'Tre sekunder utsträckt. Byt sida lugnt.',k:'r',d:7,cat:'bal'}
+};
+const PASS={
+A:{slots:[['boxsq','gobpaus','split'],['rodd1','rodd2','roddp'],['rdl','rdl1s','rdl1'],['pushk','push','pushp'],['twist','sideplank','carry'],['deadbug','birddog','superman']],knee:[0]},
+B:{slots:[['stepdown','reverse','splitp'],['halo','press','pike'],['bridge','bridge1','thrust'],['windl','twists','wind'],['wall','wallkb','cossack'],['superman','birdp','carry']],knee:[0,4]}
+};
+const FOCUS={knan:['stepdown','wall','bridge1'],bal:['birddog','sideplank','carry'],axlar:['halo','press','pushk']};
+const FOCN={knan:'Ben och balans',bal:'Bål och rygg',axlar:'Axlar'};
+const WARM=[['Katt och ko','På alla fyra. Ryggen rundas på utandningen och svankar på inandningen.'],['Höftcirklar','Händerna på höfterna. Stora lugna cirklar åt båda hållen.'],['Lätta halos','Lätt kettlebell eller ingen vikt. Fem varv åt varje håll.'],['Långsamma luftknäböj','Ingen vikt. Ner på tre sekunder. Knäna vaknar.']];
+const COOL=[['Höftböjarstretch, vänster','Knästående utfall med en kudde under knät. Rumpan spänns och höften glider fram.'],['Höftböjarstretch, höger','Samma sak på andra sidan.'],['Bröstöppning mot golvet','På mage med ena armen rakt ut. Rulla försiktigt mot armen. Byt efter halva tiden.'],['Barnets position','Sitt bakåt mot hälarna med armarna långt fram. Andas in i ryggen.']];
+const FLOW=[['Katt och ko','På alla fyra. Ryggen rundas på utandningen och svankar på inandningen.'],['Barnets position','Sitt bakåt mot hälarna med armarna långt fram. Andas in i ryggen.'],['Världens bästa stretch, vänster','Utfallssteg, armbågen mot golvet innanför främre foten. Armen vrids upp mot taket.'],['Världens bästa stretch, höger','Samma sak på andra sidan.'],['Höftböjarstretch, vänster','Knästående utfall med en kudde under knät. Höften glider fram.'],['Höftböjarstretch, höger','Samma sak på andra sidan.'],['Bröstryggsrotation','På sidan med knäna böjda. Övre armen öppnas mot golvet bakom dig. Byt efter halva tiden.'],['90/90 i höften','Båda knäna i nittio grader. Överkroppen lutar fram över främre benet. Byt efter halva tiden.'],['Baksida lår på rygg','Ett ben mot taket, händerna bakom låret. Byt efter halva tiden.'],['Djup hukning med stöd','Håll i en dörrkarm och sjunk så långt knäna tycker om.']];
+[['cat','hips','halo','sqair'],['hipflex','hipflex','chest','child'],['cat','child','wgs','wgs','hipflex','hipflex','thor','n90','ham','deepsq']].forEach((z,i)=>[WARM,COOL,FLOW][i].forEach((w,j)=>w[2]=z[j]));
+const PZ={boxsq:'sqg',gobpaus:'sqg',split:'split',splitp:'split',reverse:'lunge',stepdown:'stepd',rodd1:'row1',roddp:'row1',rodd2:'row2',rdl:'rdl',rdl1s:'rdl1',rdl1:'rdl1',pushk:'pushk',push:'push',pushp:'push',pike:'pike',twist:'twist',twists:'twist',sideplank:'splank',carry:'carry',deadbug:'deadbug',birddog:'birddog',birdp:'birddog',superman:'superman',halo:'halo',press:'press',bridge:'bridge',thrust:'bridge',bridge1:'bridge1',windl:'wind',wind:'wind',wall:'wall',wallkb:'wall',cossack:'cossack'};
+for(const k in PZ)EX[k].pz=PZ[k];
+/* Figurer. Vinklar i grader: 0 framåt (höger), 90 nedåt. t bål, l [lår, smalben], a [överarm, underarm] eller {to:[x,y],b:±1} som mål för handen. v:'f' betyder framifrån. */
+const STAND={t:-90,l1:[88,92],l2:[92,88],a1:[100,84],a2:[84,94]};
+const QUAD={t:-18,h:-10,l1:[90,180],l2:[90,180],a1:[90,90],a2:[90,90]};
+const FST={v:'f',t:-90,l1:{to:[13,79],b:-1},l2:{to:[-13,79],b:1},a1:[80,86],a2:[100,94]};
+const hp=(x,y,t)=>({...FST,p:[x,y],t,a1:{to:[x+15,y-4],b:-1},a2:{to:[x-15,y-4],b:1}});
+const POSES={
+sqg:{A:{t:-90,l1:[88,92],l2:[92,88],a1:[110,-20],a2:[110,-20]},B:{t:-55,h:-60,l1:[10,105],l2:[14,103],a1:[105,-25],a2:[105,-25]}},
+sqair:{c:5,A:STAND,B:{t:-55,h:-60,l1:[10,105],l2:[14,103],a1:[-5,-5],a2:[0,0]}},
+split:{A:{t:-88,l1:[55,100],l2:[125,140],a1:[90,90],a2:[92,90]},B:{t:-86,l1:[25,100],l2:[100,170],a1:[90,90],a2:[92,90]}},
+lunge:{A:{...STAND,a1:[90,90]},B:{t:-86,l1:[25,100],l2:[100,170],a1:[90,90],a2:[92,90]}},
+stepd:{gj:'f1',gy:160,prop:'step',A:{t:-88,l1:[90,90],l2:[84,96],a1:[95,90],a2:[85,88]},B:{t:-72,h:-75,l1:[55,125],l2:[82,95],a1:[-5,0],a2:[0,5]}},
+row1:{A:{t:-18,h:-8,l1:[78,100],l2:[82,98],a1:[90,90],a2:[60,110]},B:{t:-18,h:-8,l1:[78,100],l2:[82,98],a1:[200,95],a2:[60,110]}},
+row2:{A:{t:-18,h:-8,l1:[78,100],l2:[82,98],a1:[90,90],a2:[90,90]},B:{t:-18,h:-8,l1:[78,100],l2:[82,98],a1:[200,95],a2:[200,95]}},
+rdl:{A:{t:-90,l1:[88,92],l2:[92,88],a1:[90,90],a2:[90,90]},B:{t:-15,h:-5,l1:[80,100],l2:[82,98],a1:[90,90],a2:[90,90]}},
+rdl1:{A:{t:-90,l1:[90,90],l2:[100,95],a1:[90,90],a2:[95,90]},B:{t:-6,h:0,l1:[86,96],l2:[176,178],a1:[90,90],a2:[95,92]}},
+push:{A:{t:-26,h:-20,l1:[154,154],l2:[154,154],a1:[90,90],a2:[90,90]},B:{t:-9,h:-5,l1:[171,171],l2:[171,171],a1:[160,20],a2:[160,20]}},
+pushk:{A:{t:-40,h:-30,l1:[140,200],l2:[140,200],a1:[90,90],a2:[90,90]},B:{t:-13,h:-8,l1:[167,205],l2:[167,205],a1:[160,20],a2:[160,20]}},
+pike:{A:{t:28,h:60,l1:[112,112],l2:[112,112],a1:[80,80],a2:[80,80]},B:{t:38,h:80,l1:[112,112],l2:[112,112],a1:[120,45],a2:[120,45]}},
+twist:{A:{t:-115,h:-100,l1:[-25,25],l2:[-25,25],a1:[-10,-40],a2:[-10,-40]},B:{t:-118,h:-95,l1:[-25,25],l2:[-25,25],a1:[30,-20],a2:[30,-20]}},
+splank:{A:{t:-12,h:-12,l1:[168,168],l2:[168,168],a1:[90,0],a2:[-90,-90]}},
+carry:{A:{t:-88,l1:[72,100],l2:[108,82],a1:[92,90],a2:[75,65]}},
+deadbug:{A:{t:180,h:185,l1:[-90,0],l2:[-90,0],a1:[-90,-90],a2:[-90,-90]},B:{t:180,h:185,l1:[-90,0],l2:[-10,-5],a1:[-155,-160],a2:[-90,-90]}},
+birddog:{A:QUAD,B:{...QUAD,h:-12,l2:[182,182],a1:[-12,-12]}},
+cat:{c:8,A:{...QUAD,sb:16,h:110},B:{...QUAD,sb:-12,h:-45}},
+superman:{A:{t:0,h:0,l1:[180,180],l2:[180,180],a1:[0,0],a2:[0,0]},B:{t:-10,h:-15,l1:[190,190],l2:[190,190],a1:[-14,-14],a2:[-14,-14]}},
+press:{A:{...STAND,a1:[100,-80],a2:[92,90]},B:{...STAND,a1:[-88,-88],a2:[92,90]}},
+bridge:{A:{t:180,h:182,l1:[-50,70],l2:[-50,70],a1:[0,0],a2:[0,0]},B:{t:150,h:155,l1:[-15,90],l2:[-15,90],a1:[5,5],a2:[5,5]}},
+bridge1:{A:{t:180,h:182,l1:[-50,70],l2:[-50,70],a1:[0,0],a2:[0,0]},B:{t:150,h:155,l1:[-15,90],l2:[-20,-20],a1:[5,5],a2:[5,5]}},
+wall:{prop:'wall',A:{t:-90,l1:[0,90],l2:[0,90],a1:[45,0],a2:[45,0]}},
+hipflex:{c:9,A:{t:-92,l1:[2,90],l2:[115,180],a1:[135,45],a2:[135,45]},B:{t:-97,l1:[8,88],l2:[122,180],a1:[135,45],a2:[135,45]}},
+chest:{c:8,A:{t:0,h:0,l1:[180,180],l2:[180,180],a1:[10,10],a2:[0,0]},B:{t:0,h:-10,l1:[180,180],l2:[180,180],a1:[-80,-80],a2:[0,0]}},
+child:{A:{t:12,h:35,l1:[45,180],l2:[45,180],a1:[15,15],a2:[15,15]}},
+wgs:{c:6,A:{t:-25,h:-15,l1:[0,90],l2:[150,155],a1:[88,90],a2:[88,90]},B:{t:-25,h:-60,l1:[0,90],l2:[150,155],a1:[88,90],a2:[-80,-85]}},
+thor:{c:8,A:{t:180,h:180,l1:[-50,20],l2:[-50,20],a1:[-60,-60],a2:[-60,-60]},B:{t:180,h:200,l1:[-50,20],l2:[-50,20],a1:[-150,-170],a2:[-60,-60]}},
+n90:{c:8,A:{t:-85,l1:[10,170],l2:[170,10],a1:[60,40],a2:[110,140]},B:{t:-55,h:-50,l1:[10,170],l2:[170,10],a1:[30,20],a2:[30,20]}},
+ham:{c:8,A:{t:180,h:182,l1:[-90,-90],l2:[0,0],a1:[-30,-60],a2:[-30,-60]},B:{t:180,h:182,l1:[-102,-102],l2:[0,0],a1:[-40,-75],a2:[-40,-75]}},
+deepsq:{prop:'door',A:{t:-70,h:-70,l1:[-8,108],l2:[-5,106],a1:[-15,-15],a2:[-12,-12]}},
+/* framifrån */
+halo:{v:'f',c:5,K:[{...FST,a1:{to:[34,-74],b:-1},a2:{to:[28,-72],b:1}},{...FST,a1:{to:[5,-104],b:-1},a2:{to:[-5,-104],b:1}},{...FST,a1:{to:[-28,-72],b:-1},a2:{to:[-34,-74],b:1}},{...FST,a1:{to:[3,-46],b:-1},a2:{to:[-3,-46],b:1}}]},
+hips:{v:'f',c:4,K:[hp(6,0,-94),hp(0,-2,-90),hp(-6,0,-86),hp(0,2,-90)]},
+wind:{v:'f',A:{t:-90,l1:{to:[30,77],b:-1},l2:{to:[-30,77],b:1},a1:[-82,-84],a2:[100,95]},B:{p:[6,4],t:-132,h:-140,l1:{to:[30,77],b:-1},l2:{to:[-30,77],b:1},a1:[-72,-74],a2:{to:[-28,56],b:-1}}},
+cossack:{v:'f',A:{t:-90,l1:{to:[40,72],b:-1},l2:{to:[-40,72],b:1},a1:{to:[3,-30],b:-1},a2:{to:[-3,-30],b:1}},B:{p:[22,28],t:-84,h:-86,l1:{to:[40,72],b:-1},l2:{to:[-40,72],b:1},a1:{to:[25,-6],b:-1},a2:{to:[19,-6],b:1}}},
+seat:{v:'f',an:'P',A:{t:-90,l1:[12,165],l2:[168,15],a1:{to:[40,3],b:1},a2:{to:[-40,3],b:-1}}}
+};
+const RAD=Math.PI/180,dv=(a,l)=>[Math.cos(a*RAD)*l,Math.sin(a*RAD)*l],ad=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+function ik(S,T,a,b,bend){const dx=T[0]-S[0],dy=T[1]-S[1],d=Math.max(Math.abs(a-b)+.5,Math.min(Math.hypot(dx,dy),a+b-.3)),phi=Math.atan2(dy,dx),al=Math.acos(Math.max(-1,Math.min(1,(a*a+d*d-b*b)/(2*a*d)))),up=phi+bend*al,e=[S[0]+a*Math.cos(up),S[1]+a*Math.sin(up)],fa=Math.atan2(T[1]-e[1],T[0]-e[0]);return[e,[e[0]+b*Math.cos(fa),e[1]+b*Math.sin(fa)]]}
+function seg(S,spec,a,b){if(Array.isArray(spec)){const e=ad(S,dv(spec[0],a));return[e,ad(e,dv(spec[1],b))]}return ik(S,spec.to,a,b,spec.b||1)}
+const angOf=(p,q)=>Math.atan2(q[1]-p[1],q[0]-p[0])/RAD;
+function J(q){const P=q.p||[0,0],t=q.t??-90,neck=ad(P,dv(t,56)),head=ad(neck,dv(q.h??t,13));
+  if(q.v==='f'){const n=dv(t+90,1),c=ad(P,dv(t,50)),sw=15+(q.br||0)*2.5,hw=10,sR=[c[0]+n[0]*sw,c[1]+n[1]*sw],sL=[c[0]-n[0]*sw,c[1]-n[1]*sw],hR=[P[0]+n[0]*hw,P[1]+n[1]*hw],hL=[P[0]-n[0]*hw,P[1]-n[1]*hw];
+    const[k1,f1]=seg(hR,q.l1||[86,90],40,40),[k2,f2]=seg(hL,q.l2||[94,90],40,40),[e1,w1]=seg(sR,q.a1||[80,86],30,27),[e2,w2]=seg(sL,q.a2||[100,94],30,27);
+    return{front:1,P,neck,head,c,sR,sL,hR,hL,k1,f1,t1:ad(f1,[7,0]),k2,f2,t2:ad(f2,[-7,0]),e1,w1,e2,w2,sh:c,sb:0,br:q.br||0}}
+  const sh=ad(P,dv(t,50)),[k1,f1]=seg(P,q.l1||[90,90],40,40),[k2,f2]=seg(P,q.l2||q.l1||[90,90],40,40),[e1,w1]=seg(sh,q.a1||[92,90],30,27),[e2,w2]=seg(sh,q.a2||q.a1||[92,90],30,27);
+  return{P,neck,sh,head,k1,f1,t1:ad(f1,dv(angOf(k1,f1)-90,9)),k2,f2,t2:ad(f2,dv(angOf(k2,f2)-90,9)),e1,w1,e2,w2,sb:q.sb||0}}
+function lv(x,y,u){if(typeof x==='number')return x+((typeof y==='number'?y:x)-x)*u;if(Array.isArray(x))return Array.isArray(y)?x.map((v,i)=>v+(y[i]-v)*u):x;if(x&&x.to)return y&&y.to?{to:lv(x.to,y.to,u),b:x.b}:x;return x}
+function mixQ(A,B,u){if(!B||u<=0)return A;const q={v:A.v};const g=(o,k)=>k==='h'?(o.h??o.t??-90):k==='t'?(o.t??-90):k==='p'?(o.p||[0,0]):o[k]??(k==='l2'?o.l1:k==='a2'?o.a1:k==='sb'||k==='br'?0:undefined);
+  ['p','t','h','l1','l2','a1','a2','sb','br'].forEach(k=>{const x=g(A,k),y=g(B,k);if(x!==undefined)q[k]=lv(x,y,u)});return q}
+function evalQ(z,u){if(z.K){const n=z.K.length,x=(((u%1)+1)%1)*n,i=Math.floor(x)%n;return mixQ(z.K[i],z.K[(i+1)%n],x-Math.floor(x))}return mixQ(z.A,z.B,u)}
+const PS=['P','neck','sh','head','k1','f1','t1','k2','f2','t2','e1','w1','e2','w2'],PF=['P','neck','head','c','sR','sL','hR','hL','k1','f1','t1','k2','f2','t2','e1','w1','e2','w2'];
+function prep(key){const z=POSES[key];if(z._)return z;const pts=z.v==='f'?PF:PS,an=z.an||'f1',list=(z.K||[z.A,z.B||z.A]).map(k=>J({...k,v:z.v})),ax=list[0][an][0];let x0=1e9,x1=-1e9,h=0;
+  list.forEach(j=>{const d=ax-j[an][0];let a=1e9,b=-1e9;pts.forEach(k=>{const x=j[k][0]+d;x0=Math.min(x0,x);x1=Math.max(x1,x);a=Math.min(a,j[k][1]-(k==='head'?10:0));b=Math.max(b,j[k][1])});h=Math.max(h,b-a)});
+  z._={s:Math.min(1.25,166/(x1-x0+24),148/h),cx:(x0+x1)/2,an,ax,pts};return z}
+function frame(key,u,mir,br){const z=prep(key),q={...evalQ(z,u),v:z.v};if(br!=null)q.br=br;const j=J(q),{s,cx,an,ax,pts}=z._,dx=ax-j[an][0],gy=z.gy||176;
+  let my=-1e9;if(z.gj)my=j[z.gj][1];else pts.forEach(k=>{my=Math.max(my,j[k][1])});
+  const o={s,front:j.front,br:j.br,sb:j.sb*s*(mir?-1:1)};pts.forEach(k=>{let x=(j[k][0]+dx-cx)*s+100;if(mir)x=200-x;o[k]=[x,(j[k][1]-my)*s+gy]});return o}
+const f1=n=>n[0].toFixed(1)+' '+n[1].toFixed(1);
+const circ=(c,r)=>`M${(c[0]-r).toFixed(1)} ${c[1].toFixed(1)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2*r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2*r).toFixed(1)} 0`;
+function headP(c,r){const a=-55*RAD,b=a+318*RAD,p=[c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)],q=[c[0]+r*Math.cos(b),c[1]+r*Math.sin(b)];return`M${f1(p)}A${r.toFixed(1)} ${r.toFixed(1)} 0 1 1 ${f1(q)}`}
+const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],limb=(a,b,c,d)=>`M${f1(a)}Q${f1(b)} ${f1(mid(b,c))}L${f1(c)}`+(d?`L${f1(d)}`:'');
+function body(F,kb){const kbp=kb?circ([F.w1[0],F.w1[1]+8*F.s],6.5*F.s):'M0 0';
+  if(F.front){const nx=F.sR[0]-F.sL[0],ny=F.sR[1]-F.sL[1],L=Math.hypot(nx,ny)||1,ux=nx/L,uy=ny/L,bu=(2+F.br*6)*F.s,ml=mid(F.sL,F.hL),mr=mid(F.sR,F.hR);
+    const cl=[ml[0]-ux*bu,ml[1]-uy*bu],cr=[mr[0]+ux*bu,mr[1]+uy*bu],c=mid(F.sL,F.sR);
+    return{hd:headP(F.head,11*F.s),sp:`M${f1(F.sL)}Q${f1(cl)} ${f1(F.hL)}L${f1(F.hR)}Q${f1(cr)} ${f1(F.sR)}L${f1(F.sL)}M${f1(c)}L${f1(F.neck)}`,l1:limb(F.hR,F.k1,F.f1,F.t1),l2:limb(F.hL,F.k2,F.f2,F.t2),a1:limb(F.sR,F.e1,F.w1),a2:limb(F.sL,F.e2,F.w2),kb:kbp}}
+  const vx=F.P[0]-F.neck[0],vy=F.P[1]-F.neck[1],L=Math.hypot(vx,vy)||1,c=[(F.neck[0]+F.P[0])/2-vy/L*F.sb,(F.neck[1]+F.P[1])/2+vx/L*F.sb];
+  return{hd:headP(F.head,11*F.s),sp:`M${f1(F.neck)}Q${f1(c)} ${f1(F.P)}`,l1:limb(F.P,F.k1,F.f1,F.t1),l2:limb(F.P,F.k2,F.f2,F.t2),a1:limb(F.sh,F.e1,F.w1),a2:limb(F.sh,F.e2,F.w2),kb:kbp}}
+function scene(key,mir){const z=POSES[key],F=frame(key,0,mir),xs=['f1','f2','t1','t2','w1','w2','k1','k2','P','head'].map(k=>F[k][0]),gy=z.gy||176,base=z.prop==='step'?178:gy+2;
+  let pr='M0 0';if(z.prop==='wall'){const x=F.P[0]+(mir?9:-9);pr=`M${x.toFixed(1)} ${base} L${x.toFixed(1)} ${base-125}`}
+  else if(z.prop==='door'){const x=mir?Math.min(F.w1[0],F.w2[0])-6:Math.max(F.w1[0],F.w2[0])+6;pr=`M${x.toFixed(1)} ${base} L${x.toFixed(1)} ${base-135}`}
+  else if(z.prop==='step'){const x=F.f1[0],m=mir?-1:1;pr=`M${(x-26*m).toFixed(1)} ${gy+2} L${(x+16*m).toFixed(1)} ${gy+2} L${(x+16*m).toFixed(1)} ${base}`}
+  return{gr:`M${(Math.min(...xs)-18).toFixed(1)} ${base} L${(Math.max(...xs)+18).toFixed(1)} ${base}`,pr}}
+function figSVG(key,u,mir,kb){if(!POSES[key])return'';const b=body(frame(key,u,mir),kb),s=scene(key,mir);
+  return`<svg class="thumb${POSES[key].v==='f'?' front':''}" viewBox="0 0 200 200" aria-hidden="true"><g filter="url(#ink)"><path class="gr" d="${s.gr}"/><path class="gr" d="${s.pr}"/><path class="far" d="${b.l2}"/><path class="far" d="${b.a2}"/><path class="tr" d="${b.sp}"/><path d="${b.l1}"/><path d="${b.hd}"/><path d="${b.a1}"/>${kb?`<path class="kb" d="${b.kb}"/>`:''}</g></svg>`}
+
+const DAY={A:{n:'Berg',k:'山',sub:'Ben, rygg och bål. Grunden som bär.'},B:{n:'Tall',k:'松',sub:'Ett ben i taget. Rotad men smidig, för ben, axlar och höft.'},C:{n:'Vind',k:'風',sub:'Lätt och rörligt. Favoriter från Berg och Tall.'},calm:{n:'Måne',k:'月',sub:'Andning, närvaro och tacksamhet.'}};
+const PAT={box:{n:'Fyrkant',d:'4 in, 4 håll, 4 ut, 4 håll',ph:[4,4,4,4]},calm:{n:'Lugn',d:'4 in, 6 ut',ph:[4,0,6,0]},res:{n:'Resonans',d:'5,5 in, 5,5 ut',ph:[5.5,0,5.5,0]},b478:{n:'4 7 8',d:'4 in, 7 håll, 8 ut',ph:[4,7,8,0]}};
+const BRC={mane:['Andning i Månestunder','Fyrkant ger fokus och stadga.'],still:['Stillhet efter kroppsstunder','Lugn andning, med längre utandning, varvar ner efter rörelse.'],med:['De första minuterna av Närvaro','Resonans, ungefär sex andetag i minuten. Sedan andas du fritt.']};
+const JOUR={first:{n:'Första steget',k:'初',len:3,bias:0,d:'Tre dagar. En början.'},sesshin:{n:'Sesshin',k:'心',len:7,bias:-1,d:'Sju dagar som samlar sinnet. Veckan får fler Månestunder.'},berg:{n:'Bergets väg',k:'山',len:10,bias:1,d:'Tio dagar för kroppen. Veckan får fler kroppsstunder.'},mane:{n:'Månens varv',k:'月',len:30,bias:0,d:'Trettio dagar, ett helt varv runt månen.'}};
+const Q=[
+['Den väg som kan beskrivas är inte den eviga vägen.','Laozi, Tao te ching 1'],
+['Det högsta goda är som vatten. Det ger liv åt allt och strider inte.','Laozi, Tao te ching 8'],
+['Trettio ekrar möts i ett nav, men det är tomrummet i mitten som gör hjulet användbart.','Laozi, Tao te ching 11'],
+['Fem färger bländar ögat. Fem toner gör örat dövt.','Laozi, Tao te ching 12'],
+['Vem kan låta det grumliga vattnet bli klart? Låt det vara stilla, så klarnar det av sig självt.','Laozi, Tao te ching 15'],
+['Nå fram till den yttersta tomheten. Vila i en djup stillhet.','Laozi, Tao te ching 16'],
+['Den som står på tå står inte stadigt. Den som tar långa kliv kommer inte långt.','Laozi, Tao te ching 24'],
+['Den som vandrar väl lämnar inga spår.','Laozi, Tao te ching 27'],
+['Den som känner andra är klok. Den som känner sig själv är upplyst.','Laozi, Tao te ching 33'],
+['Den som besegrar andra är stark. Den som besegrar sig själv är mäktig.','Laozi, Tao te ching 33'],
+['Den som vet när det räcker är rik.','Laozi, Tao te ching 33'],
+['Vägen gör ingenting, och ändå lämnas ingenting ogjort.','Laozi, Tao te ching 37'],
+['Den som vet när det räcker blir aldrig förödmjukad. Den som vet när han ska stanna kommer aldrig i fara.','Laozi, Tao te ching 44'],
+['Att se det lilla kallas klarhet. Att bevara det mjuka kallas styrka.','Laozi, Tao te ching 52'],
+['Den som vet talar inte. Den som talar vet inte.','Laozi, Tao te ching 56'],
+['Lyckan vilar i olyckan. Olyckan gömmer sig i lyckan.','Laozi, Tao te ching 58'],
+['Gör det svåra medan det ännu är lätt. Gör det stora medan det ännu är litet.','Laozi, Tao te ching 63'],
+['Ett träd som fyller famnen växer ur en liten grodd. En resa på tusen li börjar under dina fötter.','Laozi, Tao te ching 64'],
+['Människan föds mjuk och följsam. När hon dör är hon hård och stel. Det mjuka hör till livet.','Laozi, Tao te ching 76'],
+['Ingenting i världen är mjukare än vatten, och ändå finns inget som bättre nöter ner det hårda.','Laozi, Tao te ching 78'],
+['Sinnet går före allting. Sinnet leder och sinnet skapar.','Dhammapada 1'],
+['Hat upphör aldrig genom hat. Bara genom kärlek upphör hat. Det är en evig lag.','Dhammapada 5'],
+['Vaksamhet är vägen till det dödlösa.','Dhammapada 21'],
+['Sinnet är flyktigt och svårt att tygla. Ett tämjt sinne bär med sig glädje.','Dhammapada 35'],
+['Som en vacker blomma utan doft är vackra ord hos den som inte handlar efter dem.','Dhammapada 51'],
+['Som en klippa inte rubbas av vinden, rubbas inte den vise av beröm eller klander.','Dhammapada 81'],
+['Som en djup sjö, klar och stilla, blir den vise stilla när han hör sanningen.','Dhammapada 82'],
+['Bättre än tusen tomma ord är ett enda ord som ger frid.','Dhammapada 100'],
+['Bättre än att besegra tusen män i strid tusen gånger är att besegra sig själv.','Dhammapada 103'],
+['Droppe för droppe fylls vattenkrukan.','Dhammapada 122'],
+['Den som förr var tanklös men nu är vaksam lyser upp världen som månen när molnen dragit förbi.','Dhammapada 172'],
+['Avstå från det onda, gör det goda, rena sinnet. Det är vad de uppvaknade lär.','Dhammapada 183'],
+['Hälsa är den största gåvan och nöjdhet den största rikedomen.','Dhammapada 204'],
+['Lätt är det att se andras fel, svårt att se sina egna.','Dhammapada 252'],
+['Ni måste själva anstränga er. De uppvaknade kan bara visa vägen.','Dhammapada 276'],
+['Jaga inte det som har varit och längta inte efter det som ska komma. Se det som är, här och nu.','Bhaddekaratta sutta'],
+['Som en mor skyddar sitt enda barn med sitt liv, så ska man hysa ett gränslöst hjärta för allt levande.','Metta sutta'],
+['Zhuangzi drömde att han var en fjäril. När han vaknade visste han inte om han var Zhuangzi som drömt att han var en fjäril, eller en fjäril som drömde att han var Zhuangzi.','Zhuangzi 2'],
+['Livet har en gräns, men kunskapen har ingen.','Zhuangzi 3'],
+['Kocken Ding sa: jag ser inte längre oxen med ögonen. Jag möter den med anden.','Zhuangzi 3'],
+['Alla känner till nyttan av det nyttiga, men ingen känner till nyttan av det onyttiga.','Zhuangzi 4'],
+['Den fulländade människan använder sitt sinne som en spegel. Den griper inte efter något och vägrar inget. Den speglar men behåller inget.','Zhuangzi 7'],
+['Se hur fritt fiskarna simmar. Det är fiskarnas glädje.','Zhuangzi 17'],
+['Fällan finns för fiskens skull. När du har fisken kan du glömma fällan. Orden finns för meningens skull.','Zhuangzi 26'],
+['Allt flyter förbi som detta, utan uppehåll dag och natt.','Konfucius, Samtal 9'],
+['Att veta att man vet det man vet, och veta att man inte vet det man inte vet, det är kunskap.','Konfucius, Samtal 2'],
+['Den stora vägen är inte svår för den som inte väljer och vrakar.','Sengcan, Xinxin ming'],
+['När kärlek och hat båda är borta blir allt klart och öppet.','Sengcan, Xinxin ming'],
+['Sök inte efter det sanna. Sluta bara hålla fast vid åsikter.','Sengcan, Xinxin ming'],
+['Bodhi är från början inget träd och den klara spegeln har inget stativ. Från början finns inte en enda sak. Var skulle dammet kunna fastna?','Huineng, Plattformssutran'],
+['Var herre var du än är, så är platsen där du står sann.','Linji, Linji lu'],
+['Var bara vanlig. Klä dig, ät din mat och lägg dig när du är trött.','Linji, Linji lu'],
+['Varje dag är en god dag.','Ummon, Blå klippans bok 6'],
+['Har du ätit ditt ris? Tvätta då din skål.','Zhaozhou, Mumonkan 7'],
+['Vardagssinnet är vägen.','Nansen, Mumonkan 19'],
+['Hundra blommor om våren, månen om hösten, svalkande vind om sommaren, snö om vintern. När inget onödigt fastnar i sinnet är varje årstid en god årstid.','Wumen, Mumonkan 19'],
+['Vilken underbar kraft, vilken magi: att bära vatten och hugga ved.','Lekmannen Pang'],
+['Sitter stilla, gör ingenting. Våren kommer och gräset växer av sig självt.','Zenrin kushū'],
+['Bambuns skuggor sveper över trappan, men inte ett dammkorn rör sig.','Zenrin kushū'],
+['Att studera vägen är att studera sig själv. Att studera sig själv är att glömma sig själv.','Dōgen, Genjōkōan'],
+['Att glömma sig själv är att bli bekräftad av alla ting.','Dōgen, Genjōkōan'],
+['Veden blir aska och kan inte bli ved igen.','Dōgen, Genjōkōan'],
+['Upplysning är som månen som speglas i vattnet. Månen blir inte våt och vattnet bryts inte.','Dōgen, Genjōkōan'],
+['Hela månen och hela himlen speglas i en enda daggdroppe på gräset.','Dōgen, Genjōkōan'],
+['En fisk som simmar i havet når aldrig vattnets slut, hur långt den än simmar.','Dōgen, Genjōkōan'],
+['Tänk på att inte tänka. Hur tänker man på att inte tänka? Bortom tänkandet.','Dōgen, Fukanzazengi'],
+['Alla varelser är från början buddhor. Det är som med vatten och is: utan vatten finns ingen is.','Hakuin, Zazen wasan'],
+['Just den här platsen är lotuslandet. Just den här kroppen är Buddha.','Hakuin, Zazen wasan'],
+['Den gamla dammen. En groda hoppar i. Ljudet av vatten.','Bashō'],
+['Sådan stillhet. Cikadornas sång sjunker in i klippan.','Bashō'],
+['Den här vägen går ingen längre på. Höstkväll.','Bashō'],
+['Sjuk på resa. Mina drömmar vandrar över vissnade fält.','Bashō'],
+['Även i Kyoto längtar jag efter Kyoto när göken ropar.','Bashō'],
+['Första vinterregnet. Också apan tycks önska sig en liten regnkappa.','Bashō'],
+['Dagar och månader är evighetens resenärer, och åren som kommer och går är också vandrare.','Bashō, Oku no hosomichi'],
+['Ladan har brunnit ner. Nu kan jag se månen.','Mizuta Masahide'],
+['Vårens hav. Hela dagen lång stiger och sjunker vågorna.','Buson'],
+['Det här är en daggdroppsvärld. En daggdroppsvärld, och ändå, och ändå.','Issa'],
+['Lilla snigel, sakta, sakta uppför berget Fuji.','Issa'],
+['Under körsbärsblommorna finns inga främlingar.','Issa'],
+['Slå inte flugan. Se hur den vrider sina händer och fötter.','Issa'],
+['Tjuven lämnade den kvar: månen i fönstret.','Ryōkan'],
+['Vad lämnar jag efter mig? Blommor om våren, göken om sommaren, lönnlöv om hösten.','Ryōkan'],
+['Utan avsikt bjuder blomman in fjärilen. Utan avsikt kommer fjärilen till blomman.','Ryōkan'],
+['Lönnlöven faller och visar sin baksida, sedan sin framsida.','Ryōkan'],
+['Floden flyter utan uppehåll, och dess vatten är aldrig detsamma.','Kamo no Chōmei, Hōjōki'],
+['Om människan aldrig försvann som daggen vid Adashino, vilken mening skulle tingen ha? Det är just förgängligheten som gör världen vacker.','Yoshida Kenkō, Tsurezuregusa 7'],
+['Se det avlägsna som nära och det nära som avlägset.','Miyamoto Musashi, Gorin no sho'],
+['Gör ingenting som saknar mening.','Miyamoto Musashi, Gorin no sho'],
+['Det finns ingenting annat än det nuvarande ögonblickets enda syfte.','Yamamoto Tsunetomo, Hagakure'],
+['Teet är en dyrkan av det ofullkomliga, ett ömt försök att fullborda något möjligt i den omöjliga sak vi kallar livet.','Okakura Kakuzō, Tekoppen'],
+['Den som inte känner det storslagna i det lilla hos sig själv förbiser lätt det lilla storslagna hos andra.','Okakura Kakuzō, Tekoppen'],
+['Ett möte, ett tillfälle. Varje stund kommer bara en gång.','Ichigo ichie, japanskt talesätt från teceremonin'],
+['Fall sju gånger, res dig åtta.','Japanskt ordspråk'],
+['Även damm blir ett berg när det samlas.','Japanskt ordspråk'],
+['Sitter man tre år på en kall sten blir den varm.','Japanskt ordspråk'],
+['Även apan faller ibland ner från trädet.','Japanskt ordspråk']
+];
+const REST=['Ingenting att göra just nu. Bara andas.','Låt axlarna sjunka.','Vila är också övning.','Andas ut lite längre än du andas in.'];
+const KIND={tyst:'Stillhet',warm:'Öppna',work:'Rörelse',hold:'Rörelse',rest:'Andetag',cool:'Återvänd',sit:'Stillhet',breath:'Andning',flow:'Flöde',med:'Närvaro',journal:'Tacksamhet'};
+const DN=['söndag','måndag','tisdag','onsdag','torsdag','fredag','lördag'],WD=['Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag','Söndag'];
+const MN=['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'];
+const KEY='morgonrutin.v1';
+const DEFSET={s:60,r:25,q:15,focus:[],tm:1,len:30};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today=()=>iso(new Date());
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const wdi=ds=>(parse(ds).getDay()+6)%7,monOf=ds=>addD(ds,-wdi(ds));
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad(s%60)};
+const nf=n=>Math.round(n).toLocaleString('sv-SE');
+const dec=n=>n.toFixed(1).replace('.',',');
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const ease=x=>x*x*(3-2*x);
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
+function seed(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%1000)/1000}}
+const QORD=(()=>{const r=seed('konichi'),o=Q.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o})();
+function quote(ds){const d=parse(ds),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);return Q[QORD[n%Q.length]]}
+const fresh=()=>({v:4,start:null,kg:12,tempo:{},log:{},noSwim:[],set:{...DEFSET},name:'',share:false,bows:{},prof:null,jr:null,stamps:[],br:{mane:'box',still:'calm',med:'res'},salt:Math.random().toString(36).slice(2,10)});
+function norm(o){const s=Object.assign(fresh(),o||{});s.set=Object.assign({...DEFSET},s.set||{});s.br=Object.assign({mane:'box',still:'calm',med:'res'},s.br||{});['bows','tempo','log'].forEach(k=>s[k]=s[k]||{});['noSwim','stamps'].forEach(k=>s[k]=s[k]||[]);
+  if(!s.prof&&(s.start||Object.keys(s.log).length))s.prof={done:true,kropp:3,vary:true,fixed:[{d:0,n:'Simning',min:45,auto:true}]};
+  for(const k in s.log)if(s.log[k].t==='swim'){s.log[k].t='fix';s.log[k].name=s.log[k].name||'Simning'}return s}
+
+let S=fresh();
+try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l&&l.log)S=norm(l)}catch(e){}
+let OB=0,db=null,uid=null,saving=false,pending=false,ovr=null,tab='idag',M={},D=null,PD=null,sgSaving=false,sgPending=false,WK={};
+const prof=()=>S.prof||{done:false,kropp:3,vary:true,fixed:[]};
+const startD=()=>S.start||today();
+const tempoOf=id=>S.tempo[id]??Math.round(EX[id].d*(EX[id].k==='r'?S.set.tm:1)*2)/2;
+const fixOn=ds=>prof().fixed.find(f=>f.d===wdi(ds));
+function weekTypes(mon){const pf=prof(),fixed={};pf.fixed.forEach(f=>fixed[f.d]=f);const j=S.jr&&JOUR[S.jr.id],k=Math.max(1,Math.min(5,(pf.kropp||3)+(j?j.bias:0)));
+  const free=[0,1,2,3,4,5,6].filter(i=>!fixed[i]),out=Array(7).fill('calm');Object.keys(fixed).forEach(i=>out[i]='fix');let ch=[];
+  if(!pf.vary){const tpl={1:[1],2:[1,3],3:[1,3,4],4:[0,1,3,4],5:[0,1,2,3,4]}[k];tpl.forEach(d=>{let x=d;while(x<7&&(fixed[x]||ch.includes(x)))x++;if(x>=7){x=free.find(f=>!ch.includes(f))}if(x!=null)ch.push(x)})}
+  else{const r=seed(S.salt+mon);for(let n=0;n<Math.min(k,free.length);n++){let best=null,bs=-1e9;free.forEach(i=>{if(ch.includes(i))return;let dist=7;ch.forEach(c=>dist=Math.min(dist,Math.abs(i-c)));let sc=Math.min(dist,3)*2+r()*1.6;if(i>=5&&r()<.65)sc-=2.6;if(sc>bs){bs=sc;best=i}});ch.push(best)}}
+  ch=ch.filter(x=>x!=null).sort((a,b)=>a-b);const r2=seed(S.salt+mon+'s'),seq=pf.vary&&r2()<.5?['B','A','C','B','A']:['A','B','C','A','B'];
+  ch.forEach((d,i)=>{out[d]=seq[i];if(i>0&&ch[i-1]===d-1&&out[ch[i-1]]!=='C')out[d]='C'});return out}
+function dayType(ds){const m=monOf(ds);if(!WK[m])WK[m]=weekTypes(m);return WK[m][wdi(ds)]}
+const autoFix=ds=>{const f=fixOn(ds);return!!(f&&f.auto&&ds>=startD()&&ds<=today()&&!S.noSwim.includes(ds))};
+const doneOn=ds=>!!(S.log[ds]&&S.log[ds].done)||autoFix(ds);
+function typeDone(ds){const e=S.log[ds];if(e&&e.done)return e.t;return autoFix(ds)?'fix':''}
+function kindOn(ds){const t=typeDone(ds);return!t?'':t==='calm'?'c':t==='fix'?'w':'s'}
+const tName=(t,ds)=>t==='fix'?((ds&&fixOn(ds))||{}).n||'Egen övning':(DAY[t]||{}).n||'Stund';
+function fixInfo(f){return{n:f.n,k:/sim|bad|vatten/i.test(f.n)?'水':'行',sub:`${f.min} minuter.${f.auto?' Noteras automatiskt.':''}`}}
+
+function persist(){if(!S.start)S.start=today();WK={};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(db&&uid){pending=true;flush()}syncSangha()}
+async function flush(){if(saving)return;saving=true;while(pending){pending=false;try{await db.doc('data/users/'+uid+'/state').set(JSON.parse(JSON.stringify(S)))}catch(e){}}saving=false}
+async function syncSangha(){if(!(db&&uid&&S.share&&S.name))return;sgPending=true;if(sgSaving)return;sgSaving=true;
+  while(sgPending){sgPending=false;const days={};for(let i=0;i<28;i++){const y=addD(today(),-i),t=typeDone(y);if(t)days[y]=t}
+    let total=0;for(let y=startD();y<=today();y=addD(y,1))if(doneOn(y))total++;
+    const bows={};for(const k in S.bows)if(S.bows[k]>=addD(today(),-6))bows[k]=S.bows[k];const jr=S.jr?{id:S.jr.id,done:jrDone(),len:JOUR[S.jr.id].len}:null;
+    try{await db.doc('sangha/'+uid).set({name:S.name.slice(0,40),days,total,bows,jr,upd:today()})}catch(e){}}
+  sgSaving=false}
+function jrDone(){if(!S.jr)return 0;let n=0;for(let y=S.jr.start;y<=today();y=addD(y,1))if(doneOn(y))n++;return n}
+function checkJr(){if(S.jr&&JOUR[S.jr.id]&&jrDone()>=JOUR[S.jr.id].len){S.stamps.push({id:S.jr.id,d:today()});S.jrFin={id:S.jr.id,d:today()};S.jr=null;persist()}}
+
+
+function plan(t,ds){
+  const w=isoWeek(parse(ds)),ebb=w%4===0;
+  const pick=(P,i,light)=>{const sl=PASS[P].slots[i];let v=Math.floor((w+i)/2)%sl.length;if(light)v=Math.min(v,1);return sl[v]};
+  let exs;
+  if(t==='A'||t==='B')exs=PASS[t].slots.map((_,i)=>pick(t,i,false));
+  else{const r=seed(ds);exs=[...new Set([r()<.5?pick('A',0,1):pick('B',0,1),pick('A',1,1),r()<.5?pick('A',2,1):pick('B',2,1),r()<.5?pick('A',3,1):pick('B',1,1),r()<.5?pick('A',4,1):pick('B',3,1),r()<.5?pick('A',5,1):pick('B',5,1)])]}
+  const extra=[];S.set.focus.forEach(f=>(FOCUS[f]||[]).forEach(id=>{if(!exs.includes(id)&&!extra.includes(id))extra.push(id)}));
+  return{t,exs,extra,ebb,week:w}}
+function work(id,set,sets){const e=EX[id],d=tempoOf(id),b={k:e.k==='r'?'work':'hold',ex:id,set,sets,n:e.n,c:e.c,pz:e.pz,kb:!!e.kb};
+  if(e.k==='r')return e.s?[{...b,dur:35,side:'Vänster sida'},{...b,dur:35,side:'Höger sida',mir:1}]:[{...b,dur:60}];
+  return e.s?[{...b,dur:d,side:'Vänster sida'},{...b,dur:d,side:'Höger sida',mir:1}]:[{...b,dur:d}]}
+const unitCost=id=>work(id,1,1).reduce((a,s)=>a+s.dur,0)+45;
+function steps(t,ds,cfg){
+  cfg=cfg||S.set;const T=cfg.len*60,out=[{k:'tyst',dur:4,n:'Stillhet',c:''}];
+  if(t==='calm'){const avail=T-124,flow=avail*cfg.r/(cfg.r+1.5*cfg.q),still=avail-flow,br=still>=360?180:still*.3,med=still-br,n=Math.max(3,Math.round(flow/90));
+    out.push({k:'breath',pz:'seat',bc:'mane',dur:br,n:'Andning',c:'Drick ett glas vatten först. Följ sedan ringen.'});
+    for(let i=0;i<n;i++){const f=FLOW[i%FLOW.length];out.push({k:'flow',dur:flow/n,n:f[0],c:f[1],pz:f[2],mir:/höger/.test(f[0])})}
+    out.push({k:'med',pz:'seat',bc:'med',dur:med,n:'Närvaro',c:'Sitt bekvämt. Följ andningen. När tankarna vandrar återvänder du till nästa andetag.'});
+    out.push({k:'journal',pz:'seat',dur:120,n:'Tacksamhet',c:'Tre saker du är tacksam för, eller en intention för dagen.'});return out}
+  const p=plan(t,ds),light=t==='C',sS=T*cfg.s/100*(light?.85:1),mS=T*cfg.r/100+(light?T*cfg.s/100*.15:0),qS=Math.max(30,T*cfg.q/100-4);
+  const open=Math.min(240,Math.max(120,mS*.45)),wn=Math.max(2,Math.min(4,Math.round(open/60)));
+  for(let i=0;i<wn;i++)out.push({k:'warm',dur:open/wn,n:WARM[i][0],c:WARM[i][1],pz:WARM[i][2],kb:WARM[i][2]==='halo'});
+  const list=[...p.exs],sets={},maxS=p.ebb?1:3;let used=-45;
+  const add=id=>{const c=unitCost(id);if(used+c<=sS){used+=c;sets[id]=(sets[id]||0)+1;return true}return false};
+  list.forEach(id=>add(id));list.forEach(id=>{if(sets[id]&&sets[id]<Math.min(2,maxS))add(id)});
+  if(!p.ebb)p.extra.slice(0,3).forEach(id=>{if(add(id)){list.push(id);if(maxS>1)add(id)}});
+  list.forEach(id=>{if(sets[id]&&sets[id]<maxS)add(id)});
+  const main=list.filter(id=>sets[id]);
+  main.forEach((id,i)=>{for(let s=1;s<=sets[id];s++){out.push(...work(id,s,sets[id]));if(!(i===main.length-1&&s===sets[id]))out.push({k:'rest',dur:45,n:'Andetag'})}});
+  const cool=mS-open+Math.max(0,sS-Math.max(0,used)),pool=cool>300?[...COOL,...FLOW.slice(2,9)]:COOL,cn=Math.max(1,Math.round(cool/60));
+  for(let i=0;i<cn;i++){const c=pool[i%pool.length];out.push({k:'cool',dur:cool/cn,n:c[0],c:c[1],pz:c[2],mir:/höger/.test(c[0])})}
+  if(qS>45)out.push({k:'sit',pz:'seat',bc:'still',dur:qS-30,n:'Stilla sittande',c:'Sitt bekvämt på mattan och följ ringen.'});
+  out.push({k:'sit',pz:'seat',bc:'still',dur:Math.min(30,qS),n:'Tre långa andetag',c:'Tre långa andetag. Sedan börjar dagen.'});
+  return out}
+const repsIn=(id,dur)=>Math.floor(dur/tempoOf(id));
+function parts(st){const g={o:0,m:0,c:0,q:0};st.forEach(s=>{const k=s.k;if(k==='warm')g.o+=s.dur;else if(k==='work'||k==='hold'||k==='rest')g.m+=s.dur;else if(k==='cool'||k==='flow')g.c+=s.dur;else g.q+=s.dur});return g}
+function brState(key,e){const ph=(PAT[key]||PAT.box).ph,T=ph.reduce((a,b)=>a+b,0);let x=e%T,i=0;while(i<3&&x>=ph[i]){x-=ph[i];i++}const f=ph[i]?Math.min(1,x/ph[i]):0;return{i,b:i===0?ease(f):i===1?1:i===2?1-ease(f):0,left:ph[i]-x,lab:['Andas in','Håll','Andas ut','Håll'][i]}}
+
+function stroke(kind,done){const op=done?1:.2;
+  if(kind==='fix')return`<svg viewBox="0 0 40 60"><path filter="url(#ink)" d="M20 6 C10 15 30 23 20 31 C10 39 30 47 20 55" fill="none" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round" opacity="${done?.6:op}"/></svg>`;
+  if(kind==='calm')return`<svg viewBox="0 0 40 60"><path filter="url(#ink)" d="M21 6 C18 20 23 38 19 55" fill="none" stroke="var(--moss)" stroke-width="3" stroke-linecap="round" opacity="${op}"/></svg>`;
+  return`<svg viewBox="0 0 40 60"><path filter="url(#ink)" d="M22 5 C17 20 24 38 18 55" fill="none" stroke="var(--ink)" stroke-width="${kind==='C'?5:7.5}" stroke-linecap="round" opacity="${op}"/></svg>`}
+
+/* ---------- Profil ---------- */
+function profUI(p){
+  return`<div class="kick" style="margin-top:6px">Hur många gånger i veckan vill du röra på kroppen?</div><div class="chips">${[2,3,4].map(v=>`<button data-pk="${v}" aria-pressed="${p.kropp===v}">${v}</button>`).join('')}</div>
+  <p class="small mut">De här dagarna blir kroppsstunder med lugna, långsamma rörelser. Övriga dagar blir sinnesstunder med andning, närvaro och tacksamhet.</p>
+  <div class="kick" style="margin-top:18px">Har du redan något som är ditt?</div><p class="small mut">Kanske simmar du på måndagar eller går en lång promenad på söndagar. Lägg till det här, så får det en egen plats i veckan.</p>
+  ${p.fixed.map((f,i)=>`<div class="fx"><select data-fxd="${i}" aria-label="Dag">${WD.map((w,j)=>`<option value="${j}" ${f.d===j?'selected':''}>${w}</option>`).join('')}</select><input type="text" data-fxn="${i}" value="${esc(f.n)}" placeholder="Aktivitet" aria-label="Aktivitet"><label class="small"><input type="number" data-fxm="${i}" value="${f.min}" min="5" max="240" aria-label="Minuter"> min</label><label class="small"><input type="checkbox" data-fxa="${i}" ${f.auto?'checked':''}> räkna som gjord automatiskt</label><button class="link" data-fxr="${i}">Ta bort</button></div>`).join('')}
+  <button class="link" data-act="fxadd">Lägg till en fast aktivitet</button>
+  <div class="kick" style="margin-top:18px">Vill du att veckorna ser lite olika ut, eller trivs du bäst när allt är som vanligt?</div><div class="chips"><button data-pv="1" aria-pressed="${!!p.vary}">Låt veckorna variera</button><button data-pv="0" aria-pressed="${!p.vary}">Samma varje vecka</button></div>
+  <p class="small mut">${p.vary?'Kōnichi lägger ett nytt schema varje måndag. Helgerna blir oftare lugna och två tunga kroppsstunder hamnar aldrig i rad.':'Kroppsstunderna hamnar på samma dagar varje vecka, så långt de fasta aktiviteterna tillåter.'}</p>`}
+const rerenderProf=()=>{if(tab==='set')vSet();else vIdag()};
+
+/* ---------- Idag ---------- */
+function vIdag(){
+  const ds=today(),d=parse(ds),L=quote(ds);
+  $('dateLine').textContent=cap(DN[d.getDay()])+' '+d.getDate()+' '+MN[d.getMonth()];
+  let h=`<p class="line">${esc(L[0])}<small>${esc(L[1])}</small></p>`;
+  if(!prof().done||OB===2){if(!PD)PD=JSON.parse(JSON.stringify(prof()));
+    if(OB===0)h+=`<div class="sheet"><div class="kick">Välkommen</div><h2 style="font-size:40px;font-weight:300;margin:4px 0 14px">En stund för dig själv</h2>
+    <p>Kōnichi betyder god dag. Namnet kommer från zenmästaren Ummon, som sa att varje dag är en god dag.</p>
+    <p>Här får du en halvtimme om dagen där kropp och sinne får mötas. Vissa dagar rör du dig lugnt och långsamt. Andra dagar sitter du stilla, andas och låter tacksamheten få plats. Det enda du behöver är en matta, och gärna en kettlebell.</p>
+    <p>Innan vi börjar vill vi lära känna din vecka lite. Det tar en minut, och sedan formar Kōnichi ett schema som passar just dig.</p><button class="go" data-ob="1">Låt oss börja</button></div>`;
+    else if(OB===1)h+=`<div class="sheet"><div class="kick">Steg 1 av 2</div><h2 style="font-size:36px;font-weight:300;margin:4px 0 10px">Berätta om din vecka</h2><p class="mut">Det finns inga rätt eller fel svar. Välj det som känns lagom just nu. Du kan alltid ändra senare.</p>${profUI(PD)}<button class="go" data-act="profform">Forma min vecka</button><button class="link" data-ob="0">Tillbaka</button></div>`;
+    else{const mon=monOf(ds);h+=`<div class="sheet"><div class="kick">Steg 2 av 2</div><h2 style="font-size:36px;font-weight:300;margin:4px 0 10px">Din vecka är klar</h2><p class="mut">Så här ser den här veckan ut. Varje stund tar ungefär en halvtimme och guidas steg för steg, så du behöver inte kunna något i förväg.</p><table><tbody>${WD.map((wd,i)=>{const x=addD(mon,i),t=dayType(x),y=t==='fix'?fixInfo(fixOn(x)):DAY[t];return`<tr><td>${wd}</td><td><b>${esc(y.n)}</b> <span class="mut">${y.k}</span><br><span class="small mut">${esc(y.sub)}</span></td></tr>`}).join('')}</tbody></table>
+    <p class="small mut">Berg, Tall och Vind är stunder för kroppen. Måne är en stund för sinnet. Under kugghjulet uppe till höger kan du ändra veckan, längden och hur andningen ska kännas.</p><button class="go" data-ob="3">Börja</button></div>`}
+    $('v-idag').innerHTML=h;return}
+  const t=ovr||dayType(ds),e=S.log[ds],fx=t==='fix'?fixOn(ds):null,Y=fx?fixInfo(fx):DAY[t]||DAY.calm;
+  const recv=Object.entries(M).filter(([k,m])=>k!==uid&&m&&m.bows&&m.bows[uid]>=addD(ds,-2)).map(([,m])=>String(m.name||''));
+  if(recv.length)h+=`<p class="bows">${esc(recv.join(' och '))} har bugat för dig.</p>`;
+  if(S.jrFin&&S.jrFin.d===ds)h+=`<div class="note">Vandringen ${esc(JOUR[S.jrFin.id].n)} är fullbordad. Ett nytt sigill finns i din sigillbok under Spåren.</div>`;
+  h+=`<div class="sheet"><div class="day"><div><div class="kick">${cap(DN[d.getDay()])} · ${t==='calm'?'sinne':'kropp'}${ovr?' · annan stund vald':''}</div><h2>${esc(Y.n)}</h2></div><div class="kanji" aria-hidden="true">${Y.k}</div></div><p class="sub">${esc(Y.sub)}</p>`;
+  if(t==='fix'){const dn=doneOn(ds);
+    h+=`<div class="note">${dn?esc(Y.n)+' är noterad för idag.':'Inte noterad än.'}</div>`+(fx.auto?`<button class="link" data-act="skipfix" data-d="${ds}">${dn?'Jag gjorde den inte idag':'Jag gjorde den ändå'}</button>`:dn?`<button class="link" data-act="del" data-d="${ds}">Ångra</button>`:`<button class="go" data-act="logfix">Markera som gjord</button>`)}
+  else{
+    const st=steps(t,ds),tot=st.reduce((a,s)=>a+s.dur,0),g=parts(st);
+    h+=`<div class="tl"><i class="o" style="width:${g.o/tot*100}%"></i><i class="m" style="width:${g.m/tot*100}%"></i><i class="c" style="width:${g.c/tot*100}%"></i><i class="q" style="width:${g.q/tot*100}%"></i></div>
+    <div class="tll"><span>${t==='calm'?'Andning och flöde':'Öppna och rörelse'}</span><span>${Math.round(tot/60)} min</span></div><ul class="plan">`;
+    if(t==='calm'){[['breath','Andning',PAT[S.br.mane].n.toLowerCase()+'sandning'],['flow','Flöde',''],['med','Närvaro','först '+PAT[S.br.med].n.toLowerCase()+'sandning, sedan fritt'],['journal','Tacksamhet','skrivs in och sparas']].forEach(([k,n,x])=>{const ss=st.filter(s=>s.k===k),du=ss.reduce((a,s)=>a+s.dur,0),at=st.slice(0,st.indexOf(ss[0])).reduce((a,s)=>a+s.dur,0);
+        h+=`<li><span class="t">${fmt(at)}</span><div><div class="n">${n}</div><div class="s">${Math.round(du/60)} min${k==='flow'?' · '+ss.map(s=>esc(s.n)).join(', '):x?' · '+x:''}</div></div></li>`})}
+    else{const p=plan(t,ds);let acc=0;const first={},sets={};let coolAt=0,sitAt=0;
+      st.forEach(s=>{if(s.ex){if(first[s.ex]==null)first[s.ex]=acc;sets[s.ex]=s.sets}if(s.k==='cool'&&!coolAt)coolAt=acc;if(s.k==='sit'&&!sitAt)sitAt=acc;acc+=s.dur});
+      h+=`<li><span class="t">0:00</span><div><div class="n">Öppna</div><div class="s">${Math.round(g.o/60)} min · katt och ko, höftcirklar${g.o>150?', halos, luftknäböj':''}</div></div></li>`;
+      Object.keys(first).forEach(id=>{const x=EX[id],v=tempoOf(id),n=sets[id];
+        const amt=x.k==='r'?(x.s?`${n} × ${repsIn(id,35)} per sida`:`${n} × ${repsIn(id,60)}`):(x.s?`${n} × ${v} s per sida`:`${n} × ${v} s`);
+        h+=`<li><span class="t">${fmt(first[id])}</span><div><div class="n">${esc(x.n)}</div><div class="s">${amt}${p.extra.includes(id)?' · ditt fokus':''}</div></div><div class="tempo"><button data-tempo="${id}" data-dir="-1" aria-label="Snabbare">−</button><span>${x.k==='r'?String(v).replace('.',',')+' s/rep':v+' s'}</span><button data-tempo="${id}" data-dir="1" aria-label="Långsammare">+</button></div></li>`});
+      h+=`<li><span class="t">${fmt(coolAt)}</span><div><div class="n">Återvänd</div><div class="s">${Math.round(g.c/60)} min stretch</div></div></li><li><span class="t">${fmt(sitAt)}</span><div><div class="n">Stillhet</div><div class="s">${Math.max(1,Math.round(g.q/60))} min ${PAT[S.br.still].n.toLowerCase()} andning, sist tre långa andetag</div></div></li>`;
+      if(p.ebb)h+='</ul><p class="note small">Ebb. Vattnet drar sig tillbaka för att komma igen. Den här veckan blir det ett set per övning och mer mjukhet.</p><ul class="plan">'}
+    h+='</ul>';
+    if(e&&e.done)h+=`<div class="note">Stunden är klar.<br><span class="small mut">${esc(sumLine(e))}</span>${e.note?'<br><span class="small">'+esc(e.note)+'</span>':''}</div><button class="link" data-act="run" data-t="${t}">Gå igenom stunden igen</button>`;
+    else h+=`<button class="go" data-act="run" data-t="${t}">Börja</button><button class="link" data-act="quick" data-t="${t}">Markera som gjord utan timer</button>`}
+  h+=`<div class="chips"><span class="small mut">En annan stund idag:</span>${['A','B','C','calm'].map(k=>`<button data-ovr="${k}" aria-pressed="${t===k}">${DAY[k].n}</button>`).join('')}</div></div>`;
+  if(S.jr&&JOUR[S.jr.id]){const J0=JOUR[S.jr.id],dn=jrDone();let dots='';for(let i=0;i<J0.len;i++)dots+=`<i class="${i<dn?'on':''}"></i>`;
+    h+=`<div class="sheet"><div class="kick">Vandring</div><div class="day"><h3 class="serif" style="font-size:28px;font-weight:300">${J0.n}</h3><div class="kanji" style="font-size:20px">${J0.k}</div></div><div class="jdots ${J0.len>12?'many':''}">${dots}</div><p class="small mut">Dag ${Math.min(dn,J0.len)} av ${J0.len}. En missad dag gör bara vandringen en dag längre.</p><button class="link" data-act="jrstop">Avbryt vandringen</button></div>`}
+  else h+=`<div class="sheet"><div class="kick">Vandring</div><p style="margin:6px 0 0">En vandring är ett litet åtagande med en början och ett slut. När den är fullbordad får du ett sigill i din sigillbok.</p><button class="link" data-act="jrpick">Välj en vandring</button></div>`;
+  const mon=monOf(ds);h+='<div class="sheet"><div class="kick">Veckan</div><div class="week" style="margin-top:8px">';
+  for(let i=0;i<7;i++){const x=addD(mon,i),td=typeDone(x),pl=dayType(x);h+=`<div class="${x===ds?'now':''}">${stroke(td||pl,!!td)}${esc(pl==='fix'?(fixOn(x)||{}).n||'Egen':DAY[pl].n)}<div class="dot"></div></div>`}
+  $('v-idag').innerHTML=h+'</div></div>'}
+function sumLine(e){const r=Object.values(e.reps||{}).reduce((a,b)=>a+b,0);return[e.min?e.min+' min':'',r?nf(r)+' repetitioner':'',e.med?Math.round(e.med/60)+' min stillhet':''].filter(Boolean).join(' · ')}
+function jrPick(){$('dlgC').innerHTML=`<div class="kick">Vandringar</div><h2 style="font-size:32px;font-weight:300;margin:4px 0 10px">Välj din vandring</h2>${Object.entries(JOUR).map(([k,j])=>`<div class="mem"><div><span class="nm">${j.n}</span> <span class="mut">${j.k}</span><div class="small mut">${j.d}</div></div><button class="bow" data-jr="${k}">Börja</button></div>`).join('')}<div class="row2"><button data-act="discard">Inte nu</button></div>`;$('dlg').hidden=false}
+
+/* ---------- Sanghan ---------- */
+function vSangha(){
+  const ds=today();let h='<div class="sheet"><div class="kick">Sanghan</div><h2 style="font-size:34px;font-weight:300;margin:4px 0 8px">De som övar tillsammans</h2><p class="mut">Ingen tävling och inga placeringar. Här ser ni bara att ni finns och att stunden blev av. Det enda som delas är vilken sorts stund det var och var ni är på er vandring.</p>';
+  if(!db||!uid){$('v-sangha').innerHTML=h+'<p class="note">Sanghan öppnar snart här. Tills dess sparas dina stunder tryggt på den här telefonen.</p></div>';return}
+  if(!S.share||!S.name){h+=`<p>Välj vilket namn de andra ska se.</p><input type="text" id="sgName" maxlength="40" value="${esc(S.name)}" placeholder="Ditt namn" style="width:100%"><button class="go" data-act="join">Gå med i sanghan</button></div>`;$('v-sangha').innerHTML=h;return}
+  const mem=Object.entries(M).filter(([,m])=>m&&m.name).sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name),'sv'));
+  const together=mem.reduce((a,[,m])=>a+(+m.total||0),0),todayN=mem.filter(([,m])=>m.days&&m.days[ds]).length,lbl=t=>t==='fix'?'Egen övning':(DAY[t]||{}).n;
+  h+=`<div class="big" style="margin-top:18px"><div><div class="n">${nf(together)}</div><span>stunder tillsammans</span></div><div><div class="n">${todayN}</div><span>har övat idag</span></div><div><div class="n">${mem.length}</div><span>i sanghan</span></div></div></div><div class="sheet">`;
+  mem.forEach(([k,m])=>{const t=m.days&&m.days[ds],me=k===uid,bowed=S.bows[k]===ds;let mini='';for(let i=6;i>=0;i--){const x=m.days&&m.days[addD(ds,-i)];mini+=`<i class="${x?(x==='calm'?'c':x==='fix'?'w':'s'):''}"></i>`}
+    const jr=m.jr&&JOUR[m.jr.id]?`<div class="small mut">${JOUR[m.jr.id].n}, dag ${Math.min(+m.jr.done||0,+m.jr.len||0)} av ${+m.jr.len||0}</div>`:'';
+    h+=`<div class="mem"><div><span class="nm">${esc(m.name)}${me?' <span class="small mut">(du)</span>':''}</span>${t&&lbl(t)?`<span class="stamp">${esc(lbl(t))}</span>`:''}<div class="mini" aria-label="Senaste sju dagarna">${mini}</div>${jr}</div>${me?'':`<button class="bow" data-bow="${esc(k)}" ${bowed?'disabled':''}>${bowed?'Bugat':'Buga'}</button>`}</div>`});
+  h+=`<p class="small mut" style="margin-top:14px">En bugning betyder ungefär jag ser dig. Den visas för personen nästa gång hen öppnar Kōnichi.</p></div>
+  <div class="sheet"><div class="kick">Bjud in</div><p>Öppna delningsmenyn på den här sidan och bjud in med e-post. Ge personen rollen redigerare om menyn erbjuder det, annars kan hen bara titta. Varje person behöver ett eget Claude konto och har sin egen vecka, sina egna tempon och anteckningar, som bara hen själv ser.</p><button class="link" data-act="leave">Lämna sanghan</button></div>`;
+  $('v-sangha').innerHTML=h}
+
+/* ---------- Spåren ---------- */
+function vStat(){
+  const ds=today(),st=startD();let streak=0,x=doneOn(ds)?ds:addD(ds,-1);while(x>=st&&doneOn(x)){streak++;x=addD(x,-1)}
+  let n30=0,d30=0;for(let i=0;i<30;i++){const y=addD(ds,-i);if(y<st)break;n30++;if(doneOn(y))d30++}
+  let total=0,kr=0,si=0,fixN=0,fixMin=0,reps={},holds=0,kg=0,tut=0,med=0;
+  for(let y=st;y<=ds;y=addD(y,1)){const t=typeDone(y);if(!t)continue;total++;if(t==='calm')si++;else kr++;if(t==='fix'){fixN++;const e=S.log[y];fixMin+=e&&e.min?e.min:((fixOn(y)||{}).min||0)}}
+  Object.values(S.log).forEach(e=>{if(!e.done)return;for(const k in e.reps||{}){reps[k]=(reps[k]||0)+e.reps[k];if(EX[k]&&EX[k].kb)kg+=e.reps[k]*(e.kg||S.kg)}for(const k in e.holds||{})holds+=e.holds[k];tut+=e.tut||0;med+=e.med||0});
+  const cat=c=>Object.keys(reps).filter(k=>EX[k]&&EX[k].cat===c).reduce((a,k)=>a+reps[k],0),push=cat('push'),leg=cat('ben'),core=cat('bal');
+  let h=`<div class="sheet"><div class="big"><div><div class="ensonum"><svg viewBox="0 0 200 200" aria-hidden="true"><path filter="url(#ink)" d="M138 40 C100 18 46 32 32 82 C18 132 58 176 106 172 C150 168 178 128 168 86 C163 66 152 54 140 47" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" opacity=".75"/></svg><div class="n">${streak}</div></div><span>obrutna dagar</span></div><div><div class="n">${total}</div><span>stunder totalt</span></div><div><div class="n">${n30?Math.round(d30/n30*100):0}%</div><span>hur ofta du kom tillbaka, senaste ${n30||30} dagarna</span></div></div>
+  ${streak===0&&total>0?'<p class="note">Dagen kom ändå. Börja här.</p>':''}
+  <div class="heat" id="heat"></div><div class="leg"><span><i style="background:var(--ink)"></i>Kropp</span><span><i style="background:var(--moss)"></i>Sinne</span><span><i style="background:var(--ink);opacity:.4"></i>Fast aktivitet</span></div>
+  <p class="info" id="info">Tryck på en dag för att se eller ändra den.</p></div>`;
+  h+=`<div class="sheet"><div class="kick">Sigillboken</div>${S.stamps.length?'<div class="seals">'+S.stamps.map(s=>{const j=JOUR[s.id]||{};const d=parse(s.d);return`<div><div class="sealbig">${j.k||'印'}</div><div class="small">${esc(j.n||'')}</div><div class="small mut">${d.getDate()} ${MN[d.getMonth()]}</div></div>`}).join('')+'</div>':'<p class="small mut" style="margin-bottom:0">Här samlas sigillen från dina vandringar, som stämplarna pilgrimer samlar i templen.</p>'}</div>`;
+  const f=[];
+  if(total)f.push(`${kr} kroppsstunder och ${si} sinnesstunder.`);
+  if(push)f.push(`${nf(push)} armhävningar. Utan stunderna hade det varit noll.`);
+  if(kg)f.push(`Du har burit ${nf(kg)} kg uppför berget, ungefär ${kg>=6000?dec(kg/6000)+' elefanter':dec(kg/1500)+' personbilar'}.`);
+  if(leg)f.push(`${nf(leg)} knäböj, utfall och steg för benen.`);
+  if(core)f.push(`${nf(core)} rörelser för bål och rygg och ${nf(holds/60)} minuter i stilla kraft.`);
+  if(tut)f.push(`${nf(tut/60)} minuter med musklerna under långsam belastning.`);
+  if(med)f.push(`${dec(med/3600)} timmar i stillhet.`);
+  if(fixN)f.push(`${dec(fixMin/60)} timmar i dina fasta aktiviteter.`);
+  h+=`<div class="sheet"><div class="kick">Spår i sanden</div>${f.length?'<ul class="facts">'+f.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>Den första stunden väntar. Spåren syns här efteråt.</p>'}</div>`;
+  const rk=Object.keys(reps).filter(k=>EX[k]).sort((a,b)=>reps[b]-reps[a]);
+  if(rk.length)h+=`<div class="sheet"><div class="kick">Repetitioner per övning</div><table><tbody>${rk.map(k=>`<tr><td>${esc(EX[k].n)}</td><td class="r">${nf(reps[k])}</td></tr>`).join('')}</tbody></table></div>`;
+  $('v-stat').innerHTML=h;
+  const mon=addD(monOf(ds),-77);let c='';
+  for(let i=0;i<84;i++){const y=addD(mon,i);c+=`<button data-day="${y}" class="${kindOn(y)} ${y>ds?'x':''} ${y===ds?'now':''}" aria-label="${y}"></button>`}
+  $('heat').innerHTML=c}
+function dayInfo(y){const d=parse(y),e=S.log[y],fx=fixOn(y);let t=cap(DN[d.getDay()])+' '+d.getDate()+' '+MN[d.getMonth()]+'. ';
+  t+=e&&e.done?esc(e.t==='fix'?(e.name||'Egen övning'):tName(e.t))+(sumLine(e)?', '+esc(sumLine(e)):'')+'.':autoFix(y)?esc(fx.n)+', '+fx.min+' min.':'Inget noterat.';
+  if(fx&&fx.auto&&y<=today()&&y>=startD())t+=` <button class="link" data-act="skipfix" data-d="${y}">${autoFix(y)?'Ta bort '+esc(fx.n.toLowerCase()):'Lägg till '+esc(fx.n.toLowerCase())}</button>`;
+  if(e&&e.done)t+=` <button class="link" data-act="del" data-d="${y}">Ta bort stunden</button>`;
+  $('info').innerHTML=t}
+
+/* ---------- Övningarna ---------- */
+function vProg(){const w=isoWeek(new Date()),mon=monOf(today());
+  let h=`<div class="sheet"><div class="kick">Din vecka</div><table><tbody>${WD.map((wd,i)=>{const x=addD(mon,i),t=dayType(x),fx=t==='fix'?fixInfo(fixOn(x)):DAY[t];return`<tr><td>${wd}</td><td><b>${esc(fx.n)}</b> <span class="mut">${fx.k}</span><br><span class="small mut">${esc(fx.sub)}</span></td></tr>`}).join('')}</tbody></table>
+  <p class="small mut">Kropp och sinne är två sidor av samma sak, 身心一如, shinjin ichinyo. Berg, Tall och Vind är kroppsstunder, Måne är en sinnesstund.</p>
+  <p class="small mut">Varannan vecka byts varianterna ut i omgångar. Var fjärde vecka är Ebb, med ett set per övning och mer mjukhet. Nu är det vecka ${w}${w%4===0?', en Ebbvecka':''}.</p>
+  <p class="small mut">Tempot styr allt. Plus gör varje repetition långsammare och tyngre, minus gör den lättare.</p></div>`;
+  ['A','B'].forEach(P=>{const p=plan(P,today());h+=`<div class="sheet"><div class="day"><h2 style="font-size:40px">${DAY[P].n}</h2><div class="kanji">${DAY[P].k}</div></div><p class="sub">${DAY[P].sub}</p><table><tbody>`;
+    PASS[P].slots.forEach((sl,i)=>sl.forEach((id,j)=>{h+=`<tr><td style="width:72px">${figSVG(EX[id].pz,POSES[EX[id].pz].K?.25:1,false,!!EX[id].kb)}</td><td style="color:${p.exs.includes(id)?'var(--shu)':'inherit'}">${esc(EX[id].n)}<br><span class="small mut">${esc(EX[id].c)}</span></td></tr>`}));
+    h+='</tbody></table><p class="small mut">Veckans varianter står i rött. Figuren visar det djupaste läget i rörelsen.</p></div>'});
+  const seen=new Set();h+=`<div class="sheet"><h2 style="font-size:40px">Mjukhet</h2><p class="sub">Öppna, Återvänd och flödet på Måne.</p><table><tbody>`;
+  [...WARM,...COOL,...FLOW].forEach(f=>{const n=f[0].replace(/, (vänster|höger)$/,'');if(seen.has(n))return;seen.add(n);const z=POSES[f[2]];h+=`<tr><td style="width:72px">${figSVG(f[2],z&&z.K?.25:z&&z.B?.5:0,false,f[2]==='halo')}</td><td>${esc(n)}<br><span class="small mut">${esc(f[1])}</span></td></tr>`});
+  h+=`<tr><td style="width:72px">${figSVG('seat',0,false,false)}</td><td>Andning och närvaro<br><span class="small mut">Sitt bekvämt med rak rygg, i skräddarställning, på en kudde eller på en stol.</span></td></tr></tbody></table></div>`;
+  $('v-prog').innerHTML=h}
+
+/* ---------- Inställningar ---------- */
+function vSet(){if(!D)D=JSON.parse(JSON.stringify(S.set));if(!PD)PD=JSON.parse(JSON.stringify(prof()));
+  const a=parts(steps('A',today(),D)),m=parts(steps('calm',today(),D)),mm=x=>Math.round(x/60);
+  const sl=(k,n,desc)=>`<div class="sl"><label for="r-${k}">${n}<span>${D[k]}</span></label><input type="range" id="r-${k}" data-mix="${k}" min="5" max="85" step="5" value="${D[k]}"><div class="small mut">${desc}</div></div>`;
+  let h=`<div class="sheet"><div class="kick">Din vecka</div>${profUI(PD)}<div class="row2"><button class="pri" data-act="profsave">Spara veckan</button></div><p class="info" id="profMsg"></p></div>
+  <div class="sheet"><div class="kick">Din balans</div><h2 style="font-size:34px;font-weight:300;margin:4px 0">Kraft, mjukhet och stillhet</h2><p class="mut">De tre hänger ihop. Drar du upp en ger de andra med sig, så stunden är lika lång.</p>
+  ${sl('s','Kraft','Fler set och fler övningar på Berg, Tall och Vind.')}${sl('r','Mjukhet','Längre öppning, mer stretch i Återvänd och längre flöde på Måne.')}${sl('q','Stillhet','Längre stilla sittande och längre närvaro.')}
+  <div class="kick" style="margin-top:8px">Så blir en Bergstund</div><div class="mix"><i style="flex:${a.o+a.c};background:var(--moss)"></i><i style="flex:${a.m};background:var(--ink)"></i><i style="flex:${a.q};background:var(--shu)"></i></div>
+  <p class="small">${mm(a.m)} min rörelse, ${mm(a.o+a.c)} min mjukhet och ${mm(a.q)} min stillhet.</p>
+  <div class="kick">Så blir en Månestund</div><div class="mix"><i style="flex:${m.c};background:var(--moss)"></i><i style="flex:${m.q};background:var(--shu)"></i></div>
+  <p class="small">${mm(m.c)} min flöde, ${mm(m.q-120)} min andning och närvaro och 2 min tacksamhet.</p>
+  <div class="kick" style="margin-top:18px">Fokus</div><p class="small mut">Valda områden får extra övningar när tiden räcker.</p><div class="chips">${Object.keys(FOCUS).map(k=>`<button data-focus="${k}" aria-pressed="${D.focus.includes(k)}">${FOCN[k]}</button>`).join('')}</div>
+  <div class="kick" style="margin-top:22px">Grundtempo</div><div class="chips">${[[1,'Lugnt'],[1.15,'Långsamt'],[1.3,'Mycket långsamt']].map(([v,n])=>`<button data-tm="${v}" aria-pressed="${D.tm===v}">${n}</button>`).join('')}</div>
+  <div class="kick" style="margin-top:22px">Längd</div><div class="chips">${[30,45].map(v=>`<button data-len="${v}" aria-pressed="${D.len===v}">${v} minuter</button>`).join('')}</div>
+  <div class="row2"><button data-act="setreset">Återställ</button><button class="pri" data-act="setsave">Spara</button></div><p class="info" id="setMsg"></p></div>
+  <div class="sheet"><div class="kick">Andning</div><p class="small mut">Ringen vidgas när du andas in och drar ihop sig när du andas ut. Ändringar sparas direkt.</p>
+  ${Object.entries(BRC).map(([c,[n,d]])=>`<div style="margin-top:16px"><b>${n}</b><div class="chips" style="margin-top:6px">${Object.entries(PAT).map(([k,p])=>`<button data-brc="${c}" data-brv="${k}" aria-pressed="${S.br[c]===k}">${p.n}</button>`).join('')}</div><div class="small mut" style="margin-top:4px">${PAT[S.br[c]].d}. ${d}</div></div>`).join('')}</div>
+  <div class="sheet"><div class="kick">Övrigt</div><p><label>Kettlebellens vikt <input id="kg" type="number" inputmode="decimal" min="2" max="48" value="${S.kg}" style="width:90px"> kg</label></p>
+  <p class="small mut">Startdatum ${startD()}. Om du har ändrat tempot på enskilda övningar gäller det före grundtempot.</p>
+  <button class="link" data-act="tempoReset">Nollställ tempo per övning</button><br><button class="link" data-act="copy">Kopiera säkerhetskopia</button>
+  <details><summary class="small" style="min-height:44px;padding:10px 0">Läs in en säkerhetskopia</summary><textarea id="imp" placeholder="Klistra in kopian här"></textarea><br><button class="link" data-act="imp">Läs in</button></details><p class="info" id="setInfo"></p></div>`;
+  $('v-set').innerHTML=h}
+function mix(k,v){const o=['s','r','q'].filter(x=>x!==k),rest=100-v,sum=D[o[0]]+D[o[1]]||1;let a=Math.round(D[o[0]]/sum*rest/5)*5;a=Math.max(5,Math.min(rest-5,a));D[k]=v;D[o[0]]=a;D[o[1]]=rest-a}
+
+function show(t){tab=t;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===t));['idag','sangha','stat','prog','set'].forEach(v=>$('v-'+v).hidden=v!==t);if(t!=='set'){D=null;if(prof().done)PD=null}render();window.scrollTo(0,0)}
+function render(){checkJr();vIdag();if(tab==='sangha')vSangha();if(tab==='stat')vStat();if(tab==='prog')vProg();if(tab==='set')vSet()}
+
+/* ---------- Ljud ---------- */
+let AC=null,mute=false;
+function click(v){if(mute||!AC)return;try{const n=AC.sampleRate*.03,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=1800;f.Q.value=1.4;g.gain.value=v||.5;s.connect(f).connect(g).connect(AC.destination);s.start()}catch(e){}}
+function tone(fs,len,vol){if(mute||!AC)return;try{const t=AC.currentTime;fs.forEach(([f,a])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+len+.1)})}catch(e){}}
+const ding=()=>tone([[660,1],[1320,.18]],1.5,.09);
+const bell=()=>tone([[220,1],[221.4,.6],[597,.45],[1090,.22]],7,.12);
+
+/* ---------- Spelaren ---------- */
+let P=null,timer=null,raf=0;const FIG={};document.querySelectorAll('#pvF [data-k]').forEach(p=>FIG[p.dataset.k]=p);
+function brNow(s,e){if(!s.bc)return null;if(s.k==='med'&&e>180)return{free:1,b:.5+.12*Math.sin(e*2*Math.PI/11),lab:'Fri andning'};return brState(S.br[s.bc],e)}
+function figLoop(){if(!P){raf=0;return}try{drawFig()}catch(e){}raf=requestAnimationFrame(figLoop)}
+function drawFig(){const s=P.st[P.i];if(!s)return;const e=el(),stg=$('stg');let src=s,dim=false;if(s.k==='rest'){src=P.st[P.i+1]||s;dim=true}
+  const key=src.pz&&POSES[src.pz]?src.pz:null,bs=brNow(s,e);
+  stg.className='stage'+(key?'':' none')+(dim?' dim':'')+(bs?' sit':'');
+  if(bs)$('pvC').style.transform=`scale(${.62+.38*bs.b})`;if(!key)return;
+  const z=POSES[key],sig=key+'|'+(src.mir?1:0)+'|'+P.i,fg=$('pvF');
+  if(P.fk!==sig){P.fk=sig;const sc=scene(key,!!src.mir);FIG.gr.setAttribute('d',sc.gr);FIG.pr.setAttribute('d',sc.pr);fg.classList.toggle('front',z.v==='f');fg.classList.remove('draw');void fg.getBoundingClientRect();fg.classList.add('draw')}
+  let u=0;
+  if(s.k==='work'){const d=tempoOf(s.ex),fr=(Math.max(0,e-P.seg)%d)/d;u=z.K?fr:fr<.45?ease(fr/.45):fr<.6?1:1-ease((fr-.6)/.4)}
+  else if(!dim&&s.k!=='hold'){if(z.K)u=(e/(z.c||5))%1;else if(z.B)u=(1-Math.cos(2*Math.PI*e/(z.c||6)))/2}
+  const b=body(frame(key,u,!!src.mir,bs?bs.b:null),!!src.kb);for(const k in b)FIG[k].setAttribute('d',b[k])}
+function startRun(t){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){AC=null}
+  P={t,st:steps(t,today()),i:0,t0:Date.now(),paused:0,run:{t,reps:{},holds:{},tut:0,med:0,secs:0,note:''},seg:0,base:0,last:-1,ph:'',rest:0,bi:-1};
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{if(P)P.lock=l}).catch(()=>{})}catch(e){}
+  $('pv').hidden=false;$('pvJ').value='';enter();clearInterval(timer);timer=setInterval(tick,150);tick();if(!raf)raf=requestAnimationFrame(figLoop)}
+const el=()=>((P.paused||Date.now())-P.t0)/1000;
+function enter(){const s=P.st[P.i],prev=P.st[P.i-1];P.t0=Date.now();if(P.paused)P.paused=Date.now();P.seg=0;P.base=0;P.last=-1;P.ph='';P.bi=-1;
+  $('pv').classList.toggle('dark',s.k==='tyst');if(s.k==='rest')P.rest=(P.rest+1)%REST.length;
+  if(prev&&prev.k==='tyst')bell();else if(s.k==='med'||(s.k==='sit'&&prev&&prev.k!=='sit'))bell();else if(s.k!=='tyst'&&s.k!=='rest')ding()}
+function curReps(e){return P.base+Math.floor(Math.max(0,e-P.seg)/tempoOf(P.st[P.i].ex))}
+function credit(e){const s=P.st[P.i];e=Math.min(e,s.dur);P.run.secs+=e;
+  if(s.k==='work'){P.run.reps[s.ex]=(P.run.reps[s.ex]||0)+curReps(e);P.run.tut+=e}
+  if(s.k==='hold'){P.run.holds[s.ex]=(P.run.holds[s.ex]||0)+e;P.run.tut+=e}
+  if(s.k==='med'||s.k==='breath'||s.k==='sit')P.run.med+=e}
+function go(n){credit(el());P.i+=n;if(P.i>=P.st.length){finish();return}if(P.i<0)P.i=0;enter();tick()}
+function tick(){if(!P)return;const s=P.st[P.i],e=el();
+  if(e>=s.dur){credit(s.dur);P.i++;if(P.i>=P.st.length){finish();return}enter();return tick()}
+  const left=s.dur-e,tot=P.st.reduce((a,x)=>a+x.dur,0),done=P.st.slice(0,P.i).reduce((a,x)=>a+x.dur,0)+e,nx=P.st[P.i+1];
+  $('pvA').textContent=KIND[s.k]||'';$('pvB').textContent=fmt(tot-done)+' kvar';$('pvP').style.width=(done/tot*100)+'%';
+  $('pvK').textContent=s.set?`Set ${s.set} av ${s.sets}${s.side?' · '+s.side:''}`:'';
+  $('pvN').textContent=s.k==='tyst'?'':s.n;$('pvT').textContent=s.k==='tyst'?'':fmt(left);
+  $('pvCue').textContent=s.k==='rest'?REST[P.rest]+(nx&&nx.n?' Sedan '+nx.n.toLowerCase()+'.':''):(s.c||'');
+  $('pvX').textContent=nx&&s.k!=='rest'&&s.k!=='tyst'?'Sedan: '+(nx.k==='rest'?'andetag':nx.n):'';
+  const isW=s.k==='work',isH=s.k==='hold',bs=brNow(s,e);
+  $('pvBar').hidden=!isW;$('pvTempo').hidden=!(isW||isH);$('pvJ').hidden=s.k!=='journal';$('pvC').toggleAttribute('hidden',!bs);$('pvR').textContent='';$('pvPh').textContent='';
+  if(bs){$('pvPh').textContent=bs.lab;if(!bs.free){$('pvR').textContent=String(Math.max(1,Math.ceil(bs.left-.05)));if(bs.i!==P.bi){if(P.bi>=0)click(.18);P.bi=bs.i}}else $('pvR').textContent='Guiden tonar ut. Andas i din egen takt.'}
+  else if(isW){const d=tempoOf(s.ex),r=curReps(e),fr=(Math.max(0,e-P.seg)%d)/d,ph=fr<.45?'Ner':fr<.6?'Paus':'Upp';
+    if(r!==P.last){P.last=r;click()}P.ph=ph;$('pvM').style.left=(fr*100)+'%';$('pvPh').textContent=POSES[s.pz]&&POSES[s.pz].K?'Ett varv':ph;$('pvR').textContent=`Repetition ${r+1} av cirka ${Math.floor(s.dur/d)}`;$('tv').textContent=String(d).replace('.',',')+' s per rep'}
+  else if(isH){$('pvPh').textContent='Håll';$('tv').textContent=Math.round(tempoOf(s.ex))+' s'}
+  if(s.k==='rest'&&left<=3.1){const sec=Math.ceil(left);if(P.last!==sec){P.last=sec;click()}}}
+function changeTempo(id,dir){const e=EX[id];S.tempo[id]=e.k==='r'?Math.min(10,Math.max(2.5,tempoOf(id)+dir*.5)):Math.min(120,Math.max(15,tempoOf(id)+dir*5));persist()}
+function tempoLive(dir){const s=P.st[P.i];if(!s||!s.ex)return;const e=el();
+  if(s.k==='work'){const d=tempoOf(s.ex),r=curReps(e),part=(Math.max(0,e-P.seg)%d)/d;changeTempo(s.ex,dir);P.base=r;P.seg=e-part*tempoOf(s.ex);P.last=r}
+  else{changeTempo(s.ex,dir);P.st.forEach(x=>{if(x.ex===s.ex&&x.k==='hold'&&x!==s)x.dur=tempoOf(s.ex)});s.dur=Math.max(e+3,tempoOf(s.ex))}
+  tick()}
+function stopP(){clearInterval(timer);try{P&&P.lock&&P.lock.release()}catch(e){}$('pv').hidden=true}
+function finish(){const run=P.run;run.note=$('pvJ').value.trim();stopP();P=null;bell();setTimeout(bell,2600);summary(run)}
+function quick(t){const run={t,reps:{},holds:{},tut:0,med:0,secs:S.set.len*60,note:''};steps(t,today()).forEach(s=>{if(s.k==='work'){run.reps[s.ex]=(run.reps[s.ex]||0)+repsIn(s.ex,s.dur);run.tut+=s.dur}if(s.k==='hold'){run.holds[s.ex]=(run.holds[s.ex]||0)+s.dur;run.tut+=s.dur}if(['med','breath','sit'].includes(s.k))run.med+=s.dur});summary(run)}
+let pend=null;
+function summary(run){pend=run;const r=Object.values(run.reps).reduce((a,b)=>a+b,0);
+  $('dlgC').innerHTML=`<div class="kick">${DAY[run.t].n}</div><h2 style="font-size:36px;font-weight:300;margin:4px 0 10px">Stunden är klar.</h2>
+  <p class="mut">${Math.round(run.secs/60)} minuter${r?' · '+nf(r)+' repetitioner':''}${run.med?' · '+Math.round(run.med/60)+' min stillhet':''}</p>
+  ${run.t==='calm'?`<textarea id="sumNote" placeholder="Tacksamhet eller intention">${esc(run.note)}</textarea>`:''}
+  <div class="row2"><button data-act="discard">Släpp</button><button class="pri" data-act="save">Spara</button></div>`;$('dlg').hidden=false}
+function saveRun(){const run=pend,ds=today(),n=$('sumNote');if(n)run.note=n.value.trim();
+  const e=S.log[ds]&&S.log[ds].done?S.log[ds]:{done:1,t:run.t,min:0,reps:{},holds:{},tut:0,med:0,kg:S.kg};
+  e.t=run.t;e.min=(e.min||0)+Math.round(run.secs/60);e.reps=e.reps||{};e.holds=e.holds||{};for(const k in run.reps)e.reps[k]=(e.reps[k]||0)+run.reps[k];for(const k in run.holds)e.holds[k]=(e.holds[k]||0)+Math.round(run.holds[k]);
+  e.tut=Math.round((e.tut||0)+run.tut);e.med=Math.round((e.med||0)+run.med);if(run.note)e.note=run.note;e.kg=S.kg;
+  S.log[ds]=e;persist();$('dlg').hidden=true;pend=null;render()}
+function endAsk(){P.paused=P.paused||Date.now();$('dlgC').innerHTML=`<h2 style="font-size:30px;font-weight:300;margin-bottom:8px">Avsluta stunden?</h2><p class="mut">Det du hunnit kan sparas.</p><div class="row2"><button data-act="resume">Fortsätt</button><button class="pri" data-act="endsave">Spara och avsluta</button></div><button class="link" data-act="endtrash">Avsluta utan att spara</button>`;$('dlg').hidden=false}
+const resume=()=>{if(P&&P.paused){P.t0+=Date.now()-P.paused;P.paused=0;$('bPause').textContent='Paus'}};
+
+/* ---------- Händelser ---------- */
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const ds=b.dataset;
+  if(ds.tab){show(ds.tab);return}
+  if(ds.tempo){changeTempo(ds.tempo,+ds.dir);vIdag();return}
+  if(ds.ovr){const k=ds.ovr;ovr=k===dayType(today())?null:k;vIdag();return}
+  if(ds.day){dayInfo(ds.day);return}
+  
+  if(ds.bow){S.bows[ds.bow]=today();persist();vSangha();return}
+  if(ds.focus){const k=ds.focus,i=D.focus.indexOf(k);if(i>=0)D.focus.splice(i,1);else D.focus.push(k);vSet();return}
+  if(ds.tm){D.tm=+ds.tm;vSet();return}
+  if(ds.len){D.len=+ds.len;vSet();return}
+  if(ds.ob){const n=+ds.ob;if(n===3){OB=0;PD=null;render();return}OB=n;vIdag();window.scrollTo(0,0);return}
+  if(ds.pk){PD.kropp=+ds.pk;rerenderProf();return}
+  if(ds.pv){PD.vary=ds.pv==='1';rerenderProf();return}
+  if(ds.fxr){PD.fixed.splice(+ds.fxr,1);rerenderProf();return}
+  if(ds.brc){S.br[ds.brc]=ds.brv;persist();vSet();return}
+  if(ds.jr){S.jr={id:ds.jr,start:today()};S.jrFin=null;persist();$('dlg').hidden=true;render();return}
+  const a=ds.act;if(!a)return;
+  if(a==='run')startRun(ds.t);
+  else if(a==='quick')quick(ds.t);
+  else if(a==='save')saveRun();
+  else if(a==='discard'){$('dlg').hidden=true;pend=null}
+  else if(a==='skipfix'){const d=ds.d,i=S.noSwim.indexOf(d);if(i>=0)S.noSwim.splice(i,1);else S.noSwim.push(d);persist();render();if(tab==='stat')dayInfo(d)}
+  else if(a==='logfix'){const f=fixOn(today());S.log[today()]={done:1,t:'fix',name:f.n,min:f.min};persist();render()}
+  else if(a==='del'){delete S.log[ds.d];persist();render();if(tab==='stat')dayInfo(ds.d)}
+  else if(a==='resume'){$('dlg').hidden=true;resume()}
+  else if(a==='endsave'){$('dlg').hidden=true;resume();credit(el());P.i=P.st.length;finish()}
+  else if(a==='endtrash'){$('dlg').hidden=true;stopP();P=null}
+  else if(a==='join'){const v=($('sgName').value||'').trim();if(!v){$('sgName').focus();return}S.name=v;S.share=true;persist();vSangha()}
+  else if(a==='leave'){S.share=false;persist();if(db&&uid)db.doc('sangha/'+uid).delete().catch(()=>{});vSangha()}
+  else if(a==='fxadd'){const used=PD.fixed.map(f=>f.d),d=[0,1,2,3,4,5,6].find(x=>!used.includes(x));if(d!=null)PD.fixed.push({d,n:'',min:45,auto:true});rerenderProf()}
+  else if(a==='profstart'||a==='profsave'||a==='profform'){PD.fixed=PD.fixed.filter(f=>f.n.trim()).map(f=>({...f,n:f.n.trim().slice(0,30)}));const seen={};PD.fixed=PD.fixed.filter(f=>seen[f.d]?false:(seen[f.d]=1));PD.done=true;S.prof=JSON.parse(JSON.stringify(PD));persist();if(a==='profform'){OB=2;vIdag();window.scrollTo(0,0)}else if(a==='profstart'){PD=null;render()}else{vSet();$('profMsg').textContent='Sparat. Veckan är omlagd.'}}
+  else if(a==='jrpick')jrPick();
+  else if(a==='jrstop'){S.jr=null;persist();render()}
+  else if(a==='setsave'){S.set=JSON.parse(JSON.stringify(D));persist();vIdag();$('setMsg').textContent='Sparat. Nästa stund följer din nya balans.'}
+  else if(a==='setreset'){D=JSON.parse(JSON.stringify(DEFSET));vSet();$('setMsg').textContent='Grundinställningen är tillbaka. Tryck spara för att behålla den.'}
+  else if(a==='tempoReset'){S.tempo={};persist();$('setInfo').textContent='Tempot följer grundtempot igen.'}
+  else if(a==='copy'){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>$('setInfo').textContent='Kopian ligger i urklipp. Spara den i en anteckning.').catch(()=>$('setInfo').textContent='Det gick inte att kopiera här.')}
+  else if(a==='imp'){try{const o=JSON.parse($('imp').value);if(!o||typeof o.log!=='object')throw 0;S=norm(o);persist();render();$('setInfo').textContent='Kopian är inläst.'}catch(e){$('setInfo').textContent='Det gick inte att läsa kopian.'}}
+});
+document.addEventListener('input',ev=>{const t=ev.target,d=t.dataset||{};
+  if(d.mix){mix(d.mix,+t.value);const y=window.scrollY;vSet();const r=$('r-'+d.mix);if(r)r.focus();window.scrollTo(0,y);return}
+  if(PD&&d.fxn!=null)PD.fixed[+d.fxn].n=t.value;
+  if(PD&&d.fxm!=null)PD.fixed[+d.fxm].min=Math.max(5,Math.min(240,+t.value||45))});
+document.addEventListener('change',ev=>{const t=ev.target,d=t.dataset||{};if(t.id==='kg'){const v=parseFloat(t.value);if(v>0&&v<100){S.kg=v;persist()}}
+  if(PD&&d.fxd!=null)PD.fixed[+d.fxd].d=+t.value;if(PD&&d.fxa!=null)PD.fixed[+d.fxa].auto=t.checked});
+$('gear').onclick=()=>show(tab==='set'?'idag':'set');
+$('bPause').onclick=()=>{if(!P)return;if(P.paused)resume();else{P.paused=Date.now();$('bPause').textContent='Fortsätt'}};
+$('bNext').onclick=()=>P&&go(1);
+$('bPrev').onclick=()=>{if(!P)return;if(el()>5){credit(el());enter();tick()}else go(-1)};
+$('bSnd').onclick=()=>{mute=!mute;$('bSnd').textContent=mute?'Ljud av':'Ljud på'};
+$('bEnd').onclick=()=>P&&endAsk();
+$('tm').onclick=()=>P&&tempoLive(-1);$('tp').onclick=()=>P&&tempoLive(1);
+
+render();
+(async()=>{try{if(!window.claude||!window.claude.use)return;const[d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);uid=u?await u.id():null;if(!d||!uid)return;db=d;
+  const snap=await db.doc('data/users/'+uid+'/state').get();
+  if(snap.exists){const r=JSON.parse(JSON.stringify(snap.data())),loc=S;S=norm(r);for(const k in loc.log)if(!S.log[k])S.log[k]=loc.log[k];if(loc.start&&(!S.start||loc.start<S.start))S.start=loc.start;
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}WK={};pending=true;flush()}
+  else if(Object.keys(S.log).length){pending=true;flush()}
+  db.collection('sangha').onSnapshot(q=>{const o={};q.docs.forEach(x=>{o[x.id]=x.data()});M=o;if(tab==='sangha')vSangha();if(tab==='idag')vIdag()},()=>{});
+  syncSangha();render()}catch(e){}})();
+}
+</script>
+<div id="inst" hidden style="position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:40;background:var(--sur);border:1px solid var(--line);border-radius:6px;padding:14px 16px;box-shadow:0 10px 30px -12px rgba(0,0,0,.35);display:flex;gap:12px;align-items:center">
+<img src="icon-192.png" alt="" width="40" height="40" style="border-radius:8px;flex:none"><div style="flex:1;font-size:15px" id="instT"></div><button id="instGo" hidden style="border:0;background:var(--ink);color:var(--bg);border-radius:4px;padding:10px 14px;min-height:44px">Installera</button><button id="instX" aria-label="Stäng" style="border:0;background:none;font-size:22px;min-width:44px;min-height:44px;color:var(--mut)">×</button></div>
+<script>
+(()=>{const st=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let seen=false;try{seen=localStorage.getItem('konichi.inst')==='1'}catch(e){}if(st||seen)return;
+const box=document.getElementById('inst'),t=document.getElementById('instT'),go=document.getElementById('instGo'),close=()=>{box.hidden=true;try{localStorage.setItem('konichi.inst','1')}catch(e){}};
+document.getElementById('instX').onclick=close;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+if(ios){t.innerHTML='Lägg Kōnichi på hemskärmen: tryck på <b>dela</b> och välj <b>Lägg till på hemskärmen</b>.';setTimeout(()=>box.hidden=false,1500)}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();t.textContent='Lägg Kōnichi på hemskärmen, så öppnas den som en app.';go.hidden=false;box.hidden=false;go.onclick=async()=>{e.prompt();try{await e.userChoice}catch(_){}close()}});
+})();
+</script>
+</body>
+</html>
