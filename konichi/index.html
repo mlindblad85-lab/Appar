@@ -88,6 +88,7 @@ main{padding-bottom:70px}
 .tempo span{font-size:13px;min-width:60px;text-align:center;color:var(--mut)}
 .go{display:block;width:100%;border:0;border-radius:4px;background:var(--ink);color:var(--bg);font-size:17px;font-weight:500;padding:17px;margin-top:22px;min-height:58px}
 .link{background:none;border:0;color:var(--ink);padding:12px 0;min-height:44px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}
+.prep{margin:0 0 6px;padding:10px 14px;border-radius:4px;background:color-mix(in srgb,var(--line) 45%,transparent);font-size:15px}
 .note{border-left:2px solid var(--shu);padding:6px 0 6px 14px;margin-top:18px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:14px}
 .chips button{border:1px solid var(--line);background:transparent;border-radius:4px;padding:8px 13px;min-height:44px;font-size:14px}
@@ -618,7 +619,7 @@ function vIdag(){
   else{
     const st=steps(t,ds),tot=st.reduce((a,s)=>a+s.dur,0),g=parts(st);
     if(e&&e.done)h+=`<div class="note">Stunden är klar.<br><span class="small mut">${esc(sumLine(e))}</span></div><button class="link" data-act="run" data-t="${t}">Gå igenom stunden igen</button>`;
-    else h+=`<button class="go" style="margin-top:4px" data-act="run" data-t="${t}">Börja</button><button class="link" data-act="quick" data-t="${t}">Markera som gjord utan timer</button>`;
+    else h+=`<p class="prep">${t==='calm'?'Inför stunden: lägg fram mattan, ett glas vatten och papper och penna.':'Inför stunden: lägg fram mattan och något som väger ett par kilo.'}</p><button class="go" style="margin-top:4px" data-act="run" data-t="${t}">Börja</button><button class="link" data-act="quick" data-t="${t}">Markera som gjord utan timer</button>`;
     h+=`<div class="chips" style="margin:4px 0 22px"><span class="small mut">En annan stund idag:</span>${['A','B','C','calm'].map(k=>`<button data-ovr="${k}" aria-pressed="${t===k}">${DAY[k].n}</button>`).join('')}</div>`;
     h+='<div class="kick" style="margin-top:6px">Så ser stunden ut</div>';
     h+=`<div class="tl"><i class="o" style="width:${g.o/tot*100}%"></i><i class="m" style="width:${g.m/tot*100}%"></i><i class="c" style="width:${g.c/tot*100}%"></i><i class="q" style="width:${g.q/tot*100}%"></i></div>
