@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+/* (se tuschritade knappar längre ner) */
 /* VOICE stilla, kort, i presens, utan utropstecken
    IDEA ett ark washipapper där dagen skrivs med en pensel, sigillet 好日 som enda röda märke
    PICTURE dagens morgon som ett tidsschema med stora tunna tider och sju penseldrag för veckan
@@ -32,6 +33,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .wrap{max-width:720px;margin:0 auto;padding:0 max(5vw,18px)}
 .mut{color:var(--mut)}.small{font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* tuschritade knappar */
+.go,.lens button,.chips button,.row2 button,.bow,.tempo button,.calb,.gear,.rate button{border-radius:255px 18px 225px 18px/18px 225px 18px 255px!important;border:1.8px solid color-mix(in srgb,var(--ink) 70%,transparent)!important}
+.go{background:transparent!important;color:var(--ink)!important;border-width:2.6px!important;border-color:var(--ink)!important;font-family:Newsreader,serif;font-size:22px!important;font-weight:400!important;letter-spacing:.02em}
+.go:active{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}
+.lens button[aria-pressed=true],.chips button[aria-pressed=true],.row2 .pri{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
+.lens button:nth-child(2),.chips button:nth-child(2n){border-radius:18px 225px 18px 255px/255px 18px 225px 18px!important}
+.chips button:nth-child(3n){border-radius:225px 15px 255px 22px/22px 255px 15px 225px!important}
 </style>
 </head>
 <body>
@@ -492,7 +500,7 @@ const Q=[
 ['Även apan faller ibland ner från trädet.','Japanskt ordspråk']
 ];
 const REST=['Ingenting att göra just nu. Bara andas.','Låt axlarna sjunka.','Vila är också övning.','Andas ut lite längre än du andas in.'];
-const KIND={next:'Strax',tyst:'Stillhet',warm:'Öppna',work:'Rörelse',hold:'Rörelse',rest:'Andetag',cool:'Återvänd',sit:'Stillhet',breath:'Andning',flow:'Flöde',med:'Närvaro',journal:'Tacksamhet'};
+const KIND={next:'Förbered dig',tyst:'Stillhet',warm:'Uppvärmning',work:'Rörelse',hold:'Rörelse',rest:'Vila',cool:'Nedvarvning',sit:'Stillhet',breath:'Andning',flow:'Rörlighet',med:'Närvaro',journal:'Tacksamhet'};
 const DN=['söndag','måndag','tisdag','onsdag','torsdag','fredag','lördag'],WD=['Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag','Söndag'];
 const MN=['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'];
 const KEY='morgonrutin.v1';
@@ -661,16 +669,16 @@ function vIdag(){
     h+=`<div class="chips" style="margin:4px 0 22px"><span class="small mut">En annan stund idag:</span>${['A','B','C','calm'].map(k=>`<button data-ovr="${k}" aria-pressed="${t===k}">${DAY[k].n}</button>`).join('')}</div>`;
     h+='<div class="kick" style="margin-top:6px">Så ser stunden ut</div>';
     h+=`<div class="tl"><i class="o" style="width:${g.o/tot*100}%"></i><i class="m" style="width:${g.m/tot*100}%"></i><i class="c" style="width:${g.c/tot*100}%"></i><i class="q" style="width:${g.q/tot*100}%"></i></div>
-    <div class="tll"><span>${t==='calm'?'Andning och flöde':'Öppna och rörelse'}</span><span>${Math.round(tot/60)} min</span></div><ul class="plan">`;
+    <div class="tll"><span>${t==='calm'?'Andning och flöde':'Uppvärmning och rörelse'}</span><span>${Math.round(tot/60)} min</span></div><ul class="plan">`;
     if(t==='calm'){[['breath','Andning',PAT[S.br.mane].n.toLowerCase()+'sandning'],['flow','Flöde',''],['med','Närvaro','först '+PAT[S.br.med].n.toLowerCase()+'sandning, sedan fritt'],['journal','Tacksamhet','med papper och penna']].forEach(([k,n,x])=>{const ss=st.filter(s=>s.k===k),du=ss.reduce((a,s)=>a+s.dur,0),at=st.slice(0,st.indexOf(ss[0])).reduce((a,s)=>a+s.dur,0);
         h+=`<li><span class="t">${fmt(at)}</span><div><div class="n">${n}</div><div class="s">${Math.round(du/60)} min${k==='flow'?' · '+ss.map(s=>esc(s.n)).join(', '):x?' · '+x:''}</div></div></li>`})}
     else{const p=plan(t,ds);let acc=0;const first={},sets={};let coolAt=0,sitAt=0;
       st.forEach(s=>{if(s.ex){if(first[s.ex]==null)first[s.ex]=acc;sets[s.ex]=s.sets}if(s.k==='cool'&&!coolAt)coolAt=acc;if(s.k==='sit'&&!sitAt)sitAt=acc;acc+=s.dur});
-      h+=`<li><span class="t">0:00</span><div><div class="n">Öppna</div><div class="s">${Math.round(g.o/60)} min · katt och ko, höftcirklar${g.o>150?', halos, luftknäböj':''}</div></div></li>`;
+      h+=`<li><span class="t">0:00</span><div><div class="n">Uppvärmning</div><div class="s">${Math.round(g.o/60)} min · katt och ko, höftcirklar${g.o>150?', halos, luftknäböj':''}</div></div></li>`;
       Object.keys(first).forEach(id=>{const x=EX[id],v=tempoOf(id),n=sets[id];
         const amt=x.k==='r'?(x.s?`${n} × ${repsIn(id,35)} per sida`:`${n} × ${repsIn(id,60)}`):(x.s?`${n} × ${v} s per sida`:`${n} × ${v} s`);
         h+=`<li><span class="t">${fmt(first[id])}</span><div><div class="n">${esc(x.n)}</div><div class="s">${amt}${p.extra.includes(id)?' · ditt fokus':''}</div></div><div class="tempo"><button data-tempo="${id}" data-dir="-1" aria-label="Snabbare">−</button><span>${x.k==='r'?String(v).replace('.',',')+' s/rep':v+' s'}</span><button data-tempo="${id}" data-dir="1" aria-label="Långsammare">+</button></div></li>`});
-      h+=`<li><span class="t">${fmt(coolAt)}</span><div><div class="n">Återvänd</div><div class="s">${Math.round(g.c/60)} min stretch</div></div></li><li><span class="t">${fmt(sitAt)}</span><div><div class="n">Stillhet</div><div class="s">${Math.max(1,Math.round(g.q/60))} min ${PAT[S.br.still].n.toLowerCase()} andning, sist tre långa andetag</div></div></li>`;
+      h+=`<li><span class="t">${fmt(coolAt)}</span><div><div class="n">Nedvarvning</div><div class="s">${Math.round(g.c/60)} min stretch</div></div></li><li><span class="t">${fmt(sitAt)}</span><div><div class="n">Stillhet</div><div class="s">${Math.max(1,Math.round(g.q/60))} min ${PAT[S.br.still].n.toLowerCase()} andning, sist tre långa andetag</div></div></li>`;
       if(p.ebb)h+='</ul><p class="note small">Ebb. Vattnet drar sig tillbaka för att komma igen. Den här veckan blir det ett set per övning och mer mjukhet.</p><ul class="plan">'}
     h+='</ul>';}
   h+='</div>';
@@ -777,7 +785,7 @@ function vProg(){const w=isoWeek(new Date()),mon=monOf(today());
   ['A','B'].forEach(P=>{const p=plan(P,today());h+=`<div class="sheet"><div class="day"><h2 style="font-size:40px">${DAY[P].n}</h2><div class="kanji">${DAY[P].k}</div></div><p class="sub">${DAY[P].sub}</p><table><tbody>`;
     PASS[P].slots.forEach((sl,i)=>sl.forEach((id,j)=>{h+=`<tr><td style="width:72px">${figSVG(EX[id].pz,POSES[EX[id].pz].K?.25:1,false,!!EX[id].kb)}</td><td style="color:${p.exs.includes(id)?'var(--shu)':'inherit'}">${esc(EX[id].n)}<br><span class="small mut">${esc(EX[id].c)}</span></td></tr>`}));
     h+='</tbody></table><p class="small mut">Veckans varianter står i rött. Figuren visar det djupaste läget i rörelsen.</p></div>'});
-  const seen=new Set();h+=`<div class="sheet"><h2 style="font-size:40px">Mjukhet</h2><p class="sub">Öppna, Återvänd och flödet på Måne.</p><table><tbody>`;
+  const seen=new Set();h+=`<div class="sheet"><h2 style="font-size:40px">Mjukhet</h2><p class="sub">Uppvärmning, nedvarvning och flödet på Måne.</p><table><tbody>`;
   [...WARM,...COOL,...FLOW].forEach(f=>{const n=f[0].replace(/, (vänster|höger)$/,'');if(seen.has(n))return;seen.add(n);const z=POSES[f[2]];h+=`<tr><td style="width:72px">${figSVG(f[2],z&&z.K?.25:z&&z.B?.5:0,false,f[2]==='halo')}</td><td>${esc(n)}<br><span class="small mut">${esc(f[1])}</span></td></tr>`});
   h+=`<tr><td style="width:72px">${figSVG('seat',0,false,false)}</td><td>Andning och närvaro<br><span class="small mut">Sitt bekvämt med rak rygg, i skräddarställning, på en kudde eller på en stol.</span></td></tr></tbody></table></div>`;
   $('v-prog').innerHTML=h}
@@ -788,7 +796,7 @@ function vSet(){if(!D)D=JSON.parse(JSON.stringify(S.set));if(!PD)PD=JSON.parse(J
   const sl=(k,n,desc)=>`<div class="sl"><label for="r-${k}">${n}<span>${D[k]}</span></label><input type="range" id="r-${k}" data-mix="${k}" min="5" max="85" step="5" value="${D[k]}"><div class="small mut">${desc}</div></div>`;
   let h=`<div class="sheet"><div class="kick">Din vecka</div>${profUI(PD)}<div class="row2"><button class="pri" data-act="profsave">Spara veckan</button></div><p class="info" id="profMsg"></p></div>
   <div class="sheet"><div class="kick">Din balans</div><h2 style="font-size:34px;font-weight:300;margin:4px 0">Kraft, mjukhet och stillhet</h2><p class="mut">De tre hänger ihop. Drar du upp en ger de andra med sig, så stunden är lika lång.</p>
-  ${sl('s','Kraft','Fler set och fler övningar på Berg, Tall och Vind.')}${sl('r','Mjukhet','Längre öppning, mer stretch i Återvänd och längre flöde på Måne.')}${sl('q','Stillhet','Längre stilla sittande och längre närvaro.')}
+  ${sl('s','Kraft','Fler set och fler övningar på Berg, Tall och Vind.')}${sl('r','Mjukhet','Längre uppvärmning, mer stretch i nedvarvningen och längre flöde på Måne.')}${sl('q','Stillhet','Längre stilla sittande och längre närvaro.')}
   <div class="kick" style="margin-top:8px">Så blir en Bergstund</div><div class="mix"><i style="flex:${a.o+a.c};background:var(--moss)"></i><i style="flex:${a.m};background:var(--ink)"></i><i style="flex:${a.q};background:var(--shu)"></i></div>
   <p class="small">${mm(a.m)} min rörelse, ${mm(a.o+a.c)} min mjukhet och ${mm(a.q)} min stillhet.</p>
   <div class="kick">Så blir en Månestund</div><div class="mix"><i style="flex:${m.c};background:var(--moss)"></i><i style="flex:${m.q};background:var(--shu)"></i></div>
@@ -816,6 +824,7 @@ function click(v){if(mute||!AC)return;try{const n=AC.sampleRate*.03,b=AC.createB
 function tone(fs,len,vol){if(mute||!AC)return;try{const t=AC.currentTime;fs.forEach(([f,a])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+len+.1)})}catch(e){}}
 const ding=()=>tone([[660,1],[1320,.18]],1.5,.09);
 const cueTick=()=>tone([[196,1],[392,.18],[588,.05]],.7,.07);
+const startTone=()=>{tone([[523.25,1],[1046.5,.12]],.9,.06);setTimeout(()=>tone([[783.99,1],[1567.98,.1]],1.6,.07),170)};
 const chime=()=>tone([[293.66,1],[440,.45],[587.3,.2],[880,.06]],2.2,.075);
 const bell=()=>tone([[220,1],[221.4,.6],[597,.45],[1090,.22]],7,.12);
 
@@ -850,7 +859,7 @@ function credit(e){const s=P.st[P.i];e=Math.min(e,s.dur);P.run.secs+=e;
   if(s.k==='med'||s.k==='breath'||s.k==='sit')P.run.med+=e}
 function go(n){credit(el());P.i+=n;if(P.i>=P.st.length){finish();return}if(P.i<0)P.i=0;enter();tick()}
 function tick(){if(!P)return;const s=P.st[P.i],e=el();
-  if(e>=s.dur){credit(s.dur);if(s.k!=='tyst'&&s.k!=='med')chime();P.i++;if(P.i>=P.st.length){finish();return}enter();return tick()}
+  if(e>=s.dur){credit(s.dur);if(s.k==='next'||s.k==='rest')startTone();else if(s.k!=='tyst'&&s.k!=='med')chime();P.i++;if(P.i>=P.st.length){finish();return}enter();return tick()}
   const left=s.dur-e,tot=P.st.reduce((a,x)=>a+x.dur,0),done=P.st.slice(0,P.i).reduce((a,x)=>a+x.dur,0)+e,nx=P.st[P.i+1];
   $('pvA').textContent=KIND[s.k]||'';$('pvB').textContent=fmt(tot-done)+' kvar';$('pvP').style.width=(done/tot*100)+'%';
   $('pvK').textContent=s.set?`Set ${s.set} av ${s.sets}${s.side?' · '+s.side:''}`:'';
@@ -858,7 +867,7 @@ function tick(){if(!P)return;const s=P.st[P.i],e=el();
   $('pvCue').textContent=s.k==='rest'?REST[P.rest]+(nx&&nx.n?' Sedan '+nx.n.toLowerCase()+'.':''):(s.c||'');
   $('pvX').textContent=nx&&s.k!=='rest'&&s.k!=='tyst'?'Sedan: '+(nx.k==='rest'?'andetag':nx.n):'';
   const isW=s.k==='work',isH=s.k==='hold',bs=brNow(s,e),isK=isW&&POSES[s.pz]&&POSES[s.pz].K;
-  if(s.k==='next')$('pvK').textContent='Strax';
+  if(s.k==='next')$('pvK').textContent='Strax börjar';
   $('pvBar').hidden=!(isW&&!isK);$('pvTempo').hidden=!(isW||isH);$('pvJ').hidden=true;$('pvC').toggleAttribute('hidden',!bs);$('pvR').textContent='';$('pvPh').textContent='';
   if(bs){$('pvPh').textContent=bs.lab;if(!bs.free){$('pvR').textContent=String(Math.max(1,Math.ceil(bs.left-.05)));if(bs.i!==P.bi){if(P.bi>=0)click(.18);P.bi=bs.i}}else $('pvR').textContent='Guiden tonar ut. Andas i din egen takt.'}
   else if(isW){const d=tempoOf(s.ex),r=curReps(e),fr=(Math.max(0,e-P.seg)%d)/d,ph=fr<.45?'Ner':fr<.6?'Stanna':'Upp';
@@ -866,7 +875,7 @@ function tick(){if(!P)return;const s=P.st[P.i],e=el();
   else if(isH){$('pvPh').textContent='Håll';$('tv').textContent=Math.round(tempoOf(s.ex))+' s'}
   else if(s.k==='next'){$('pvPh').textContent='Gör dig redo';$('pvR').textContent=String(Math.max(1,Math.ceil(left-.05)))}
   else if(s.k==='rest'){$('pvPh').textContent='Vila'}
-  if(!['med','breath','tyst','journal'].includes(s.k)&&left<=3.05){const sec=Math.ceil(left);if(sec>=1&&P.cd!==sec){P.cd=sec;cueTick()}}}
+  if(!['med','breath','tyst','journal','next','rest'].includes(s.k)&&left<=3.05){const sec=Math.ceil(left);if(sec>=1&&P.cd!==sec){P.cd=sec;cueTick()}}}
 function changeTempo(id,dir){const e=EX[id];S.tempo[id]=e.k==='r'?Math.min(10,Math.max(2.5,tempoOf(id)+dir*.5)):Math.min(120,Math.max(15,tempoOf(id)+dir*5));persist()}
 function tempoLive(dir){const s=P.st[P.i];if(!s||!s.ex)return;const e=el();
   if(s.k==='work'){const d=tempoOf(s.ex),r=curReps(e),part=(Math.max(0,e-P.seg)%d)/d;changeTempo(s.ex,dir);P.base=r;P.seg=e-part*tempoOf(s.ex);P.last=r}
