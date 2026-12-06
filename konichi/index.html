@@ -89,6 +89,7 @@ main{padding-bottom:70px}
 .go{display:block;width:100%;border:0;border-radius:4px;background:var(--ink);color:var(--bg);font-size:17px;font-weight:500;padding:17px;margin-top:22px;min-height:58px}
 .link{background:none;border:0;color:var(--ink);padding:12px 0;min-height:44px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}
 .done{position:relative;overflow:hidden;padding-top:34px}.donenso{position:absolute;right:-30px;top:-30px;width:150px;height:150px;color:var(--ink);opacity:.12}
+.lens{display:flex;gap:6px;margin:0 0 10px}.lens button{flex:1;min-height:44px;border:1px solid var(--line);background:transparent;border-radius:4px;font-size:15px;color:var(--mut)}.lens button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:500}
 .prep{margin:0 0 6px;padding:10px 14px;border-radius:4px;background:color-mix(in srgb,var(--line) 45%,transparent);font-size:15px}
 .note{border-left:2px solid var(--shu);padding:6px 0 6px 14px;margin-top:18px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:14px}
@@ -578,19 +579,21 @@ function work(id,set,sets){const e=EX[id],d=tempoOf(id),b={k:e.k==='r'?'work':'h
   if(e.k==='r')return e.s?[{...b,dur:35,side:'Vänster sida'},{...b,dur:35,side:'Höger sida',mir:1}]:[{...b,dur:60}];
   return e.s?[{...b,dur:d,side:'Vänster sida'},{...b,dur:d,side:'Höger sida',mir:1}]:[{...b,dur:d}]}
 const unitCost=id=>work(id,1,1).reduce((a,s)=>a+s.dur,0)+45;
-function steps(t,ds,cfg){cfg=cfg||S.set;return withTrans(steps0(t,ds,cfg),cfg.len*60)}
+function lenDef(t){return t==='A'||t==='B'?(S.set.len||30):20}
+function lenFor(t,ds){const L=S.lenDay;return L&&L.d===ds&&L.t===t?L.len:lenDef(t)}
+function steps(t,ds,cfg){cfg=cfg||{...S.set,len:lenFor(t,ds)};return withTrans(steps0(t,ds,cfg),cfg.len*60)}
 function withTrans(st,T){const out=[];st.forEach((x,i)=>{const pv=out[out.length-1];const mv=['work','hold','warm','cool','flow'].includes(x.k);
   if(mv&&pv&&pv.k!=='rest'&&pv.k!=='tyst'&&pv.k!=='next'){const side=pv.ex&&pv.ex===x.ex&&pv.set===x.set;out.push({...x,k:'next',dur:side?5:6,nk:x.k,n:side?'Byt sida':x.n,c:side?'Samma övning på andra sidan.':x.c})}out.push(x)});
   const tot=out.reduce((a,x)=>a+x.dur,0),ex=tot-T;if(ex>0){const fl=out.filter(x=>['cool','flow','warm','med'].includes(x.k)||(x.k==='sit'&&x.dur>40)),ft=fl.reduce((a,x)=>a+x.dur,0);if(ft>0){const f=Math.max(.55,(ft-ex)/ft);fl.forEach(x=>x.dur*=f)}}return out}
 function steps0(t,ds,cfg){
   cfg=cfg||S.set;const T=cfg.len*60,out=[{k:'tyst',dur:4,n:'Stillhet',c:''}];
-  if(t==='calm'){const avail=T-124,flow=avail*cfg.r/(cfg.r+1.5*cfg.q),still=avail-flow,br=still>=360?180:still*.3,med=still-br,n=Math.max(3,Math.round(flow/90));
+  if(t==='calm'){const jl=T<=900?60:120,avail=T-4-jl,flow=avail*cfg.r/(cfg.r+1.5*cfg.q),still=avail-flow,br=still>=360?180:still*.3,med=still-br,n=Math.max(3,Math.round(flow/90));
     out.push({k:'breath',pz:'seat',bc:'mane',dur:br,n:'Andning',c:'Drick ett glas vatten först. Följ sedan ringen.'});
     for(let i=0;i<n;i++){const f=FLOW[i%FLOW.length];out.push({k:'flow',dur:flow/n,n:f[0],c:f[1],pz:f[2],mir:/höger/.test(f[0])})}
     out.push({k:'med',pz:'seat',bc:'med',dur:med,n:'Närvaro',c:'Sitt bekvämt. Följ andningen. När tankarna vandrar återvänder du till nästa andetag.'});
-    out.push({k:'journal',pz:'seat',dur:120,n:'Tacksamhet',c:'Ta fram papper och penna. Skriv tre saker du är tacksam för, eller en intention för dagen. Det du skriver stannar hos dig.'});return out}
+    out.push({k:'journal',pz:'seat',dur:jl,n:'Tacksamhet',c:'Ta fram papper och penna. Skriv tre saker du är tacksam för, eller en intention för dagen. Det du skriver stannar hos dig.'});return out}
   const p=plan(t,ds),light=t==='C',sS=T*cfg.s/100*(light?.85:1),mS=T*cfg.r/100+(light?T*cfg.s/100*.15:0),qS=Math.max(30,T*cfg.q/100-4);
-  const open=Math.min(240,Math.max(120,mS*.45)),wn=Math.max(2,Math.min(4,Math.round(open/60)));
+  const open=Math.min(240,Math.max(T<=900?60:120,mS*.45)),wn=Math.max(1,Math.min(4,Math.round(open/60)));
   for(let i=0;i<wn;i++)out.push({k:'warm',dur:open/wn,n:WARM[i][0],c:WARM[i][1],pz:WARM[i][2],kb:WARM[i][2]==='halo'});
   const list=[...p.exs],sets={},maxS=p.ebb?1:3;let used=-45;
   const add=id=>{const c=unitCost(id);if(used+c<=sS){used+=c;sets[id]=(sets[id]||0)+1;return true}return false};
@@ -654,7 +657,7 @@ function vIdag(){
   else{
     const st=steps(t,ds),tot=st.reduce((a,s)=>a+s.dur,0),g=parts(st);
     if(e&&e.done)h+=`<div class="note">Stunden är klar.<br><span class="small mut">${esc(sumLine(e))}</span></div><button class="link" data-act="run" data-t="${t}">Gå igenom stunden igen</button>`;
-    else h+=`<p class="prep">${t==='calm'?'Inför stunden: lägg fram mattan, ett glas vatten och papper och penna.':'Inför stunden: lägg fram mattan och något som väger ett par kilo.'}</p><button class="go" style="margin-top:4px" data-act="run" data-t="${t}">Börja</button><button class="link" data-act="quick" data-t="${t}">Markera som gjord utan timer</button>`;
+    else h+=`<div class="lens">${[...new Set([10,20,30,lenDef(t)])].sort((a,b)=>a-b).map(v=>`<button data-len2="${v}" aria-pressed="${lenFor(t,ds)===v}">${v} min</button>`).join('')}</div><p class="prep">${t==='calm'?'Inför stunden: lägg fram mattan, ett glas vatten och papper och penna.':'Inför stunden: lägg fram mattan och något som väger ett par kilo.'}</p><button class="go" style="margin-top:4px" data-act="run" data-t="${t}">Börja</button><button class="link" data-act="quick" data-t="${t}">Markera som gjord utan timer</button>`;
     h+=`<div class="chips" style="margin:4px 0 22px"><span class="small mut">En annan stund idag:</span>${['A','B','C','calm'].map(k=>`<button data-ovr="${k}" aria-pressed="${t===k}">${DAY[k].n}</button>`).join('')}</div>`;
     h+='<div class="kick" style="margin-top:6px">Så ser stunden ut</div>';
     h+=`<div class="tl"><i class="o" style="width:${g.o/tot*100}%"></i><i class="m" style="width:${g.m/tot*100}%"></i><i class="c" style="width:${g.c/tot*100}%"></i><i class="q" style="width:${g.q/tot*100}%"></i></div>
@@ -792,7 +795,7 @@ function vSet(){if(!D)D=JSON.parse(JSON.stringify(S.set));if(!PD)PD=JSON.parse(J
   <p class="small">${mm(m.c)} min flöde, ${mm(m.q-120)} min andning och närvaro och 2 min tacksamhet.</p>
   <div class="kick" style="margin-top:18px">Fokus</div><p class="small mut">Valda områden får extra övningar när tiden räcker.</p><div class="chips">${Object.keys(FOCUS).map(k=>`<button data-focus="${k}" aria-pressed="${D.focus.includes(k)}">${FOCN[k]}</button>`).join('')}</div>
   <div class="kick" style="margin-top:22px">Grundtempo</div><div class="chips">${[[1,'Lugnt'],[1.15,'Långsamt'],[1.3,'Mycket långsamt']].map(([v,n])=>`<button data-tm="${v}" aria-pressed="${D.tm===v}">${n}</button>`).join('')}</div>
-  <div class="kick" style="margin-top:22px">Längd</div><div class="chips">${[30,45].map(v=>`<button data-len="${v}" aria-pressed="${D.len===v}">${v} minuter</button>`).join('')}</div>
+  <div class="kick" style="margin-top:22px">Längd på Berg och Tall</div><p class="small mut">Vind och Måne är 20 minuter. Varje dag kan du också välja 10, 20 eller 30 minuter direkt på dagens kort.</p><div class="chips">${[30,45].map(v=>`<button data-len="${v}" aria-pressed="${D.len===v}">${v} minuter</button>`).join('')}</div>
   <div class="row2"><button data-act="setreset">Återställ</button><button class="pri" data-act="setsave">Spara</button></div><p class="info" id="setMsg"></p></div>
   <div class="sheet"><div class="kick">Andning</div><p class="small mut">Ringen vidgas när du andas in och drar ihop sig när du andas ut. Ändringar sparas direkt.</p>
   ${Object.entries(BRC).map(([c,[n,d]])=>`<div style="margin-top:16px"><b>${n}</b><div class="chips" style="margin-top:6px">${Object.entries(PAT).map(([k,p])=>`<button data-brc="${c}" data-brv="${k}" aria-pressed="${S.br[c]===k}">${p.n}</button>`).join('')}</div><div class="small mut" style="margin-top:4px">${PAT[S.br[c]].d}. ${d}</div></div>`).join('')}</div>
@@ -871,7 +874,7 @@ function tempoLive(dir){const s=P.st[P.i];if(!s||!s.ex)return;const e=el();
   tick()}
 function stopP(){clearInterval(timer);try{P&&P.lock&&P.lock.release()}catch(e){}$('pv').hidden=true}
 function finish(){const run=P.run;stopP();P=null;bell();setTimeout(bell,2600);pend=run;saveRun();window.scrollTo(0,0)}
-function quick(t){const run={t,reps:{},holds:{},tut:0,med:0,secs:S.set.len*60,note:''};steps(t,today()).forEach(s=>{if(s.k==='work'){run.reps[s.ex]=(run.reps[s.ex]||0)+repsIn(s.ex,s.dur);run.tut+=s.dur}if(s.k==='hold'){run.holds[s.ex]=(run.holds[s.ex]||0)+s.dur;run.tut+=s.dur}if(['med','breath','sit'].includes(s.k))run.med+=s.dur});pend=run;saveRun();window.scrollTo(0,0)}
+function quick(t){const run={t,reps:{},holds:{},tut:0,med:0,secs:lenFor(t,today())*60,note:''};steps(t,today()).forEach(s=>{if(s.k==='work'){run.reps[s.ex]=(run.reps[s.ex]||0)+repsIn(s.ex,s.dur);run.tut+=s.dur}if(s.k==='hold'){run.holds[s.ex]=(run.holds[s.ex]||0)+s.dur;run.tut+=s.dur}if(['med','breath','sit'].includes(s.k))run.med+=s.dur});pend=run;saveRun();window.scrollTo(0,0)}
 let pend=null;
 function summary(run){pend=run;const r=Object.values(run.reps).reduce((a,b)=>a+b,0);
   $('dlgC').innerHTML=`<div class="kick">${DAY[run.t].n}</div><h2 style="font-size:36px;font-weight:300;margin:4px 0 10px">Stunden är klar.</h2>
@@ -897,6 +900,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   if(ds.focus){const k=ds.focus,i=D.focus.indexOf(k);if(i>=0)D.focus.splice(i,1);else D.focus.push(k);vSet();return}
   if(ds.tm){D.tm=+ds.tm;vSet();return}
   if(ds.len){D.len=+ds.len;vSet();return}
+  if(ds.len2){const t=ovr||dayType(today());S.lenDay={d:today(),t,len:+ds.len2};persist();vIdag();return}
   if(ds.ob){const n=+ds.ob;if(n===3){OB=0;PD=null;render();return}OB=n;vIdag();window.scrollTo(0,0);return}
   if(ds.pk){PD.kropp=+ds.pk;rerenderProf();return}
   if(ds.pv){PD.vary=ds.pv==='1';rerenderProf();return}
