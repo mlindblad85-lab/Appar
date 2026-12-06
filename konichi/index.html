@@ -150,6 +150,11 @@ main{padding-bottom:70px}
 .pvctl{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .pvctl button,.pvt button{border:1px solid var(--line);background:transparent;border-radius:4px;padding:12px 15px;min-height:50px}
 .pvctl .main{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:120px}
+.pvctl.ics{gap:4px;align-items:center}
+.pvctl.ics .ic{border:0;background:none;width:60px;height:60px;padding:4px;min-height:0;color:var(--ink);border-radius:50%}
+.pvctl.ics .ic.main{width:84px;height:84px;background:none;color:var(--ink);min-width:0}
+.ic svg{width:100%;height:100%;display:block}.ic path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ic .o{stroke-width:2;opacity:.75}
+.ic.main path{stroke-width:2.6}
 .pvt{display:flex;align-items:center;gap:10px;justify-content:center}
 .pvt span{min-width:110px;font-size:14px;color:var(--mut)}
 textarea{width:100%;max-width:520px;min-height:120px;border-radius:4px;border:1px solid var(--line);padding:12px;font:16px/1.5 "IBM Plex Sans",sans-serif;background:var(--sur);color:var(--ink)}
@@ -183,7 +188,7 @@ textarea{width:100%;max-width:520px;min-height:120px;border-radius:4px;border:1p
     <div class="pvt" id="pvTempo" hidden><button id="tm" aria-label="Snabbare">−</button><span id="tv"></span><button id="tp" aria-label="Långsammare">+</button></div>
     <div class="pvnext" id="pvX"></div>
   </div>
-  <div class="pvctl"><button id="bPrev">Bakåt</button><button class="main" id="bPause">Paus</button><button id="bNext">Hoppa över</button><button id="bSnd">Ljud på</button><button id="bEnd">Avsluta</button></div>
+  <div class="pvctl ics"><button class="ic" id="bSnd" aria-label="Ljud av"><svg viewBox="0 0 48 48" aria-hidden="true"><g filter="url(#ink)"><path d="M30 6 C18 3 7 11 6 23 C5 35 15 43 26 42 C37 41 43 31 42 21 C41 14 37 9 32 7" class="o"/><path d="M14 20 L19 20 L25 15 L25 33 L19 28 L14 28 Z"/><path d="M29 19 Q32 24 29 29"/><path d="M32.5 16 Q37.5 24 32.5 32"/></g></svg></button><button class="ic" id="bPrev" aria-label="Bakåt"><svg viewBox="0 0 48 48" aria-hidden="true"><g filter="url(#ink)"><path d="M30 6 C18 3 7 11 6 23 C5 35 15 43 26 42 C37 41 43 31 42 21 C41 14 37 9 32 7" class="o"/><path d="M15 16 L15.4 32"/><path d="M33 15 L19 24 L33 33 Z"/></g></svg></button><button class="ic main" id="bPause" aria-label="Paus"><svg viewBox="0 0 48 48" aria-hidden="true"><g filter="url(#ink)"><path d="M30 6 C18 3 7 11 6 23 C5 35 15 43 26 42 C37 41 43 31 42 21 C41 14 37 9 32 7" class="o"/><path d="M19 16 L19.5 32"/><path d="M28.5 16 L28 32"/></g></svg></button><button class="ic" id="bNext" aria-label="Hoppa över"><svg viewBox="0 0 48 48" aria-hidden="true"><g filter="url(#ink)"><path d="M30 6 C18 3 7 11 6 23 C5 35 15 43 26 42 C37 41 43 31 42 21 C41 14 37 9 32 7" class="o"/><path d="M33 16 L32.6 32"/><path d="M15 15 L29 24 L15 33 Z"/></g></svg></button><button class="ic" id="bEnd" aria-label="Avsluta"><svg viewBox="0 0 48 48" aria-hidden="true"><g filter="url(#ink)"><path d="M30 6 C18 3 7 11 6 23 C5 35 15 43 26 42 C37 41 43 31 42 21 C41 14 37 9 32 7" class="o"/><path d="M18 18 L30 30"/><path d="M30 18 L18 30"/></g></svg></button></div>
 </div>
 <div class="dlg" id="dlg" hidden><div class="sheet" id="dlgC"></div></div>
 
@@ -202,7 +207,7 @@ textarea{width:100%;max-width:520px;min-height:120px;border-radius:4px;border:1p
 .calw{font-size:12px;color:var(--mut);padding-bottom:4px}
 .cald{aspect-ratio:1;border:0;border-radius:50%;background:transparent;font-size:15px;padding:0}
 .cald.s{background:var(--ink);color:var(--bg)}.cald.c{background:var(--moss);color:var(--bg)}.cald.w{background:color-mix(in srgb,var(--ink) 40%,transparent);color:var(--bg)}
-.cald.x{color:var(--mut);opacity:.5}.cald.now{outline:2px solid var(--shu);outline-offset:1px}
+.cald.x{color:var(--mut);opacity:.5}.cald.fut{color:var(--mut)}.cald.fs{background:color-mix(in srgb,var(--ink) 13%,transparent);color:var(--ink)}.cald.fc{box-shadow:inset 0 0 0 1.5px var(--moss);color:var(--moss)}.cald.fw{border:1.5px dashed color-mix(in srgb,var(--ink) 45%,transparent)}.cald.now{outline:2px solid var(--shu);outline-offset:1px}
 .heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:20px 0 8px}
 .heat button{aspect-ratio:1;border:0;border-radius:2px;background:var(--line);padding:0;opacity:.55}
 .heat .s{background:var(--ink);opacity:.88}.heat .c{background:var(--moss);opacity:.85}.heat .w{background:var(--ink);opacity:.4}
@@ -733,7 +738,7 @@ function vStat(){
   let h=`<div class="sheet"><div class="big"><div><div class="ensonum"><svg viewBox="0 0 200 200" aria-hidden="true"><path filter="url(#ink)" d="M138 40 C100 18 46 32 32 82 C18 132 58 176 106 172 C150 168 178 128 168 86 C163 66 152 54 140 47" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" opacity=".75"/></svg><div class="n">${streak}</div></div><span>obrutna dagar</span></div><div><div class="n">${total}</div><span>stunder totalt</span></div><div><div class="n">${n30?Math.round(d30/n30*100):0}%</div><span>hur ofta du kom tillbaka, senaste ${n30||30} dagarna</span></div></div>
   ${streak===0&&total>0?'<p class="note">Dagen kom ändå. Börja här.</p>':''}
   <div class="cal" id="heat"></div><div class="leg"><span><i style="background:var(--ink)"></i>Kropp</span><span><i style="background:var(--moss)"></i>Sinne</span><span><i style="background:var(--ink);opacity:.4"></i>Fast aktivitet</span></div>
-  <p class="info" id="info">Ifyllda dagar är de dagar du tog en stund. Tryck på en dag för att se eller ändra den.</p></div>`;
+  <p class="info" id="info">Ifyllda dagar är de dagar du tog en stund. Framåt syns det som är planerat: skuggade dagar är kropp, gröna ringar sinne och streckade ringar din fasta aktivitet. Tryck på en dag för att se mer.</p></div>`;
   h+=`<div class="sheet"><div class="kick">Sigillboken</div>${S.stamps.length?'<div class="seals">'+S.stamps.map(s=>{const j=JOUR[s.id]||{};const d=parse(s.d);return`<div><div class="sealbig">${j.k||'印'}</div><div class="small">${esc(j.n||'')}</div><div class="small mut">${d.getDate()} ${MN[d.getMonth()]}</div></div>`}).join('')+'</div>':'<p class="small mut" style="margin-bottom:0">Här samlas sigillen från dina vandringar, som stämplarna pilgrimer samlar i templen.</p>'}${S.jr?'':'<button class="link" data-act="jrpick">Gå en vandring</button>'}</div>`;
   const f=[];
   if(total)f.push(`${kr} kroppsstunder och ${si} sinnesstunder.`);
@@ -750,10 +755,11 @@ function vStat(){
   $('v-stat').innerHTML=h;
   drawCal()}
 function drawCal(){const ds=today();if(!CALM)CALM=ds.slice(0,7)+'-01';const first=CALM,d0=parse(first),mStart=monOf(first),next=iso(new Date(d0.getFullYear(),d0.getMonth()+1,1));
-  let c=`<div class="calh"><button class="calb" data-cal="-1" aria-label="Föregående månad">‹</button><b>${cap(MN[d0.getMonth()])} ${d0.getFullYear()}</b><button class="calb" data-cal="1" aria-label="Nästa månad" ${next>ds?'disabled':''}>›</button></div><div class="calg">${['mån','tis','ons','tor','fre','lör','sön'].map(w=>`<span class="calw">${w}</span>`).join('')}`;
-  for(let y=mStart;y<next;y=addD(y,1)){const inM=y>=first;c+=inM?`<button data-day="${y}" class="cald ${kindOn(y)} ${y>ds?'x':''} ${y===ds?'now':''}" aria-label="${y}">${parse(y).getDate()}</button>`:'<span></span>'}
+  let c=`<div class="calh"><button class="calb" data-cal="-1" aria-label="Föregående månad">‹</button><b>${cap(MN[d0.getMonth()])} ${d0.getFullYear()}</b><button class="calb" data-cal="1" aria-label="Nästa månad" ${next>addD(ds,92)?'disabled':''}>›</button></div><div class="calg">${['mån','tis','ons','tor','fre','lör','sön'].map(w=>`<span class="calw">${w}</span>`).join('')}`;
+  for(let y=mStart;y<next;y=addD(y,1)){const inM=y>=first;c+=inM?`<button data-day="${y}" class="cald ${y>ds?'fut f'+planK(y):kindOn(y)} ${y===ds?'now':''}" aria-label="${y}">${parse(y).getDate()}</button>`:'<span></span>'}
   $('heat').innerHTML=c+'</div>'}
-function dayInfo(y){const d=parse(y),e=S.log[y],fx=fixOn(y);let t=cap(DN[d.getDay()])+' '+d.getDate()+' '+MN[d.getMonth()]+'. ';
+function planK(y){const t=dayType(y);return t==='fix'?'w':t==='calm'?'c':'s'}
+function dayInfo(y){if(y>today()){const d=parse(y),t=dayType(y),Y=t==='fix'?fixInfo(fixOn(y)):DAY[t];$('info').innerHTML=`${cap(DN[d.getDay()])} ${d.getDate()} ${MN[d.getMonth()]}. Planerat: <b>${esc(Y.n)}</b> ${Y.k}. ${esc(Y.sub)}`;return}const d=parse(y),e=S.log[y],fx=fixOn(y);let t=cap(DN[d.getDay()])+' '+d.getDate()+' '+MN[d.getMonth()]+'. ';
   t+=e&&e.done?esc(e.t==='fix'?(e.name||'Egen övning'):tName(e.t))+(sumLine(e)?', '+esc(sumLine(e)):'')+'.':autoFix(y)?esc(fx.n)+', '+fx.min+' min.':'Inget noterat.';
   if(fx&&fx.auto&&y<=today()&&y>=startD())t+=` <button class="link" data-act="skipfix" data-d="${y}">${autoFix(y)?'Ta bort '+esc(fx.n.toLowerCase()):'Lägg till '+esc(fx.n.toLowerCase())}</button>`;
   if(e&&e.done)t+=` <button class="link" data-act="del" data-d="${y}">Ta bort stunden</button>`;
@@ -811,6 +817,8 @@ const chime=()=>tone([[293.66,1],[440,.45],[587.3,.2],[880,.06]],2.2,.075);
 const bell=()=>tone([[220,1],[221.4,.6],[597,.45],[1090,.22]],7,.12);
 
 /* ---------- Spelaren ---------- */
+const ICON={play:'<svg viewBox="0 0 48 48" aria-hidden="true"><g filter="url(#ink)"><path d="M30 6 C18 3 7 11 6 23 C5 35 15 43 26 42 C37 41 43 31 42 21 C41 14 37 9 32 7" class="o"/><path d="M19 15 L34 24 L19.5 33 Z"/></g></svg>',pause:'<svg viewBox="0 0 48 48" aria-hidden="true"><g filter="url(#ink)"><path d="M30 6 C18 3 7 11 6 23 C5 35 15 43 26 42 C37 41 43 31 42 21 C41 14 37 9 32 7" class="o"/><path d="M19 16 L19.5 32"/><path d="M28.5 16 L28 32"/></g></svg>',snd:'<svg viewBox="0 0 48 48" aria-hidden="true"><g filter="url(#ink)"><path d="M30 6 C18 3 7 11 6 23 C5 35 15 43 26 42 C37 41 43 31 42 21 C41 14 37 9 32 7" class="o"/><path d="M14 20 L19 20 L25 15 L25 33 L19 28 L14 28 Z"/><path d="M29 19 Q32 24 29 29"/><path d="M32.5 16 Q37.5 24 32.5 32"/></g></svg>',mute:'<svg viewBox="0 0 48 48" aria-hidden="true"><g filter="url(#ink)"><path d="M30 6 C18 3 7 11 6 23 C5 35 15 43 26 42 C37 41 43 31 42 21 C41 14 37 9 32 7" class="o"/><path d="M14 20 L19 20 L25 15 L25 33 L19 28 L14 28 Z"/><path d="M29.5 20 L35.5 28"/><path d="M35.5 20 L29.5 28"/></g></svg>'};
+const setPauseIcon=pz=>{const b=$('bPause');b.innerHTML=pz?ICON.play:ICON.pause;b.setAttribute('aria-label',pz?'Fortsätt':'Paus')};
 let P=null,timer=null,raf=0;const FIG={};document.querySelectorAll('#pvF [data-k]').forEach(p=>FIG[p.dataset.k]=p);
 function brNow(s,e){if(!s.bc)return null;if(s.k==='med'&&e>180)return{free:1,b:.5+.12*Math.sin(e*2*Math.PI/11),lab:'Fri andning'};return brState(S.br[s.bc],e)}
 function figLoop(){if(!P){raf=0;return}try{drawFig()}catch(e){}raf=requestAnimationFrame(figLoop)}
@@ -875,7 +883,7 @@ function saveRun(){const run=pend,ds=today();
   e.tut=Math.round((e.tut||0)+run.tut);{const n=new Date();e.at=n.getHours()*60+n.getMinutes()}e.med=Math.round((e.med||0)+run.med);delete e.note;e.kg=S.kg;
   e.msg=closingMsg(e,ds);S.log[ds]=e;ovr=null;persist();$('dlg').hidden=true;pend=null;SHOWPLAN=false;render();setTimeout(askPush,1500)}
 function endAsk(){P.paused=P.paused||Date.now();$('dlgC').innerHTML=`<h2 style="font-size:30px;font-weight:300;margin-bottom:8px">Avsluta stunden?</h2><p class="mut">Det du hunnit kan sparas.</p><div class="row2"><button data-act="resume">Fortsätt</button><button class="pri" data-act="endsave">Spara och avsluta</button></div><button class="link" data-act="endtrash">Avsluta utan att spara</button>`;$('dlg').hidden=false}
-const resume=()=>{if(P&&P.paused){P.t0+=Date.now()-P.paused;P.paused=0;$('bPause').textContent='Paus'}};
+const resume=()=>{if(P&&P.paused){P.t0+=Date.now()-P.paused;P.paused=0;setPauseIcon(false)}};
 
 /* ---------- Händelser ---------- */
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const ds=b.dataset;
@@ -938,10 +946,10 @@ document.addEventListener('change',ev=>{const t=ev.target,d=t.dataset||{};if(t.i
   if(PD&&d.fxd!=null)PD.fixed[+d.fxd].d=+t.value;if(PD&&d.fxa!=null)PD.fixed[+d.fxa].auto=t.checked});
 $('jrBtn').onclick=()=>jrPick();
 $('gear').onclick=()=>show(tab==='set'?'idag':'set');
-$('bPause').onclick=()=>{if(!P)return;if(P.paused)resume();else{P.paused=Date.now();$('bPause').textContent='Fortsätt'}};
+$('bPause').onclick=()=>{if(!P)return;if(P.paused)resume();else{P.paused=Date.now();setPauseIcon(true)}};
 $('bNext').onclick=()=>P&&go(1);
 $('bPrev').onclick=()=>{if(!P)return;if(el()>5){credit(el());enter();tick()}else go(-1)};
-$('bSnd').onclick=()=>{mute=!mute;$('bSnd').textContent=mute?'Ljud av':'Ljud på'};
+$('bSnd').onclick=()=>{mute=!mute;const b=$('bSnd');b.innerHTML=mute?ICON.mute:ICON.snd;b.setAttribute('aria-label',mute?'Ljud på':'Ljud av')};
 $('bEnd').onclick=()=>P&&endAsk();
 $('tm').onclick=()=>P&&tempoLive(-1);$('tp').onclick=()=>P&&tempoLive(1);
 
