@@ -492,6 +492,12 @@ function norm(o){const s=Object.assign(fresh(),o||{});s.set=Object.assign({...DE
   if(!s.prof&&(s.start||Object.keys(s.log).length))s.prof={done:true,kropp:3,vary:true,fixed:[{d:0,n:'Simning',min:45,auto:true}]};
   for(const k in s.log)if(s.log[k].t==='swim'){s.log[k].t='fix';s.log[k].name=s.log[k].name||'Simning'}return s}
 
+const SBM=/github\.io$/.test(location.hostname),SBURL='https://zlmtmewpxsmbeifuarrr.supabase.co',SBKEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpsbXRtZXdweHNtYmVpZnVhcnJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NzI1MDEsImV4cCI6MjExMjE0ODUwMX0.b0_o-8yjtHBkwo4HBRK5M6S50Fsf05NDIoqtyQz023w';
+let ident=null,sbReady=false,sbErr=false;
+async function rpc(fn,args){const r=await fetch(SBURL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBKEY,Authorization:'Bearer '+SBKEY,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok)throw new Error('rpc '+r.status);return r.json()}
+function getIdent(){try{const o=JSON.parse(localStorage.getItem('konichi.ident')||'null');if(o&&o.id&&o.s)return o}catch(e){}const a=new Uint8Array(30);crypto.getRandomValues(a);const o={id:crypto.randomUUID(),s:Array.from(a,b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('')};try{localStorage.setItem('konichi.ident',JSON.stringify(o))}catch(e){}return o}
+const auth=()=>({p_id:ident.id,p_secret:ident.s});
+async function pullGroup(){if(!(SBM&&sbReady&&S.group))return;try{const g=await rpc('konichi_group_get',{...auth(),p_code:S.group});if(g){M=g;if(tab==='sangha')vSangha();if(tab==='idag')vIdag()}}catch(e){}}
 let S=fresh();
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l&&l.log)S=norm(l)}catch(e){}
 let OB=0,db=null,uid=null,saving=false,pending=false,ovr=null,tab='idag',M={},D=null,PD=null,sgSaving=false,sgPending=false,WK={};
@@ -513,13 +519,13 @@ function kindOn(ds){const t=typeDone(ds);return!t?'':t==='calm'?'c':t==='fix'?'w
 const tName=(t,ds)=>t==='fix'?((ds&&fixOn(ds))||{}).n||'Egen övning':(DAY[t]||{}).n||'Stund';
 function fixInfo(f){return{n:f.n,k:/sim|bad|vatten/i.test(f.n)?'水':'行',sub:`${f.min} minuter.${f.auto?' Noteras automatiskt.':''}`}}
 
-function persist(){if(!S.start)S.start=today();WK={};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(db&&uid){pending=true;flush()}syncSangha()}
-async function flush(){if(saving)return;saving=true;while(pending){pending=false;try{await db.doc('data/users/'+uid+'/state').set(JSON.parse(JSON.stringify(S)))}catch(e){}}saving=false}
-async function syncSangha(){if(!(db&&uid&&S.share&&S.name))return;sgPending=true;if(sgSaving)return;sgSaving=true;
+function persist(){if(!S.start)S.start=today();WK={};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if((db&&uid)||(SBM&&sbReady)){pending=true;flush()}syncSangha()}
+async function flush(){if(saving)return;saving=true;while(pending){pending=false;try{if(SBM)await rpc('konichi_save',{...auth(),p_state:JSON.parse(JSON.stringify(S))});else await db.doc('data/users/'+uid+'/state').set(JSON.parse(JSON.stringify(S)))}catch(e){}}saving=false}
+async function syncSangha(){if(SBM?!(sbReady&&S.group&&S.name):!(db&&uid&&S.share&&S.name))return;sgPending=true;if(sgSaving)return;sgSaving=true;
   while(sgPending){sgPending=false;const days={};for(let i=0;i<28;i++){const y=addD(today(),-i),t=typeDone(y);if(t)days[y]=t}
     let total=0;for(let y=startD();y<=today();y=addD(y,1))if(doneOn(y))total++;
     const bows={};for(const k in S.bows)if(S.bows[k]>=addD(today(),-6))bows[k]=S.bows[k];const jr=S.jr?{id:S.jr.id,done:jrDone(),len:JOUR[S.jr.id].len}:null;
-    try{await db.doc('sangha/'+uid).set({name:S.name.slice(0,40),days,total,bows,jr,upd:today()})}catch(e){}}
+    try{if(SBM){await rpc('konichi_member_update',{...auth(),p_code:S.group,p_name:S.name.slice(0,40),p_days:days,p_total:total,p_bows:bows,p_jr:jr});pullGroup()}else await db.doc('sangha/'+uid).set({name:S.name.slice(0,40),days,total,bows,jr,upd:today()})}catch(e){}}
   sgSaving=false}
 function jrDone(){if(!S.jr)return 0;let n=0;for(let y=S.jr.start;y<=today();y=addD(y,1))if(doneOn(y))n++;return n}
 function checkJr(){if(S.jr&&JOUR[S.jr.id]&&jrDone()>=JOUR[S.jr.id].len){S.stamps.push({id:S.jr.id,d:today()});S.jrFin={id:S.jr.id,d:today()};S.jr=null;persist()}}
@@ -628,9 +634,26 @@ function sumLine(e){const r=Object.values(e.reps||{}).reduce((a,b)=>a+b,0);retur
 function jrPick(){$('dlgC').innerHTML=`<div class="kick">Vandringar</div><h2 style="font-size:32px;font-weight:300;margin:4px 0 10px">Välj din vandring</h2>${Object.entries(JOUR).map(([k,j])=>`<div class="mem"><div><span class="nm">${j.n}</span> <span class="mut">${j.k}</span><div class="small mut">${j.d}</div></div><button class="bow" data-jr="${k}">Börja</button></div>`).join('')}<div class="row2"><button data-act="discard">Inte nu</button></div>`;$('dlg').hidden=false}
 
 /* ---------- Sanghan ---------- */
-function vSangha(){
+function vSanghaSB(){const ds=today();let h='<div class="sheet"><div class="kick">Sanghan</div><h2 style="font-size:34px;font-weight:300;margin:4px 0 8px">De som övar tillsammans</h2><p class="mut">Ingen tävling och inga placeringar. Här ser ni bara att ni finns och att stunden blev av. Det enda som delas är vilken sorts stund det var och var ni är på er vandring.</p>';
+  if(!sbReady){$('v-sangha').innerHTML=h+`<p class="note">${sbErr?'Det går inte att nå sanghan just nu. Dina stunder sparas på telefonen så länge.':'Ansluter…'}</p></div>`;return}
+  if(!S.group||!S.name){const hc=(location.hash.match(/^#sangha-([A-Z0-9]{6})$/i)||[])[1]||'';
+    h+=`<p>Vilket namn ska de andra se?</p><input type="text" id="sgName" maxlength="40" value="${esc(S.name)}" placeholder="Ditt namn" style="width:100%">
+    <p style="margin-top:20px">Har du fått en kod av någon? Skriv in den här.</p><input type="text" id="sgCode" maxlength="6" value="${esc(hc.toUpperCase())}" placeholder="Kod, sex tecken" style="width:100%;text-transform:uppercase;letter-spacing:.2em">
+    <button class="go" data-act="sgjoin">Gå med i sanghan</button><p class="small mut" style="margin-top:18px">Eller starta en egen sangha och bjud in andra.</p><button class="link" data-act="sgcreate">Starta en ny sangha</button><p class="info" id="sgMsg"></p></div>`;$('v-sangha').innerHTML=h;return}
+  const mem=Object.entries(M).filter(([,m])=>m&&m.name).sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name),'sv'));
+  const together=mem.reduce((a,[,m])=>a+(+m.total||0),0),todayN=mem.filter(([,m])=>m.days&&m.days[ds]).length,lbl=t=>t==='fix'?'Egen övning':(DAY[t]||{}).n;
+  h+=`<div class="big" style="margin-top:18px"><div><div class="n">${nf(together)}</div><span>stunder tillsammans</span></div><div><div class="n">${todayN}</div><span>har övat idag</span></div><div><div class="n">${mem.length}</div><span>i sanghan</span></div></div></div><div class="sheet">`;
+  mem.forEach(([k,m])=>{const t=m.days&&m.days[ds],me=k===uid,bowed=S.bows[k]===ds;let mini='';for(let i=6;i>=0;i--){const x=m.days&&m.days[addD(ds,-i)];mini+=`<i class="${x?(x==='calm'?'c':x==='fix'?'w':'s'):''}"></i>`}
+    const jr=m.jr&&JOUR[m.jr.id]?`<div class="small mut">${JOUR[m.jr.id].n}, dag ${Math.min(+m.jr.done||0,+m.jr.len||0)} av ${+m.jr.len||0}</div>`:'';
+    h+=`<div class="mem"><div><span class="nm">${esc(m.name)}${me?' <span class="small mut">(du)</span>':''}</span>${t&&lbl(t)?`<span class="stamp">${esc(lbl(t))}</span>`:''}<div class="mini">${mini}</div>${jr}</div>${me?'':`<button class="bow" data-bow="${esc(k)}" ${bowed?'disabled':''}>${bowed?'Bugat':'Buga'}</button>`}</div>`});
+  if(!mem.length)h+='<p class="mut">Sanghan fylls på när ni har sparat er första stund.</p>';
+  const link=location.origin+location.pathname+'#sangha-'+S.group;
+  h+=`<p class="small mut" style="margin-top:14px">En bugning betyder ungefär jag ser dig. Den visas för personen nästa gång hen öppnar Kōnichi.</p></div>
+  <div class="sheet"><div class="kick">Bjud in</div><p>Er kod är</p><p class="serif" style="font-size:40px;letter-spacing:.15em;margin:0">${esc(S.group)}</p><p>Skicka länken nedan till dem du vill öva med. De behöver inget konto, bara länken.</p><p class="small" style="word-break:break-all">${esc(link)}</p><button class="go" data-act="sgcopy">Kopiera länken</button><p class="info" id="sgMsg"></p><button class="link" data-act="sgleave">Lämna sanghan</button></div>`;
+  $('v-sangha').innerHTML=h}
+function vSangha(){if(SBM)return vSanghaSB();
   const ds=today();let h='<div class="sheet"><div class="kick">Sanghan</div><h2 style="font-size:34px;font-weight:300;margin:4px 0 8px">De som övar tillsammans</h2><p class="mut">Ingen tävling och inga placeringar. Här ser ni bara att ni finns och att stunden blev av. Det enda som delas är vilken sorts stund det var och var ni är på er vandring.</p>';
-  if(!db||!uid){$('v-sangha').innerHTML=h+'<p class="note">Sanghan öppnar snart här. Tills dess sparas dina stunder tryggt på den här telefonen.</p></div>';return}
+  if(!db||!uid){$('v-sangha').innerHTML=h+'<p class="note">Sanghan behöver att sidan är öppen med ditt konto på claude.ai. Just nu sparas allt bara på den här enheten.</p></div>';return}
   if(!S.share||!S.name){h+=`<p>Välj vilket namn de andra ska se.</p><input type="text" id="sgName" maxlength="40" value="${esc(S.name)}" placeholder="Ditt namn" style="width:100%"><button class="go" data-act="join">Gå med i sanghan</button></div>`;$('v-sangha').innerHTML=h;return}
   const mem=Object.entries(M).filter(([,m])=>m&&m.name).sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name),'sv'));
   const together=mem.reduce((a,[,m])=>a+(+m.total||0),0),todayN=mem.filter(([,m])=>m.days&&m.days[ds]).length,lbl=t=>t==='fix'?'Egen övning':(DAY[t]||{}).n;
@@ -708,6 +731,7 @@ function vSet(){if(!D)D=JSON.parse(JSON.stringify(S.set));if(!PD)PD=JSON.parse(J
   <div class="row2"><button data-act="setreset">Återställ</button><button class="pri" data-act="setsave">Spara</button></div><p class="info" id="setMsg"></p></div>
   <div class="sheet"><div class="kick">Andning</div><p class="small mut">Ringen vidgas när du andas in och drar ihop sig när du andas ut. Ändringar sparas direkt.</p>
   ${Object.entries(BRC).map(([c,[n,d]])=>`<div style="margin-top:16px"><b>${n}</b><div class="chips" style="margin-top:6px">${Object.entries(PAT).map(([k,p])=>`<button data-brc="${c}" data-brv="${k}" aria-pressed="${S.br[c]===k}">${p.n}</button>`).join('')}</div><div class="small mut" style="margin-top:4px">${PAT[S.br[c]].d}. ${d}</div></div>`).join('')}</div>
+  ${SBM?`<div class="sheet"><div class="kick">Flera telefoner</div><p class="small mut">Vill du använda Kōnichi på en annan telefon eller surfplatta? Kopiera din personliga kod här och klistra in den på den andra enheten. Dela den inte med någon annan.</p><button class="link" data-act="devcopy">Kopiera min kod</button><input type="text" id="devIn" placeholder="Klistra in en kod från en annan enhet" style="width:100%;margin-top:8px"><button class="link" data-act="devuse">Använd koden på den här enheten</button><p class="info" id="devMsg"></p></div>`:''}
   <div class="sheet"><div class="kick">Övrigt</div><p><label>Kettlebellens vikt <input id="kg" type="number" inputmode="decimal" min="2" max="48" value="${S.kg}" style="width:90px"> kg</label></p>
   <p class="small mut">Startdatum ${startD()}. Om du har ändrat tempot på enskilda övningar gäller det före grundtempot.</p>
   <button class="link" data-act="tempoReset">Nollställ tempo per övning</button><br><button class="link" data-act="copy">Kopiera säkerhetskopia</button>
@@ -715,7 +739,7 @@ function vSet(){if(!D)D=JSON.parse(JSON.stringify(S.set));if(!PD)PD=JSON.parse(J
   $('v-set').innerHTML=h}
 function mix(k,v){const o=['s','r','q'].filter(x=>x!==k),rest=100-v,sum=D[o[0]]+D[o[1]]||1;let a=Math.round(D[o[0]]/sum*rest/5)*5;a=Math.max(5,Math.min(rest-5,a));D[k]=v;D[o[0]]=a;D[o[1]]=rest-a}
 
-function show(t){tab=t;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===t));['idag','sangha','stat','prog','set'].forEach(v=>$('v-'+v).hidden=v!==t);if(t!=='set'){D=null;if(prof().done)PD=null}render();window.scrollTo(0,0)}
+function show(t){tab=t;if(t==='sangha')pullGroup();document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===t));['idag','sangha','stat','prog','set'].forEach(v=>$('v-'+v).hidden=v!==t);if(t!=='set'){D=null;if(prof().done)PD=null}render();window.scrollTo(0,0)}
 function render(){checkJr();vIdag();if(tab==='sangha')vSangha();if(tab==='stat')vStat();if(tab==='prog')vProg();if(tab==='set')vSet()}
 
 /* ---------- Ljud ---------- */
@@ -818,6 +842,13 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   else if(a==='resume'){$('dlg').hidden=true;resume()}
   else if(a==='endsave'){$('dlg').hidden=true;resume();credit(el());P.i=P.st.length;finish()}
   else if(a==='endtrash'){$('dlg').hidden=true;stopP();P=null}
+  else if(a==='sgcreate'||a==='sgjoin'){const nm=($('sgName').value||'').trim(),msg=$('sgMsg');if(!nm){$('sgName').focus();msg.textContent='Skriv först vilket namn de andra ska se.';return}
+    (async()=>{try{let code;if(a==='sgcreate')code=await rpc('konichi_group_create',auth());else{code=($('sgCode').value||'').trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){msg.textContent='Koden ska vara sex tecken.';return}if(!await rpc('konichi_group_exists',{p_code:code})){msg.textContent='Den koden hittar vi inte. Kontrollera den gärna en gång till.';return}}
+      if(!code){msg.textContent='Något gick fel. Försök igen om en stund.';return}S.name=nm;S.group=code;S.share=true;persist();try{history.replaceState(null,'',location.pathname)}catch(e){}vSangha()}catch(e){msg.textContent='Det går inte att nå sanghan just nu. Försök igen om en stund.'}})()}
+  else if(a==='sgcopy'){const link=location.origin+location.pathname+'#sangha-'+S.group;navigator.clipboard.writeText(link).then(()=>$('sgMsg').textContent='Länken är kopierad.').catch(()=>$('sgMsg').textContent='Markera länken ovan och kopiera den.')}
+  else if(a==='sgleave'){const c=S.group;S.group=null;M={};persist();rpc('konichi_group_leave',{...auth(),p_code:c}).catch(()=>{});vSangha()}
+  else if(a==='devcopy'){navigator.clipboard.writeText(ident.id+'.'+ident.s).then(()=>$('devMsg').textContent='Koden är kopierad. Klistra in den på den andra telefonen.').catch(()=>$('devMsg').textContent='Det gick inte att kopiera här.')}
+  else if(a==='devuse'){const v=($('devIn').value||'').trim(),m=v.match(/^([0-9a-f-]{36})\.([a-z0-9]{24,128})$/i);if(!m){$('devMsg').textContent='Koden ser inte rätt ut.';return}(async()=>{try{if(!await rpc('konichi_register',{p_id:m[1],p_secret:m[2]})){$('devMsg').textContent='Koden ser inte rätt ut.';return}localStorage.setItem('konichi.ident',JSON.stringify({id:m[1],s:m[2]}));localStorage.removeItem('morgonrutin.v1');location.reload()}catch(e){$('devMsg').textContent='Det går inte att nå servern just nu.'}})()}
   else if(a==='join'){const v=($('sgName').value||'').trim();if(!v){$('sgName').focus();return}S.name=v;S.share=true;persist();vSangha()}
   else if(a==='leave'){S.share=false;persist();if(db&&uid)db.doc('sangha/'+uid).delete().catch(()=>{});vSangha()}
   else if(a==='fxadd'){const used=PD.fixed.map(f=>f.d),d=[0,1,2,3,4,5,6].find(x=>!used.includes(x));if(d!=null)PD.fixed.push({d,n:'',min:45,auto:true});rerenderProf()}
@@ -845,7 +876,11 @@ $('bEnd').onclick=()=>P&&endAsk();
 $('tm').onclick=()=>P&&tempoLive(-1);$('tp').onclick=()=>P&&tempoLive(1);
 
 render();
-(async()=>{try{if(!window.claude||!window.claude.use)return;const[d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);uid=u?await u.id():null;if(!d||!uid)return;db=d;
+if(SBM)(async()=>{ident=getIdent();uid=ident.id;try{if(!await rpc('konichi_register',auth())){sbErr=true;return}const r=await rpc('konichi_load',auth());sbReady=true;
+    if(r&&typeof r==='object'&&r.log){const loc=S;S=norm(r);for(const k in loc.log)if(!S.log[k])S.log[k]=loc.log[k];if(loc.start&&(!S.start||loc.start<S.start))S.start=loc.start;if(!S.prof&&loc.prof)S.prof=loc.prof;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}WK={}}
+    if(S.start||Object.keys(S.log).length||S.prof){pending=true;flush()}syncSangha();pullGroup();render();setInterval(pullGroup,45000)}catch(e){sbErr=true;if(tab==='sangha')vSangha()}})();
+if(/^#sangha-/i.test(location.hash))setTimeout(()=>{if(prof().done)show('sangha')},300);
+(async()=>{try{if(SBM||!window.claude||!window.claude.use)return;const[d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);uid=u?await u.id():null;if(!d||!uid)return;db=d;
   const snap=await db.doc('data/users/'+uid+'/state').get();
   if(snap.exists){const r=JSON.parse(JSON.stringify(snap.data())),loc=S;S=norm(r);for(const k in loc.log)if(!S.log[k])S.log[k]=loc.log[k];if(loc.start&&(!S.start||loc.start<S.start))S.start=loc.start;
     try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}WK={};pending=true;flush()}
