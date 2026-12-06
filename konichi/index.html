@@ -911,14 +911,16 @@ let deferred=null,seen=false;try{seen=localStorage.getItem('konichi.inst')==='1'
 const close=()=>{box.hidden=true;try{localStorage.setItem('konichi.inst','1')}catch(e){}};
 document.getElementById('instX').onclick=close;
 function open(){if(st)return;iosBox.hidden=true;arrow.hidden=true;
-  if(inapp){t.textContent='Du har öppnat länken inne i en annan app. Öppna den i Safari eller Chrome först, så går det att lägga Kōnichi på hemskärmen.';go.textContent='Okej';go.onclick=close}
+  if(inapp){const u=location.href.replace(/^https?:\/\//,'');t.textContent=ios?'Du har öppnat länken inne i en annan app. Tryck på knappen så öppnas Kōnichi i Safari, där du kan lägga den på hemskärmen.':'Du har öppnat länken inne i en annan app. Tryck på knappen så öppnas Kōnichi i Chrome, där du kan lägga den på hemskärmen.';
+    go.textContent=ios?'Öppna i Safari':'Öppna i Chrome';go.onclick=()=>{location.href=ios?'x-safari-https://'+u:'intent://'+u+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(location.href)+';end';setTimeout(()=>{t.textContent='Fungerade det inte? Tryck på menyn med tre prickar i appen och välj Öppna i webbläsaren.';go.textContent='Okej';go.onclick=close},1500)}}
   else if(ios){t.textContent='Det tar bara några sekunder:';iosBox.hidden=false;arrow.hidden=false;go.textContent='Jag har gjort det';go.onclick=close}
   else if(deferred){t.textContent='Då får Kōnichi en egen ikon och öppnas som en app, utan webbläsare runt omkring.';go.textContent='Ja';go.onclick=async()=>{deferred.prompt();try{await deferred.userChoice}catch(_){}deferred=null;close()}}
   else{t.textContent='Öppna webbläsarens meny uppe till höger och välj Lägg till på startskärmen eller Installera app.';go.textContent='Okej';go.onclick=close}
   box.hidden=false}
 window.konichiInstall=open;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!seen)open()});
-if(!st&&!seen&&(ios||inapp))setTimeout(open,1200);
+if(!st&&inapp&&!ios&&!sessionStorage.getItem('konichi.esc')){try{sessionStorage.setItem('konichi.esc','1')}catch(e){}location.href='intent://'+location.href.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(location.href)+';end'}
+if(!st&&(inapp||(!seen&&ios)))setTimeout(open,1200);
 })();
 </script>
 </body>
