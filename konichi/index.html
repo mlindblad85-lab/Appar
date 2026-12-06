@@ -183,6 +183,16 @@ textarea{width:100%;max-width:520px;min-height:120px;border-radius:4px;border:1p
 .big span{font-size:13px;color:var(--mut)}
 .ensonum{position:relative;width:min(120px,100%);aspect-ratio:1;display:grid;place-items:center}
 .ensonum svg{position:absolute;inset:0;width:100%;height:100%;color:var(--ink)}
+.cal{margin:18px 0 8px}
+.calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.calh b{font-family:Newsreader,serif;font-weight:400;font-size:22px}
+.calb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;font-size:20px}
+.calb[disabled]{opacity:.3}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.calw{font-size:12px;color:var(--mut);padding-bottom:4px}
+.cald{aspect-ratio:1;border:0;border-radius:50%;background:transparent;font-size:15px;padding:0}
+.cald.s{background:var(--ink);color:var(--bg)}.cald.c{background:var(--moss);color:var(--bg)}.cald.w{background:color-mix(in srgb,var(--ink) 40%,transparent);color:var(--bg)}
+.cald.x{color:var(--mut);opacity:.5}.cald.now{outline:2px solid var(--shu);outline-offset:1px}
 .heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:20px 0 8px}
 .heat button{aspect-ratio:1;border:0;border-radius:2px;background:var(--line);padding:0;opacity:.55}
 .heat .s{background:var(--ink);opacity:.88}.heat .c{background:var(--moss);opacity:.85}.heat .w{background:var(--ink);opacity:.4}
@@ -510,7 +520,7 @@ const auth=()=>({p_id:ident.id,p_secret:ident.s});
 async function pullGroup(){if(!(SBM&&sbReady&&S.group))return;try{const g=await rpc('konichi_group_get',{...auth(),p_code:S.group});if(g){M=g;if(tab==='sangha')vSangha();if(tab==='idag')vIdag()}}catch(e){}}
 let S=fresh();
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l&&l.log)S=norm(l)}catch(e){}
-let OB=0,db=null,uid=null,saving=false,pending=false,ovr=null,tab='idag',M={},D=null,PD=null,sgSaving=false,sgPending=false,WK={};
+let CALM=null,OB=0,db=null,uid=null,saving=false,pending=false,ovr=null,tab='idag',M={},D=null,PD=null,sgSaving=false,sgPending=false,WK={};
 const prof=()=>S.prof||{done:false,kropp:3,vary:true,fixed:[]};
 const startD=()=>S.start||today();
 const tempoOf=id=>S.tempo[id]??Math.round(EX[id].d*(EX[id].k==='r'?S.set.tm:1)*2)/2;
@@ -686,8 +696,8 @@ function vStat(){
   const cat=c=>Object.keys(reps).filter(k=>EX[k]&&EX[k].cat===c).reduce((a,k)=>a+reps[k],0),push=cat('push'),leg=cat('ben'),core=cat('bal');
   let h=`<div class="sheet"><div class="big"><div><div class="ensonum"><svg viewBox="0 0 200 200" aria-hidden="true"><path filter="url(#ink)" d="M138 40 C100 18 46 32 32 82 C18 132 58 176 106 172 C150 168 178 128 168 86 C163 66 152 54 140 47" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" opacity=".75"/></svg><div class="n">${streak}</div></div><span>obrutna dagar</span></div><div><div class="n">${total}</div><span>stunder totalt</span></div><div><div class="n">${n30?Math.round(d30/n30*100):0}%</div><span>hur ofta du kom tillbaka, senaste ${n30||30} dagarna</span></div></div>
   ${streak===0&&total>0?'<p class="note">Dagen kom ändå. Börja här.</p>':''}
-  <div class="heat" id="heat"></div><div class="leg"><span><i style="background:var(--ink)"></i>Kropp</span><span><i style="background:var(--moss)"></i>Sinne</span><span><i style="background:var(--ink);opacity:.4"></i>Fast aktivitet</span></div>
-  <p class="info" id="info">Tryck på en dag för att se eller ändra den.</p></div>`;
+  <div class="cal" id="heat"></div><div class="leg"><span><i style="background:var(--ink)"></i>Kropp</span><span><i style="background:var(--moss)"></i>Sinne</span><span><i style="background:var(--ink);opacity:.4"></i>Fast aktivitet</span></div>
+  <p class="info" id="info">Ifyllda dagar är de dagar du tog en stund. Tryck på en dag för att se eller ändra den.</p></div>`;
   h+=`<div class="sheet"><div class="kick">Sigillboken</div>${S.stamps.length?'<div class="seals">'+S.stamps.map(s=>{const j=JOUR[s.id]||{};const d=parse(s.d);return`<div><div class="sealbig">${j.k||'印'}</div><div class="small">${esc(j.n||'')}</div><div class="small mut">${d.getDate()} ${MN[d.getMonth()]}</div></div>`}).join('')+'</div>':'<p class="small mut" style="margin-bottom:0">Här samlas sigillen från dina vandringar, som stämplarna pilgrimer samlar i templen.</p>'}${S.jr?'':'<button class="link" data-act="jrpick">Gå en vandring</button>'}</div>`;
   const f=[];
   if(total)f.push(`${kr} kroppsstunder och ${si} sinnesstunder.`);
@@ -702,9 +712,11 @@ function vStat(){
   const rk=Object.keys(reps).filter(k=>EX[k]).sort((a,b)=>reps[b]-reps[a]);
   if(rk.length)h+=`<div class="sheet"><div class="kick">Repetitioner per övning</div><table><tbody>${rk.map(k=>`<tr><td>${esc(EX[k].n)}</td><td class="r">${nf(reps[k])}</td></tr>`).join('')}</tbody></table></div>`;
   $('v-stat').innerHTML=h;
-  const mon=addD(monOf(ds),-77);let c='';
-  for(let i=0;i<84;i++){const y=addD(mon,i);c+=`<button data-day="${y}" class="${kindOn(y)} ${y>ds?'x':''} ${y===ds?'now':''}" aria-label="${y}"></button>`}
-  $('heat').innerHTML=c}
+  drawCal()}
+function drawCal(){const ds=today();if(!CALM)CALM=ds.slice(0,7)+'-01';const first=CALM,d0=parse(first),mStart=monOf(first),next=iso(new Date(d0.getFullYear(),d0.getMonth()+1,1));
+  let c=`<div class="calh"><button class="calb" data-cal="-1" aria-label="Föregående månad">‹</button><b>${cap(MN[d0.getMonth()])} ${d0.getFullYear()}</b><button class="calb" data-cal="1" aria-label="Nästa månad" ${next>ds?'disabled':''}>›</button></div><div class="calg">${['mån','tis','ons','tor','fre','lör','sön'].map(w=>`<span class="calw">${w}</span>`).join('')}`;
+  for(let y=mStart;y<next;y=addD(y,1)){const inM=y>=first;c+=inM?`<button data-day="${y}" class="cald ${kindOn(y)} ${y>ds?'x':''} ${y===ds?'now':''}" aria-label="${y}">${parse(y).getDate()}</button>`:'<span></span>'}
+  $('heat').innerHTML=c+'</div>'}
 function dayInfo(y){const d=parse(y),e=S.log[y],fx=fixOn(y);let t=cap(DN[d.getDay()])+' '+d.getDate()+' '+MN[d.getMonth()]+'. ';
   t+=e&&e.done?esc(e.t==='fix'?(e.name||'Egen övning'):tName(e.t))+(sumLine(e)?', '+esc(sumLine(e)):'')+'.':autoFix(y)?esc(fx.n)+', '+fx.min+' min.':'Inget noterat.';
   if(fx&&fx.auto&&y<=today()&&y>=startD())t+=` <button class="link" data-act="skipfix" data-d="${y}">${autoFix(y)?'Ta bort '+esc(fx.n.toLowerCase()):'Lägg till '+esc(fx.n.toLowerCase())}</button>`;
@@ -830,6 +842,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   if(ds.tempo){changeTempo(ds.tempo,+ds.dir);vIdag();return}
   if(ds.ovr){const k=ds.ovr;ovr=k===dayType(today())?null:k;vIdag();return}
   if(ds.day){dayInfo(ds.day);return}
+  if(ds.cal){const d=parse(CALM);CALM=iso(new Date(d.getFullYear(),d.getMonth()+(+ds.cal),1));drawCal();return}
   
   if(ds.bow){S.bows[ds.bow]=today();persist();vSangha();return}
   if(ds.focus){const k=ds.focus,i=D.focus.indexOf(k);if(i>=0)D.focus.splice(i,1);else D.focus.push(k);vSet();return}
