@@ -75,6 +75,7 @@ label{display:block;font-weight:800;margin:14px 0 6px}
 .play .tip{max-width:340px;color:var(--mut)}
 .play .clock{font-size:64px;font-weight:800;color:var(--teal);font-variant-numeric:tabular-nums}
 .play.rest .clock{color:var(--sun)}
+.wts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px;max-width:340px}.wts button{min-width:64px;padding:10px 12px;border-radius:99px;border:2px solid var(--mint2);background:var(--sur);font-weight:800;color:var(--teal)}.wts button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
 .ctl{display:flex;gap:10px}.ctl button{flex:1}
 .x{font-size:15px;font-weight:800;color:var(--mut);padding:8px}
 .done-hero{text-align:center;padding:20px 0}
@@ -123,8 +124,9 @@ function seed(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=M
 const todayStr=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm'}).format(new Date());
 
 /* Tillstånd */
-function fresh(){return{name:'',kg:2,len:20,kind:'styrka',sessions:0,minutes:0,stats:{},days:[],last:null}}
+function fresh(){return{name:'',len:20,kind:'styrka',sessions:0,minutes:0,stats:{},days:[],last:null}}
 let S=fresh();try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S=Object.assign(fresh(),l)}catch(e){}
+if(!S.w){S.w={};if(S.kg>0){S.w.curl=S.kg;S.w.press=S.kg}}delete S.kg;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 function ident(){try{const o=JSON.parse(localStorage.getItem('tora.ident')||'null');if(o&&o.id&&o.s)return o}catch(e){}const a=new Uint8Array(30);crypto.getRandomValues(a);const o={id:crypto.randomUUID(),s:Array.from(a,b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('')};try{localStorage.setItem('tora.ident',JSON.stringify(o))}catch(e){}return o}
 const ID=ident(),auth=()=>({p_id:ID.id,p_secret:ID.s});
@@ -153,20 +155,21 @@ function buildPass(len,kind){
   const ids=Object.keys(EX).sort(()=>r()-.5);
   const pick=[];['knaboj','armhav','situps','plankan'].forEach(x=>pick.push(x));
   ids.forEach(x=>{if(!pick.includes(x)&&pick.length<6)pick.push(x)});
-  if(S.kg>0&&!pick.some(x=>EX[x].kg)){pick[5]=r()<.5?'curl':'press'}
+  if(!pick.some(x=>EX[x].kg)){pick[5]=r()<.5?'curl':'press'}
   pick.sort(()=>r()-.5);
   const rounds={10:1,20:2,30:3}[len],warm=len===10?60:120,cool=len===10?60:120;
   WARM.slice(0,len===10?2:4).forEach(w=>out.push({k:'warm',dur:warm/(len===10?2:4),n:w[0],e:w[1],t:w[2]}));
   const work=len===30?45:40,rest=len===30?20:20;
   for(let rd=1;rd<=rounds;rd++){
-    pick.forEach((id,i)=>{const x=EX[id];out.push({k:'work',dur:x.hold?Math.max(work,x.r+10):work,id,n:x.n,e:x.e,t:x.t,round:rd,rounds});
-      if(!(rd===rounds&&i===pick.length-1))out.push({k:'rest',dur:rest,n:'Vila',e:'💧',t:'Drick lite vatten och skaka loss.'})});
-    if(rd<rounds)out.push({k:'rest',dur:60,n:'Lång vila',e:'🍃',t:'Runda '+rd+' klar. Andas lugnt.'})}
+    pick.forEach((id,i)=>{const x=EX[id];
+      out.push({k:'ready',dur:i===0&&rd>1?60:rest,msg:i===0?(rd===1?'Dags för första övningen':'Runda '+(rd-1)+' klar. Vila en stund.'):'Vila och drick lite vatten.'});
+      out.push({k:'work',dur:x.hold?Math.max(work,x.r+10):work,id,n:x.n,e:x.e,t:x.t,round:rd,rounds})})}
   const tot=out.reduce((a,s)=>a+s.dur,0),cl=Math.max(cool,len*60-tot-0);const cn=len===10?2:4;
   COOL.slice(0,cn).forEach(c=>out.push({k:'cool',dur:Math.round(Math.max(30,cl/cn)),n:c[0],e:c[1],t:c[2]}));
   return out}
 const kgText=kg=>kg>0?' med '+kg+' kg':'';
-function targetText(s){if(s.k!=='work')return'';const x=EX[s.id];if(x.hold)return x.r+' sekunder';return x.r+' '+(x.kg?'lyft'+kgText(S.kg):'stycken')}
+function targetText(s){if(s.k!=='work')return'';const x=EX[s.id];if(x.hold)return x.r+' sekunder';return x.r+' '+(x.kg?'lyft'+kgText(wOf(s.id)):'stycken')}
+const wOf=id=>(S.w||{})[id]||0;
 
 /* Vyer */
 let tab='idag',board=null;
@@ -179,8 +182,6 @@ function render(){const a=$('app');$('nav').hidden=!S.name;
 function vStart(){return`<div style="text-align:center;padding:30px 0 10px"><div style="font-size:84px">🐯</div><h1 style="font-size:40px;color:var(--teal)">Tora</h1><p class="mut">Din egen träningsdojo. Ett pass om dagen tar dig vidare på stigen mot svart bälte.</p></div>
 <div class="card"><label for="nm">Vad heter du?</label><input id="nm" type="text" maxlength="20" placeholder="Alvin" autocomplete="nickname">
 <p class="small mut" style="margin:6px 0 0">Namnet syns på topplistan.</p>
-<label for="kg">Hur tung är din hantel?</label><input id="kg" type="number" min="0" max="10" step="0.5" value="2" inputmode="decimal">
-<p class="small mut" style="margin:6px 0 0">1 till 3 kg är lagom. Skriv 0 om du inte har någon.</p>
 <p id="err" class="small" style="color:var(--red);min-height:1em"></p>
 <button class="go" data-act="join">Börja träna</button></div>`}
 
@@ -223,8 +224,7 @@ function vJag(){const b=beltOf(S.sessions),s=S.stats||{};
   <div class="stats" style="margin-bottom:10px"><div class="stat"><span class="e">✅</span><b>${S.sessions}</b><span class="small mut">pass</span></div><div class="stat"><span class="e">⏱️</span><b>${S.minutes}</b><span class="small mut">minuter</span></div><div class="stat"><span class="e">🔥</span><b>${streak()}</b><span class="small mut">dagar i rad</span></div><div class="stat"><span class="e">🥋</span><b>${BELTS.indexOf(b)+1}/8</b><span class="small mut">bälten</span></div></div>
   <h3 style="margin:18px 0 10px">Kul fakta</h3><div class="stats">${ST.map(([k,e,l])=>`<div class="stat"><span class="e">${e}</span><b>${Math.round(s[k]||0)}</b><span class="small mut">${l}</span></div>`).join('')}</div>
   <div class="fact">${funFact()}</div>
-  <h3 style="margin:22px 0 4px">Inställningar</h3><div class="card"><label for="kg2" style="margin-top:0">Hantelns vikt (kg)</label><input id="kg2" type="number" min="0" max="10" step="0.5" value="${S.kg}" inputmode="decimal">
-  <label for="nm2">Namn</label><input id="nm2" type="text" maxlength="20" value="${esc(S.name)}"><button class="go sec" style="margin-top:14px" data-act="saveset">Spara</button></div>`}
+  <h3 style="margin:22px 0 4px">Inställningar</h3><div class="card"><label for="nm2" style="margin-top:0">Namn</label><input id="nm2" type="text" maxlength="20" value="${esc(S.name)}"><button class="go sec" style="margin-top:14px" data-act="saveset">Spara</button></div>`}
 
 function funFact(){const s=S.stats||{},kg=s.kg||0,pu=s.pushups||0,pl=s.plank||0,sq=s.squats||0,run=s.run||0;const f=[];
   if(kg>=1)f.push(kg>=500?`Du har lyft ${Math.round(kg)} kg. Det är mer än en hel älg 🫎`:kg>=80?`Du har lyft ${Math.round(kg)} kg. Ungefär som en vuxen människa 🧍`:`Du har lyft ${Math.round(kg)} kg. Lika mycket som ${Math.max(1,Math.round(kg/4))} katter 🐈`);
@@ -242,17 +242,23 @@ function startPass(){if(doneToday()){toast('Kom tillbaka imorgon');return}
   const steps=buildPass(S.len,S.kind);P={steps,i:0,left:steps[0].dur,total:steps.reduce((a,s)=>a+s.dur,0),gone:0,paused:false,t:null,len:S.len,kind:S.kind};
   $('play').hidden=false;try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>P.wl=w).catch(()=>{})}catch(e){}
   beep(660);drawPlay();P.t=setInterval(tick,1000)}
-function tick(){if(!P||P.paused||P.fin)return;P.left--;P.gone++;if(P.left<=3&&P.left>0)beep(440,.06);
-  if(P.left<=0){P.i++;if(P.i>=P.steps.length){finish();return}P.left=Math.round(P.steps[P.i].dur);beep(P.steps[P.i].k==='rest'?520:780);try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
+function tick(){if(!P||P.paused||P.fin||P.steps[P.i].k==='ready')return;P.left--;P.gone++;if(P.left<=3&&P.left>0)beep(440,.06);
+  if(P.left<=0){P.i++;if(P.i>=P.steps.length){finish();return}P.left=Math.round(P.steps[P.i].dur);beep(P.steps[P.i].k==='ready'?520:780);try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
   drawPlay()}
-function drawPlay(){const s=P.steps[P.i],nx=P.steps[P.i+1],el=$('play');el.classList.toggle('rest',s.k==='rest');
+function drawPlay(){const s=P.steps[P.i],el=$('play');let nx=P.steps[P.i+1];if(nx&&nx.k==='ready')nx=P.steps[P.i+2];el.classList.toggle('rest',s.k==='rest'||s.k==='ready');
+  if(s.k==='ready'){drawReady(s,P.steps[P.i+1]);return}
   const mm=Math.floor(P.left/60),ss=String(Math.max(0,Math.round(P.left))%60).padStart(2,'0');
   const lab={warm:'Uppvärmning',work:s.round?`Runda ${s.round} av ${s.rounds}`:'',rest:'Vila',cool:'Nedvarvning',run:s.sprint?'Spurt':'Löpning'}[s.k];
   el.innerHTML=`<div style="display:flex;align-items:center;gap:10px"><button class="x" data-act="quit" aria-label="Avsluta">✕</button><div class="bar" style="flex:1"><i style="width:${Math.min(100,P.gone/P.total*100)}%"></i></div></div>
   <div class="mid"><p class="mut" style="font-weight:800;margin:0">${lab}</p><div class="emo">${s.e}</div><h2>${esc(s.n)}</h2>${s.k==='work'?`<div class="tgt">${targetText(s)}</div>`:''}<p class="tip">${esc(s.t)}</p><div class="clock">${mm}:${ss}</div>${nx?`<p class="small mut">Sedan: ${nx.e} ${esc(nx.n)}</p>`:''}</div>
   <div class="ctl"><button class="go sec" data-act="pause">${P.paused?'Fortsätt':'Paus'}</button><button class="go sec" data-act="skip">Nästa</button></div>`}
+function drawReady(s,w){const x=EX[w.id],cur=wOf(w.id);
+  $('play').innerHTML=`<div style="display:flex;align-items:center;gap:10px"><button class="x" data-act="quit" aria-label="Avsluta">✕</button><div class="bar" style="flex:1"><i style="width:${Math.min(100,P.gone/P.total*100)}%"></i></div></div>
+  <div class="mid"><p class="mut" style="font-weight:800;margin:0">${esc(s.msg)}</p><p class="small mut" style="margin:0">Nästa övning${w.round?` · runda ${w.round} av ${w.rounds}`:''}</p><div class="emo">${w.e}</div><h2>${esc(w.n)}</h2><div class="tgt">${targetText(w)}</div><p class="tip">${esc(w.t)}</p>
+  ${x.kg?`<p style="font-weight:800;margin:10px 0 0">Vilken vikt kör du?</p><div class="wts">${[0,1,2,3,4,5].map(k=>`<button data-w="${k}" aria-pressed="${cur===k}">${k?k+' kg':'Ingen'}</button>`).join('')}</div>`:''}</div>
+  <button class="go" data-act="play">▶ Kör</button><button class="x" style="display:block;margin:8px auto 0" data-act="skipex">Hoppa över övningen</button>`}
 async function finish(){if(P.fin)return;P.fin=true;clearInterval(P.t);const PP=P;try{PP.wl&&PP.wl.release()}catch(e){}
-  const stats={};PP.steps.forEach(s=>{if(s.k==='work'){const x=EX[s.id];stats[x.s]=(stats[x.s]||0)+x.r;if(x.kg&&S.kg>0)stats.kg=(stats.kg||0)+x.r*S.kg}if(s.k==='run')stats.run=(stats.run||0)+s.dur/60});
+  const stats={};PP.steps.forEach(s=>{if(s.k==='work'&&!s.skipped){const x=EX[s.id];stats[x.s]=(stats[x.s]||0)+x.r;if(x.kg&&s.kgUsed>0)stats.kg=(stats.kg||0)+x.r*s.kgUsed}if(s.k==='run')stats.run=(stats.run||0)+s.dur/60});
   if(stats.run)stats.run=Math.round(stats.run);
   const before=S.sessions,oldBelt=beltOf(before);let ok=true;
   try{const m=await rpc('tora_finish',{...auth(),p_minutes:PP.len,p_kind:PP.kind,p_stats:stats});takeMe(m)}catch(e){ok=false;
@@ -273,14 +279,17 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(b.dataset.len){S.len=+b.dataset.len;save();render();return}
   if(b.dataset.kind){S.kind=b.dataset.kind;save();render();return}
   const a=b.dataset.act;
-  if(a==='join'){const n=$('nm').value.trim(),kg=parseFloat($('kg').value)||0;if(!n){$('err').textContent='Skriv ditt namn först.';return}
-    S.kg=Math.max(0,Math.min(10,kg));S.name=n;save();b.disabled=true;try{takeMe(await rpc('tora_join',{...auth(),p_name:n}))}catch(err){}render()}
+  if(a==='join'){const n=$('nm').value.trim();if(!n){$('err').textContent='Skriv ditt namn först.';return}
+    S.name=n;save();b.disabled=true;try{takeMe(await rpc('tora_join',{...auth(),p_name:n}))}catch(err){}render()}
+  if(b.dataset.w!=null&&P){const w=P.steps[P.i+1];S.w=S.w||{};S.w[w.id]=+b.dataset.w;save();drawPlay();return}
+  if(a==='play'&&P&&P.steps[P.i].k==='ready'){const w=P.steps[P.i+1];w.kgUsed=EX[w.id].kg?wOf(w.id):0;P.gone+=P.steps[P.i].dur;P.i++;P.left=Math.round(w.dur);beep(780);drawPlay();return}
+  if(a==='skipex'&&P&&P.steps[P.i].k==='ready'){const w=P.steps[P.i+1];w.skipped=true;P.gone+=P.steps[P.i].dur+w.dur;P.i+=2;if(P.i>=P.steps.length){finish();return}P.left=Math.round(P.steps[P.i].dur);drawPlay();return}
   if(a==='start')startPass();
   if(a==='pause'&&P&&!P.fin){P.paused=!P.paused;drawPlay()}
-  if(a==='skip'&&P&&!P.fin){P.gone+=P.left;P.left=1;tick()}
+  if(a==='skip'&&P&&!P.fin&&P.steps[P.i].k!=='ready'){P.gone+=P.left;P.left=1;tick()}
   if(a==='quit'&&P&&!P.fin)quit();
   if(a==='close'){$('play').hidden=true;tab='idag';render()}
-  if(a==='saveset'){const n=$('nm2').value.trim();S.kg=Math.max(0,Math.min(10,parseFloat($('kg2').value)||0));if(n&&n!==S.name){S.name=n;try{takeMe(await rpc('tora_join',{...auth(),p_name:n}))}catch(err){}}save();toast('Sparat');render()}
+  if(a==='saveset'){const n=$('nm2').value.trim();if(n&&n!==S.name){S.name=n;try{takeMe(await rpc('tora_join',{...auth(),p_name:n}))}catch(err){}}save();toast('Sparat');render()}
 });
 document.addEventListener('input',e=>{if(e.target.id==='nm'&&$('err'))$('err').textContent=''});
 
