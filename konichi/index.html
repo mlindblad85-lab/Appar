@@ -731,7 +731,7 @@ function vSet(){if(!D)D=JSON.parse(JSON.stringify(S.set));if(!PD)PD=JSON.parse(J
   <div class="row2"><button data-act="setreset">Återställ</button><button class="pri" data-act="setsave">Spara</button></div><p class="info" id="setMsg"></p></div>
   <div class="sheet"><div class="kick">Andning</div><p class="small mut">Ringen vidgas när du andas in och drar ihop sig när du andas ut. Ändringar sparas direkt.</p>
   ${Object.entries(BRC).map(([c,[n,d]])=>`<div style="margin-top:16px"><b>${n}</b><div class="chips" style="margin-top:6px">${Object.entries(PAT).map(([k,p])=>`<button data-brc="${c}" data-brv="${k}" aria-pressed="${S.br[c]===k}">${p.n}</button>`).join('')}</div><div class="small mut" style="margin-top:4px">${PAT[S.br[c]].d}. ${d}</div></div>`).join('')}</div>
-  ${SBM?`<div class="sheet"><div class="kick">Flera telefoner</div><p class="small mut">Vill du använda Kōnichi på en annan telefon eller surfplatta? Kopiera din personliga kod här och klistra in den på den andra enheten. Dela den inte med någon annan.</p><button class="link" data-act="devcopy">Kopiera min kod</button><input type="text" id="devIn" placeholder="Klistra in en kod från en annan enhet" style="width:100%;margin-top:8px"><button class="link" data-act="devuse">Använd koden på den här enheten</button><p class="info" id="devMsg"></p></div>`:''}
+  ${SBM?`<div class="sheet"><div class="kick">Hemskärmen</div><p class="small mut">Lägg Kōnichi på hemskärmen så öppnas den som en app.</p><button class="link" data-act="inst">Visa hur man gör</button></div><div class="sheet"><div class="kick">Flera telefoner</div><p class="small mut">Vill du använda Kōnichi på en annan telefon eller surfplatta? Kopiera din personliga kod här och klistra in den på den andra enheten. Dela den inte med någon annan.</p><button class="link" data-act="devcopy">Kopiera min kod</button><input type="text" id="devIn" placeholder="Klistra in en kod från en annan enhet" style="width:100%;margin-top:8px"><button class="link" data-act="devuse">Använd koden på den här enheten</button><p class="info" id="devMsg"></p></div>`:''}
   <div class="sheet"><div class="kick">Övrigt</div><p><label>Kettlebellens vikt <input id="kg" type="number" inputmode="decimal" min="2" max="48" value="${S.kg}" style="width:90px"> kg</label></p>
   <p class="small mut">Startdatum ${startD()}. Om du har ändrat tempot på enskilda övningar gäller det före grundtempot.</p>
   <button class="link" data-act="tempoReset">Nollställ tempo per övning</button><br><button class="link" data-act="copy">Kopiera säkerhetskopia</button>
@@ -847,6 +847,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
       if(!code){msg.textContent='Något gick fel. Försök igen om en stund.';return}S.name=nm;S.group=code;S.share=true;persist();try{history.replaceState(null,'',location.pathname)}catch(e){}vSangha()}catch(e){msg.textContent='Det går inte att nå sanghan just nu. Försök igen om en stund.'}})()}
   else if(a==='sgcopy'){const link=location.origin+location.pathname+'#sangha-'+S.group;navigator.clipboard.writeText(link).then(()=>$('sgMsg').textContent='Länken är kopierad.').catch(()=>$('sgMsg').textContent='Markera länken ovan och kopiera den.')}
   else if(a==='sgleave'){const c=S.group;S.group=null;M={};persist();rpc('konichi_group_leave',{...auth(),p_code:c}).catch(()=>{});vSangha()}
+  else if(a==='inst'){if(window.konichiInstall)window.konichiInstall()}
   else if(a==='devcopy'){navigator.clipboard.writeText(ident.id+'.'+ident.s).then(()=>$('devMsg').textContent='Koden är kopierad. Klistra in den på den andra telefonen.').catch(()=>$('devMsg').textContent='Det gick inte att kopiera här.')}
   else if(a==='devuse'){const v=($('devIn').value||'').trim(),m=v.match(/^([0-9a-f-]{36})\.([a-z0-9]{24,128})$/i);if(!m){$('devMsg').textContent='Koden ser inte rätt ut.';return}(async()=>{try{if(!await rpc('konichi_register',{p_id:m[1],p_secret:m[2]})){$('devMsg').textContent='Koden ser inte rätt ut.';return}localStorage.setItem('konichi.ident',JSON.stringify({id:m[1],s:m[2]}));localStorage.removeItem('morgonrutin.v1');location.reload()}catch(e){$('devMsg').textContent='Det går inte att nå servern just nu.'}})()}
   else if(a==='join'){const v=($('sgName').value||'').trim();if(!v){$('sgName').focus();return}S.name=v;S.share=true;persist();vSangha()}
@@ -889,16 +890,35 @@ if(/^#sangha-/i.test(location.hash))setTimeout(()=>{if(prof().done)show('sangha'
   syncSangha();render()}catch(e){}})();
 }
 </script>
-<div id="inst" hidden style="position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:40;background:var(--sur);border:1px solid var(--line);border-radius:6px;padding:14px 16px;box-shadow:0 10px 30px -12px rgba(0,0,0,.35);display:flex;gap:12px;align-items:center">
-<img src="icon-192.png" alt="" width="40" height="40" style="border-radius:8px;flex:none"><div style="flex:1;font-size:15px" id="instT"></div><button id="instGo" hidden style="border:0;background:var(--ink);color:var(--bg);border-radius:4px;padding:10px 14px;min-height:44px">Installera</button><button id="instX" aria-label="Stäng" style="border:0;background:none;font-size:22px;min-width:44px;min-height:44px;color:var(--mut)">×</button></div>
+<div id="inst" hidden style="position:fixed;inset:0;z-index:60;background:rgba(15,13,11,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px 16px max(64px,calc(env(safe-area-inset-bottom) + 56px))">
+<div style="width:min(460px,100%);background:var(--sur);border:1px solid var(--line);border-radius:8px;padding:24px 22px;text-align:center">
+<img src="icon-192.png" alt="" width="72" height="72" style="border-radius:16px;display:block;margin:0 auto 14px">
+<h2 style="font-size:30px;font-weight:300;margin:0 0 8px">Lägg Kōnichi på hemskärmen?</h2>
+<p id="instT" style="color:var(--mut);margin:0 0 18px">Då får Kōnichi en egen ikon och öppnas som en app, utan webbläsare runt omkring.</p>
+<div id="instIos" hidden style="text-align:left;margin:0 0 18px">
+<p style="margin:0 0 10px">1. Tryck på dela <svg width="20" height="22" viewBox="0 0 20 22" style="vertical-align:-4px" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14V2M6 6l4-4 4 4M5 9H3v11h14V9h-2"/></svg> längst ner på skärmen.</p>
+<p style="margin:0 0 10px">2. Rulla ner och välj <b>Lägg till på hemskärmen</b>.</p>
+<p style="margin:0">3. Tryck på <b>Lägg till</b> uppe till höger.</p></div>
+<div style="display:flex;gap:8px"><button id="instX" style="flex:1;min-height:52px;border-radius:4px;border:1px solid var(--line);background:transparent">Inte nu</button><button id="instGo" style="flex:1;min-height:52px;border-radius:4px;border:0;background:var(--ink);color:var(--bg)">Ja</button></div>
+</div>
+<svg id="instArrow" hidden width="34" height="46" viewBox="0 0 34 46" style="position:fixed;left:50%;margin-left:-17px;bottom:max(6px,env(safe-area-inset-bottom));color:#fff" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M17 2v38M6 30l11 12 11-12"/></svg>
+</div>
 <script>
 (()=>{const st=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-let seen=false;try{seen=localStorage.getItem('konichi.inst')==='1'}catch(e){}if(st||seen)return;
-const box=document.getElementById('inst'),t=document.getElementById('instT'),go=document.getElementById('instGo'),close=()=>{box.hidden=true;try{localStorage.setItem('konichi.inst','1')}catch(e){}};
+const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),inapp=/FBAN|FBAV|Instagram|Messenger|Line\/|Snapchat|LinkedInApp|GSA\//i.test(ua);
+const box=document.getElementById('inst'),t=document.getElementById('instT'),go=document.getElementById('instGo'),iosBox=document.getElementById('instIos'),arrow=document.getElementById('instArrow');
+let deferred=null,seen=false;try{seen=localStorage.getItem('konichi.inst')==='1'}catch(e){}
+const close=()=>{box.hidden=true;try{localStorage.setItem('konichi.inst','1')}catch(e){}};
 document.getElementById('instX').onclick=close;
-const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-if(ios){t.innerHTML='Lägg Kōnichi på hemskärmen: tryck på <b>dela</b> och välj <b>Lägg till på hemskärmen</b>.';setTimeout(()=>box.hidden=false,1500)}
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();t.textContent='Lägg Kōnichi på hemskärmen, så öppnas den som en app.';go.hidden=false;box.hidden=false;go.onclick=async()=>{e.prompt();try{await e.userChoice}catch(_){}close()}});
+function open(){if(st)return;iosBox.hidden=true;arrow.hidden=true;
+  if(inapp){t.textContent='Du har öppnat länken inne i en annan app. Öppna den i Safari eller Chrome först, så går det att lägga Kōnichi på hemskärmen.';go.textContent='Okej';go.onclick=close}
+  else if(ios){t.textContent='Det tar bara några sekunder:';iosBox.hidden=false;arrow.hidden=false;go.textContent='Jag har gjort det';go.onclick=close}
+  else if(deferred){t.textContent='Då får Kōnichi en egen ikon och öppnas som en app, utan webbläsare runt omkring.';go.textContent='Ja';go.onclick=async()=>{deferred.prompt();try{await deferred.userChoice}catch(_){}deferred=null;close()}}
+  else{t.textContent='Öppna webbläsarens meny uppe till höger och välj Lägg till på startskärmen eller Installera app.';go.textContent='Okej';go.onclick=close}
+  box.hidden=false}
+window.konichiInstall=open;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!seen)open()});
+if(!st&&!seen&&(ios||inapp))setTimeout(open,1200);
 })();
 </script>
 </body>
