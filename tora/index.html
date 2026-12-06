@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tora</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#F4F1EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tora">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F1EA;--sur:#FBF9F4;--ink:#24302B;--mut:#6E6A62;--line:#DDD6C8;--teal:#0F6E56;--teal2:#1D9E75;--mint:#CDEFE2;--mint2:#9FE1CB;--sun:#EF9F27;--sunL:#FAEEDA;--red:#C8553D}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif}
+body{min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.wrap{max-width:520px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 20px 20px}
+h1,h2,h3{margin:0;font-weight:800;line-height:1.15}
+.mut{color:var(--mut)}.small{font-size:14px}
+.card{background:var(--sur);border:1.5px solid var(--line);border-radius:22px;padding:18px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--sur);border:1.5px solid var(--line);border-radius:99px;padding:5px 12px;font-weight:800;font-size:15px}
+.ringbox{display:grid;place-items:center;margin:8px 0 14px}
+.ring{position:relative;width:210px;height:210px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .in{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.big{font-size:56px;font-weight:800;line-height:1;color:var(--teal)}
+.seg{display:flex;gap:8px;justify-content:center;margin:6px 0 14px}
+.seg button{min-width:72px;padding:10px 14px;border-radius:99px;border:2px solid var(--mint2);background:var(--sur);font-weight:800;color:var(--teal)}
+.seg button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.go{display:block;width:100%;padding:16px;border-radius:18px;background:var(--teal);color:#fff;font-size:20px;font-weight:800;box-shadow:0 5px 0 #085041}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #085041}
+.go.sec{background:var(--sur);color:var(--teal);border:2px solid var(--mint2);box-shadow:0 4px 0 var(--mint2)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--sur);border-top:1.5px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.nav button{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:800;color:var(--mut);padding:4px 10px;border-radius:12px}
+.nav button span{font-size:24px;line-height:1.1}
+.nav button[aria-current=true]{color:var(--teal);background:var(--mint)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--sur);border:1.5px solid var(--line);border-radius:18px;padding:14px}
+.stat b{display:block;font-size:28px;color:var(--teal);line-height:1.1}
+.stat .e{font-size:22px}
+.fact{background:var(--sunL);border-radius:18px;padding:14px 16px;margin-top:12px;color:#633806;font-weight:600}
+.belt{display:inline-block;width:44px;height:14px;border-radius:4px;border:2px solid rgba(0,0,0,.25);vertical-align:middle;position:relative}
+.belt:after{content:"";position:absolute;left:50%;top:-5px;width:10px;height:20px;margin-left:-5px;background:inherit;border:2px solid rgba(0,0,0,.25);border-radius:3px}
+.path{position:relative;padding:10px 0 30px}
+.node{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px;margin:0 auto 18px;background:#E8E3D7;color:#9A948A;box-shadow:0 6px 0 #D3CDBF;position:relative}
+.node.done{background:var(--teal2);color:#fff;box-shadow:0 6px 0 var(--teal)}
+.node.now{background:var(--sun);color:#fff;box-shadow:0 6px 0 #BA7517;animation:bob 1.6s ease-in-out infinite}
+.node.belt-n{width:84px;height:84px;font-size:13px;text-align:center;line-height:1.1}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.ms{text-align:center;margin:6px 0 22px;font-weight:800}
+.lb{list-style:none;margin:0;padding:0}
+.lb li{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--sur);border:1.5px solid var(--line);border-radius:16px;margin-bottom:8px}
+.lb li.me{border-color:var(--teal2);background:var(--mint)}
+.lb .pos{width:30px;text-align:center;font-weight:800;font-size:18px}
+.lb .nm{flex:1;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .n{font-weight:800;color:var(--teal)}
+input[type=text],input[type=number]{width:100%;font:inherit;font-weight:700;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+input:focus{outline:none;border-color:var(--teal2)}
+label{display:block;font-weight:800;margin:14px 0 6px}
+/* Pass */
+.play{position:fixed;inset:0;background:var(--bg);z-index:10;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+.play .bar{height:12px;border-radius:99px;background:#E8E3D7;overflow:hidden}
+.play .bar i{display:block;height:100%;background:var(--teal2);border-radius:99px;transition:width .4s}
+.play .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.play .emo{font-size:76px;line-height:1}
+.play h2{font-size:30px}
+.play .tgt{font-size:22px;font-weight:800;color:var(--teal)}
+.play .tip{max-width:340px;color:var(--mut)}
+.play .clock{font-size:64px;font-weight:800;color:var(--teal);font-variant-numeric:tabular-nums}
+.play.rest .clock{color:var(--sun)}
+.ctl{display:flex;gap:10px}.ctl button{flex:1}
+.x{font-size:15px;font-weight:800;color:var(--mut);padding:8px}
+.done-hero{text-align:center;padding:20px 0}
+.done-hero .emo{font-size:72px}
+.toast{position:fixed;left:50%;top:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:700;z-index:20}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"></main>
+<nav class="nav" id="nav" hidden>
+  <button data-tab="idag"><span>🥋</span>Idag</button>
+  <button data-tab="stig"><span>⛰️</span>Stigen</button>
+  <button data-tab="lista"><span>🏆</span>Topplista</button>
+  <button data-tab="jag"><span>⭐</span>Jag</button>
+</nav>
+<div id="play" class="play" hidden></div>
+
+<script>
+const SBURL='https://zlmtmewpxsmbeifuarrr.supabase.co',SBKEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpsbXRtZXdweHNtYmVpZnVhcnJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NzI1MDEsImV4cCI6MjExMjE0ODUwMX0.b0_o-8yjtHBkwo4HBRK5M6S50Fsf05NDIoqtyQz023w';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='tora.v1';
+
+/* Övningar. s = nyckel i statistiken, r = mål (reps eller sekunder), kg = använder hantel */
+const EX={
+  knaboj:{n:'Knäböj',e:'🦵',r:12,s:'squats',u:'st',t:'Fötterna axelbrett. Sätt dig bakåt som på en stol, rygg rak, res dig upp.'},
+  armhav:{n:'Armhävningar',e:'💪',r:8,s:'pushups',u:'st',t:'Händerna under axlarna, kroppen rak. På knäna går jättebra.'},
+  situps:{n:'Sit-ups',e:'🔥',r:12,s:'situps',u:'st',t:'Ligg på rygg med böjda knän. Rulla upp lugnt och ner igen.'},
+  plankan:{n:'Plankan',e:'🪵',r:30,s:'plank',u:'sek',hold:1,t:'Stå på underarmar och tår. Rak som en planka, glöm inte att andas.'},
+  curl:{n:'Bicepscurl',e:'🏋️',r:10,s:'curls',u:'st',kg:1,t:'Hanteln i handen, armbågen intill kroppen. Böj upp lugnt, sänk lugnt. Byt arm halvvägs.'},
+  press:{n:'Axelpress',e:'🙌',r:10,s:'press',u:'st',kg:1,t:'Hanteln vid axeln, tryck rakt upp mot taket. Byt arm halvvägs.'},
+  utfall:{n:'Utfallssteg',e:'🚶',r:10,s:'lunges',u:'st',t:'Ta ett långt steg fram, böj båda knäna, tryck tillbaka. Växla ben.'},
+  stjarn:{n:'Stjärnhopp',e:'⭐',r:20,s:'jacks',u:'st',t:'Hoppa ut med armar och ben, hoppa ihop igen. Lätta fötter.'},
+  superman:{n:'Superman',e:'🦸',r:10,s:'superman',u:'st',t:'Ligg på magen. Lyft armar och ben en liten bit, håll en sekund, sänk.'},
+  groda:{n:'Grodhopp',e:'🐸',r:8,s:'jumps',u:'st',t:'Sätt dig ner som en groda, hoppa upp mot taket, landa mjukt.'},
+  sidplanka:{n:'Sidoplanka',e:'📐',r:20,s:'plank',u:'sek',hold:1,t:'Ligg på sidan på underarmen, lyft höften. Byt sida halvvägs.'},
+  glute:{n:'Höftlyft',e:'🌉',r:12,s:'bridges',u:'st',t:'Ligg på rygg, fötterna i golvet. Lyft höften upp som en bro.'}
+};
+const WARM=[['Marschera på stället','🥁','Höga knän, svinga armarna.'],['Armcirklar','🌀','Stora cirklar framåt, sedan bakåt.'],['Stjärnhopp, lugnt','⭐','Mjuka hopp för att bli varm.'],['Vrid överkroppen','🌪️','Händerna på höfterna, vrid lugnt åt sidorna.']];
+const COOL=[['Sträck låret','🦩','Stå på ett ben, håll foten bakom rumpan. Byt ben halvvägs.'],['Fjärilen','🦋','Sitt med fotsulorna mot varandra, låt knäna sjunka.'],['Barnets position','🧘','Sitt på hälarna, sträck armarna fram i golvet. Andas lugnt.'],['Tre djupa andetag','🌬️','In genom näsan, ut genom munnen. Bra jobbat.']];
+const RUN={warm:[['Gå rask promenad','🚶','Värm upp benen.'],['Hoppa på stället','🦘','Små lätta hopp.']],jog:['Jogga','🏃','Lugnt tempo, du ska kunna prata.'],walk:['Gå','🚶','Hämta andan, gå i rask takt.'],sprint:['Snabbspurt','⚡','Spring snabbt i 15 sekunder, sedan lugnt igen.']};
+const BELTS=[{n:'Vitt bälte',at:0,c:'#FFFFFF'},{n:'Gult bälte',at:5,c:'#F2D14B'},{n:'Orange bälte',at:10,c:'#EF8C27'},{n:'Grönt bälte',at:20,c:'#3B9B4A'},{n:'Blått bälte',at:30,c:'#3A7BD5'},{n:'Lila bälte',at:45,c:'#7F57C2'},{n:'Brunt bälte',at:60,c:'#7A4B2A'},{n:'Svart bälte',at:80,c:'#1E1E1E'}];
+
+function seed(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+const todayStr=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm'}).format(new Date());
+
+/* Tillstånd */
+function fresh(){return{name:'',kg:2,len:20,kind:'styrka',sessions:0,minutes:0,stats:{},days:[],last:null}}
+let S=fresh();try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S=Object.assign(fresh(),l)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function ident(){try{const o=JSON.parse(localStorage.getItem('tora.ident')||'null');if(o&&o.id&&o.s)return o}catch(e){}const a=new Uint8Array(30);crypto.getRandomValues(a);const o={id:crypto.randomUUID(),s:Array.from(a,b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('')};try{localStorage.setItem('tora.ident',JSON.stringify(o))}catch(e){}return o}
+const ID=ident(),auth=()=>({p_id:ID.id,p_secret:ID.s});
+async function rpc(fn,args){const r=await fetch(SBURL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBKEY,Authorization:'Bearer '+SBKEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});if(!r.ok)throw new Error(fn+' '+r.status);return r.json()}
+function takeMe(m){if(!m)return;if(S.pend&&S.pend.day===todayStr()&&m.last_day!==todayStr())return;S.name=m.name;S.sessions=m.sessions;S.minutes=m.minutes;S.stats=m.stats||{};S.days=m.days||[];S.last=m.last_day;save()}
+const doneToday=()=>S.last===todayStr();
+
+/* Bälten och nivåer */
+function beltOf(n){let b=BELTS[0];BELTS.forEach(x=>{if(n>=x.at)b=x});return b}
+function nextBelt(n){return BELTS.find(x=>x.at>n)}
+function streak(){const set=new Set(S.days);let d=new Date(todayStr()+'T12:00:00'),c=0;if(!set.has(todayStr()))d.setDate(d.getDate()-1);while(set.has(d.toISOString().slice(0,10))){c++;d.setDate(d.getDate()-1)}return c}
+
+/* Bygg dagens pass */
+function buildPass(len,kind){
+  const r=seed(todayStr()+kind+len),out=[];
+    if(kind==='spring'){
+    const warm=len===10?90:150,cool=len===10?60:120;
+    RUN.warm.forEach(w=>out.push({k:'warm',dur:warm/2,n:w[0],e:w[1],t:w[2]}));
+    let left=len*60-warm-cool,i=0;
+    while(left>=60){const sprint=len>=20&&i%4===3;
+      if(sprint){out.push({k:'run',dur:15,n:RUN.sprint[0],e:RUN.sprint[1],t:RUN.sprint[2],sprint:1});out.push({k:'rest',dur:45,n:RUN.walk[0],e:RUN.walk[1],t:RUN.walk[2]})}
+      else{out.push({k:'run',dur:60,n:RUN.jog[0],e:RUN.jog[1],t:RUN.jog[2]});if(left>=120)out.push({k:'rest',dur:60,n:RUN.walk[0],e:RUN.walk[1],t:RUN.walk[2]});left-=60}
+      left-=60;i++}
+    COOL.slice(0,2).forEach(c=>out.push({k:'cool',dur:cool/2,n:c[0],e:c[1],t:c[2]}));
+    return out}
+  const ids=Object.keys(EX).sort(()=>r()-.5);
+  const pick=[];['knaboj','armhav','situps','plankan'].forEach(x=>pick.push(x));
+  ids.forEach(x=>{if(!pick.includes(x)&&pick.length<6)pick.push(x)});
+  if(S.kg>0&&!pick.some(x=>EX[x].kg)){pick[5]=r()<.5?'curl':'press'}
+  pick.sort(()=>r()-.5);
+  const rounds={10:1,20:2,30:3}[len],warm=len===10?60:120,cool=len===10?60:120;
+  WARM.slice(0,len===10?2:4).forEach(w=>out.push({k:'warm',dur:warm/(len===10?2:4),n:w[0],e:w[1],t:w[2]}));
+  const work=len===30?45:40,rest=len===30?20:20;
+  for(let rd=1;rd<=rounds;rd++){
+    pick.forEach((id,i)=>{const x=EX[id];out.push({k:'work',dur:x.hold?Math.max(work,x.r+10):work,id,n:x.n,e:x.e,t:x.t,round:rd,rounds});
+      if(!(rd===rounds&&i===pick.length-1))out.push({k:'rest',dur:rest,n:'Vila',e:'💧',t:'Drick lite vatten och skaka loss.'})});
+    if(rd<rounds)out.push({k:'rest',dur:60,n:'Lång vila',e:'🍃',t:'Runda '+rd+' klar. Andas lugnt.'})}
+  const tot=out.reduce((a,s)=>a+s.dur,0),cl=Math.max(cool,len*60-tot-0);const cn=len===10?2:4;
+  COOL.slice(0,cn).forEach(c=>out.push({k:'cool',dur:Math.round(Math.max(30,cl/cn)),n:c[0],e:c[1],t:c[2]}));
+  return out}
+const kgText=kg=>kg>0?' med '+kg+' kg':'';
+function targetText(s){if(s.k!=='work')return'';const x=EX[s.id];if(x.hold)return x.r+' sekunder';return x.r+' '+(x.kg?'lyft'+kgText(S.kg):'stycken')}
+
+/* Vyer */
+let tab='idag',board=null;
+function render(){const a=$('app');$('nav').hidden=!S.name;
+  document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));
+  if(!S.name){a.innerHTML=vStart();return}
+  a.innerHTML=({idag:vIdag,stig:vStig,lista:vLista,jag:vJag})[tab]();
+  if(tab==='lista')loadBoard();if(tab==='stig'){const n=document.querySelector('.node.now')||document.querySelector('.node.done');n&&n.scrollIntoView({block:'center'})}}
+
+function vStart(){return`<div style="text-align:center;padding:30px 0 10px"><div style="font-size:84px">🐯</div><h1 style="font-size:40px;color:var(--teal)">Tora</h1><p class="mut">Din egen träningsdojo. Ett pass om dagen tar dig vidare på stigen mot svart bälte.</p></div>
+<div class="card"><label for="nm">Vad heter du?</label><input id="nm" type="text" maxlength="20" placeholder="Alvin" autocomplete="nickname">
+<p class="small mut" style="margin:6px 0 0">Namnet syns på topplistan.</p>
+<label for="kg">Hur tung är din hantel?</label><input id="kg" type="number" min="0" max="10" step="0.5" value="2" inputmode="decimal">
+<p class="small mut" style="margin:6px 0 0">1 till 3 kg är lagom. Skriv 0 om du inte har någon.</p>
+<p id="err" class="small" style="color:var(--red);min-height:1em"></p>
+<button class="go" data-act="join">Börja träna</button></div>`}
+
+function ringSVG(p,col){const R=92,C=2*Math.PI*R;return`<svg viewBox="0 0 210 210" aria-hidden="true"><circle cx="105" cy="105" r="${R}" fill="none" stroke="${'#E8E3D7'}" stroke-width="16"/><circle cx="105" cy="105" r="${R}" fill="none" stroke="${col||'var(--teal2)'}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg>`}
+
+function vIdag(){const b=beltOf(S.sessions),nb=nextBelt(S.sessions),st=streak();
+  const head=`<div class="top"><div><p class="mut" style="margin:0">Hej ${esc(S.name)}</p><h1 style="font-size:26px">${doneToday()?'Bra jobbat idag':'Dags för dagens pass'}</h1></div><span class="pill">🔥 ${st}</span></div>`;
+  if(doneToday()){const ms=msToMidnight(),h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60;
+    return head+`<div class="card done-hero"><div class="emo">🌙</div><h2>Kom tillbaka imorgon</h2><p class="mut">Dagens pass är klart. Musklerna blir starkare när de får vila, så nästa pass väntar om ${h} h ${m} min.</p>
+    <p style="margin:14px 0 0"><span class="belt" style="background:${b.c}"></span>&nbsp; <b>${b.n}</b></p>${nb?`<p class="small mut">${nb.at-S.sessions} pass kvar till ${nb.n.toLowerCase()}</p>`:''}</div>
+    <div class="fact">${funFact()}</div>`}
+  const prog=nb?(S.sessions-b.at)/(nb.at-b.at):1;
+  return head+`<div class="ringbox"><div class="ring">${ringSVG(prog,b.at===0?'var(--teal2)':b.c==='#FFFFFF'?'var(--teal2)':b.c)}<div class="in"><div><div class="big">${S.len}</div><div class="mut" style="font-weight:800">minuter</div></div></div></div></div>
+  <div class="seg" role="group" aria-label="Typ av pass">${[['styrka','💪 Styrka'],['spring','🏃 Spring']].map(([k,l])=>`<button data-kind="${k}" aria-pressed="${S.kind===k}">${l}</button>`).join('')}</div>
+  <div class="seg" role="group" aria-label="Längd">${[10,20,30].map(n=>`<button data-len="${n}" aria-pressed="${S.len===n}">${n} min</button>`).join('')}</div>
+  <button class="go" data-act="start">Starta passet</button>
+  <p class="small mut" style="text-align:center;margin:12px 0 0">${nb?`<span class="belt" style="background:${nb.c};width:30px;height:10px"></span>&nbsp; ${nb.at-S.sessions} pass kvar till ${nb.n.toLowerCase()}`:'Du har svart bälte. Mästare.'}</p>
+  <div class="card" style="margin-top:16px"><h3 style="font-size:17px;margin-bottom:6px">I dagens pass</h3><p class="small mut" style="margin:0">${passPreview()}</p></div>`}
+
+function passPreview(){const p=buildPass(S.len,S.kind);if(S.kind==='spring'){const j=p.filter(s=>s.k==='run').reduce((a,s)=>a+s.dur,0);return'Uppvärmning, sedan jogg och gång om vartannat. Totalt '+Math.round(j/60)+' minuter löpning. Avsluta med stretch.'}
+  const names=[...new Set(p.filter(s=>s.k==='work').map(s=>s.e+' '+s.n))];const r=p.find(s=>s.k==='work').rounds;return names.join(' · ')+'<br>'+r+(r===1?' runda':' rundor')}
+
+function vStig(){const n=S.sessions,maxN=Math.max(n+6,(nextBelt(n)||{at:n}).at+2),rows=[];
+  const off=i=>Math.round(Math.sin(i*0.9)*70);
+  for(let i=maxN;i>=1;i--){const bt=BELTS.find(b=>b.at===i);const cls=i<=n?'done':i===n+1?'now':'';
+    if(bt)rows.push(`<div class="ms"><span class="belt" style="background:${bt.c}"></span>&nbsp; ${bt.n}</div>`);
+    rows.push(`<div class="node ${cls}" style="transform:translateX(${off(i)}px)">${i<=n?'✓':i===n+1?'★':i}</div>`)}
+  rows.push(`<div class="ms mut">Start · <span class="belt" style="background:#fff"></span> vitt bälte</div>`);
+  return`<div class="top"><h1 style="font-size:26px">Stigen</h1><span class="pill">${n} pass</span></div><p class="mut" style="margin-top:-6px">Varje pass är ett steg. Nya bälten väntar längs vägen.</p><div class="path">${rows.join('')}</div>`}
+
+function vLista(){return`<div class="top"><h1 style="font-size:26px">Topplista</h1><span class="pill">🏆</span></div><p class="mut" style="margin-top:-6px">Flest genomförda pass. Ett pass per dag, så det handlar om att komma tillbaka.</p><ul class="lb" id="lb">${boardHTML()}</ul>`}
+function boardHTML(){if(!board)return'<li class="mut">Hämtar…</li>';if(!board.length)return'<li class="mut">Ingen har tränat än. Bli först.</li>';
+  return board.map((r,i)=>{const b=beltOf(r.sessions),me=r.name===S.name;return`<li class="${me?'me':''}"><span class="pos">${['🥇','🥈','🥉'][i]||i+1}</span><span class="belt" style="background:${b.c};width:28px;height:10px"></span><span class="nm">${esc(r.name)}${r.today?' ✓':''}</span><span class="n">${r.sessions}</span></li>`}).join('')}
+async function loadBoard(){try{board=await rpc('tora_board');const el=$('lb');if(el)el.innerHTML=boardHTML()}catch(e){const el=$('lb');if(el)el.innerHTML='<li class="mut">Topplistan går inte att nå just nu.</li>'}}
+
+const ST=[['pushups','💪','armhävningar'],['situps','🔥','sit-ups'],['squats','🦵','knäböj'],['plank','🪵','sekunder planka'],['curls','🏋️','bicepscurls'],['kg','⚖️','kg lyft totalt'],['run','🏃','minuter löpning'],['jacks','⭐','stjärnhopp']];
+const NM={pushups:'armhävningar',situps:'sit-ups',squats:'knäböj',plank:'sekunder planka',curls:'bicepscurls',press:'axelpressar',lunges:'utfallssteg',jacks:'stjärnhopp',superman:'superman',jumps:'grodhopp',bridges:'höftlyft'};
+function vJag(){const b=beltOf(S.sessions),s=S.stats||{};
+  return`<div class="top"><h1 style="font-size:26px">${esc(S.name)}</h1><span class="pill"><span class="belt" style="background:${b.c};width:26px;height:10px"></span> ${b.n}</span></div>
+  <div class="stats" style="margin-bottom:10px"><div class="stat"><span class="e">✅</span><b>${S.sessions}</b><span class="small mut">pass</span></div><div class="stat"><span class="e">⏱️</span><b>${S.minutes}</b><span class="small mut">minuter</span></div><div class="stat"><span class="e">🔥</span><b>${streak()}</b><span class="small mut">dagar i rad</span></div><div class="stat"><span class="e">🥋</span><b>${BELTS.indexOf(b)+1}/8</b><span class="small mut">bälten</span></div></div>
+  <h3 style="margin:18px 0 10px">Kul fakta</h3><div class="stats">${ST.map(([k,e,l])=>`<div class="stat"><span class="e">${e}</span><b>${Math.round(s[k]||0)}</b><span class="small mut">${l}</span></div>`).join('')}</div>
+  <div class="fact">${funFact()}</div>
+  <h3 style="margin:22px 0 4px">Inställningar</h3><div class="card"><label for="kg2" style="margin-top:0">Hantelns vikt (kg)</label><input id="kg2" type="number" min="0" max="10" step="0.5" value="${S.kg}" inputmode="decimal">
+  <label for="nm2">Namn</label><input id="nm2" type="text" maxlength="20" value="${esc(S.name)}"><button class="go sec" style="margin-top:14px" data-act="saveset">Spara</button></div>`}
+
+function funFact(){const s=S.stats||{},kg=s.kg||0,pu=s.pushups||0,pl=s.plank||0,sq=s.squats||0,run=s.run||0;const f=[];
+  if(kg>=1)f.push(kg>=500?`Du har lyft ${Math.round(kg)} kg. Det är mer än en hel älg 🫎`:kg>=80?`Du har lyft ${Math.round(kg)} kg. Ungefär som en vuxen människa 🧍`:`Du har lyft ${Math.round(kg)} kg. Lika mycket som ${Math.max(1,Math.round(kg/4))} katter 🐈`);
+  if(pu>=1)f.push(`${pu} armhävningar. Om varje armhävning var ett trappsteg hade du klättrat ${Math.round(pu*0.18)} meter upp 🪜`);
+  if(pl>=60)f.push(`Du har hållit plankan i ${Math.floor(pl/60)} min ${pl%60} sek. Starkare mage för varje pass 🪵`);
+  if(sq>=1)f.push(`${sq} knäböj. Det är som att resa sig från en stol ${sq} gånger 🪑`);
+  if(run>=1)f.push(`Du har sprungit ${run} minuter. Det är ungefär ${Math.round(run*0.15*10)/10} km 🏃`);
+  if(!f.length)return'Gör ditt första pass så börjar vi räkna allt du lyfter och gör 🐯';
+  return f[Math.floor(seed(todayStr())()*f.length)]}
+function msToMidnight(){const t=new Date(),s=new Date(t.toLocaleString('en-US',{timeZone:'Europe/Stockholm'}));const m=new Date(s);m.setHours(24,0,0,0);return m-s}
+
+/* Passet */
+let P=null;
+function startPass(){if(doneToday()){toast('Kom tillbaka imorgon');return}
+  const steps=buildPass(S.len,S.kind);P={steps,i:0,left:steps[0].dur,total:steps.reduce((a,s)=>a+s.dur,0),gone:0,paused:false,t:null,len:S.len,kind:S.kind};
+  $('play').hidden=false;try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>P.wl=w).catch(()=>{})}catch(e){}
+  beep(660);drawPlay();P.t=setInterval(tick,1000)}
+function tick(){if(!P||P.paused||P.fin)return;P.left--;P.gone++;if(P.left<=3&&P.left>0)beep(440,.06);
+  if(P.left<=0){P.i++;if(P.i>=P.steps.length){finish();return}P.left=Math.round(P.steps[P.i].dur);beep(P.steps[P.i].k==='rest'?520:780);try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
+  drawPlay()}
+function drawPlay(){const s=P.steps[P.i],nx=P.steps[P.i+1],el=$('play');el.classList.toggle('rest',s.k==='rest');
+  const mm=Math.floor(P.left/60),ss=String(Math.max(0,Math.round(P.left))%60).padStart(2,'0');
+  const lab={warm:'Uppvärmning',work:s.round?`Runda ${s.round} av ${s.rounds}`:'',rest:'Vila',cool:'Nedvarvning',run:s.sprint?'Spurt':'Löpning'}[s.k];
+  el.innerHTML=`<div style="display:flex;align-items:center;gap:10px"><button class="x" data-act="quit" aria-label="Avsluta">✕</button><div class="bar" style="flex:1"><i style="width:${Math.min(100,P.gone/P.total*100)}%"></i></div></div>
+  <div class="mid"><p class="mut" style="font-weight:800;margin:0">${lab}</p><div class="emo">${s.e}</div><h2>${esc(s.n)}</h2>${s.k==='work'?`<div class="tgt">${targetText(s)}</div>`:''}<p class="tip">${esc(s.t)}</p><div class="clock">${mm}:${ss}</div>${nx?`<p class="small mut">Sedan: ${nx.e} ${esc(nx.n)}</p>`:''}</div>
+  <div class="ctl"><button class="go sec" data-act="pause">${P.paused?'Fortsätt':'Paus'}</button><button class="go sec" data-act="skip">Nästa</button></div>`}
+async function finish(){if(P.fin)return;P.fin=true;clearInterval(P.t);const PP=P;try{PP.wl&&PP.wl.release()}catch(e){}
+  const stats={};PP.steps.forEach(s=>{if(s.k==='work'){const x=EX[s.id];stats[x.s]=(stats[x.s]||0)+x.r;if(x.kg&&S.kg>0)stats.kg=(stats.kg||0)+x.r*S.kg}if(s.k==='run')stats.run=(stats.run||0)+s.dur/60});
+  if(stats.run)stats.run=Math.round(stats.run);
+  const before=S.sessions,oldBelt=beltOf(before);let ok=true;
+  try{const m=await rpc('tora_finish',{...auth(),p_minutes:PP.len,p_kind:PP.kind,p_stats:stats});takeMe(m)}catch(e){ok=false;
+    S.sessions++;S.minutes+=PP.len;for(const k in stats)S.stats[k]=(S.stats[k]||0)+stats[k];S.last=todayStr();S.days.push(todayStr());S.pend={day:todayStr(),min:PP.len,kind:PP.kind,stats};save()}
+  const nb=beltOf(S.sessions),newBelt=nb!==oldBelt;beep(880);setTimeout(()=>beep(1100),180);
+  $('play').innerHTML=`<div class="mid"><div class="emo">${newBelt?'🥋':'🎉'}</div><h2>${newBelt?'Nytt bälte!':'Passet klart!'}</h2>
+  ${newBelt?`<p><span class="belt" style="background:${nb.c}"></span>&nbsp; <b>${nb.n}</b></p>`:''}<p class="tip">Du har nu gjort <b>${S.sessions}</b> pass. ${Object.entries(stats).filter(([k])=>k!=='kg'&&k!=='run').slice(0,3).map(([k,v])=>v+' '+(NM[k]||k)).join(', ')}${stats.run?stats.run+' minuter löpning':''}.</p>
+  ${ok?'':'<p class="small mut">Ingen kontakt med servern just nu, passet är sparat här.</p>'}</div><button class="go" data-act="close">Klart</button>`;P=null}
+function quit(){if(!confirmQuit())return;clearInterval(P.t);try{P.wl&&P.wl.release()}catch(e){}P=null;$('play').hidden=true;render()}
+let qArm=0;function confirmQuit(){if(Date.now()-qArm<2500)return true;qArm=Date.now();toast('Tryck ✕ igen för att avsluta');return false}
+
+let AC=null;function beep(f,d=.12){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+
+/* Händelser */
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;render();scrollTo(0,0);return}
+  if(b.dataset.len){S.len=+b.dataset.len;save();render();return}
+  if(b.dataset.kind){S.kind=b.dataset.kind;save();render();return}
+  const a=b.dataset.act;
+  if(a==='join'){const n=$('nm').value.trim(),kg=parseFloat($('kg').value)||0;if(!n){$('err').textContent='Skriv ditt namn först.';return}
+    S.kg=Math.max(0,Math.min(10,kg));S.name=n;save();b.disabled=true;try{takeMe(await rpc('tora_join',{...auth(),p_name:n}))}catch(err){}render()}
+  if(a==='start')startPass();
+  if(a==='pause'&&P&&!P.fin){P.paused=!P.paused;drawPlay()}
+  if(a==='skip'&&P&&!P.fin){P.gone+=P.left;P.left=1;tick()}
+  if(a==='quit'&&P&&!P.fin)quit();
+  if(a==='close'){$('play').hidden=true;tab='idag';render()}
+  if(a==='saveset'){const n=$('nm2').value.trim();S.kg=Math.max(0,Math.min(10,parseFloat($('kg2').value)||0));if(n&&n!==S.name){S.name=n;try{takeMe(await rpc('tora_join',{...auth(),p_name:n}))}catch(err){}}save();toast('Sparat');render()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='nm'&&$('err'))$('err').textContent=''});
+
+async function sync(){if(!S.name)return;try{if(S.pend){const pd=S.pend;if(pd.day===todayStr()){S.pend=null;try{takeMe(await rpc('tora_finish',{...auth(),p_minutes:pd.min,p_kind:pd.kind,p_stats:pd.stats}))}catch(e){S.pend=pd;save();return}}else S.pend=null;save()}let m=await rpc('tora_me',auth());if(!m){m=await rpc('tora_join',{...auth(),p_name:S.name})}
+  takeMe(m);if(!P)render()}catch(e){}}
+render();sync();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!P){sync();render()}});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
