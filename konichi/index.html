@@ -493,7 +493,15 @@ function norm(o){const s=Object.assign(fresh(),o||{});s.set=Object.assign({...DE
   for(const k in s.log)if(s.log[k].t==='swim'){s.log[k].t='fix';s.log[k].name=s.log[k].name||'Simning'}return s}
 
 const SBM=/github\.io$/.test(location.hostname),SBURL='https://zlmtmewpxsmbeifuarrr.supabase.co',SBKEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpsbXRtZXdweHNtYmVpZnVhcnJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NzI1MDEsImV4cCI6MjExMjE0ODUwMX0.b0_o-8yjtHBkwo4HBRK5M6S50Fsf05NDIoqtyQz023w';
-let ident=null,sbReady=false,sbErr=false;
+let ident=null,sbReady=false,sbErr=false;const VAPID='BA_7OWZFMyfPO0jOpz0jlozFqEMd5TurdBlhuz76StnI9LewbMZ5fCpdc0cUtaz6CG1KNm8pEdlcggACOAdrzu0';
+const pushOK=()=>SBM&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+function b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function pushOn(){try{if(await Notification.requestPermission()!=='granted')return false;const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+  const ok=await rpc('konichi_push_save',{...auth(),p_sub:sub.toJSON(),p_tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Stockholm'});if(ok){S.push=true;persist()}return ok}catch(e){return false}}
+async function pushOff(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}try{await rpc('konichi_push_delete',auth())}catch(e){}S.push=false;persist()}
+function askPush(){if(!pushOK()||!sbReady||S.pushAsked||S.push||Notification.permission==='denied')return;S.pushAsked=true;persist();
+  $('dlgC').innerHTML=`<div class="kick">Påminnelser</div><h2 style="font-size:32px;font-weight:300;margin:4px 0 10px">Får Kōnichi påminna dig ibland?</h2><p class="mut">Bara när det har gått ett tag sedan din senaste stund, och ibland med en vis rad på morgonen. Aldrig mer än en gång om dagen.</p><div class="row2"><button data-act="pushno">Nej tack</button><button class="pri" data-act="pushyes">Ja, gärna</button></div>`;$('dlg').hidden=false}
+
 async function rpc(fn,args){const r=await fetch(SBURL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBKEY,Authorization:'Bearer '+SBKEY,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok)throw new Error('rpc '+r.status);return r.json()}
 function getIdent(){try{const o=JSON.parse(localStorage.getItem('konichi.ident')||'null');if(o&&o.id&&o.s)return o}catch(e){}const a=new Uint8Array(30);crypto.getRandomValues(a);const o={id:crypto.randomUUID(),s:Array.from(a,b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('')};try{localStorage.setItem('konichi.ident',JSON.stringify(o))}catch(e){}return o}
 const auth=()=>({p_id:ident.id,p_secret:ident.s});
@@ -732,7 +740,7 @@ function vSet(){if(!D)D=JSON.parse(JSON.stringify(S.set));if(!PD)PD=JSON.parse(J
   <div class="row2"><button data-act="setreset">Återställ</button><button class="pri" data-act="setsave">Spara</button></div><p class="info" id="setMsg"></p></div>
   <div class="sheet"><div class="kick">Andning</div><p class="small mut">Ringen vidgas när du andas in och drar ihop sig när du andas ut. Ändringar sparas direkt.</p>
   ${Object.entries(BRC).map(([c,[n,d]])=>`<div style="margin-top:16px"><b>${n}</b><div class="chips" style="margin-top:6px">${Object.entries(PAT).map(([k,p])=>`<button data-brc="${c}" data-brv="${k}" aria-pressed="${S.br[c]===k}">${p.n}</button>`).join('')}</div><div class="small mut" style="margin-top:4px">${PAT[S.br[c]].d}. ${d}</div></div>`).join('')}</div>
-  ${SBM?`<div class="sheet"><div class="kick">Hemskärmen</div><p class="small mut">Lägg Kōnichi på hemskärmen så öppnas den som en app.</p><button class="link" data-act="inst">Visa hur man gör</button></div><div class="sheet"><div class="kick">Flera telefoner</div><p class="small mut">Vill du använda Kōnichi på en annan telefon eller surfplatta? Kopiera din personliga kod här och klistra in den på den andra enheten. Dela den inte med någon annan.</p><button class="link" data-act="devcopy">Kopiera min kod</button><input type="text" id="devIn" placeholder="Klistra in en kod från en annan enhet" style="width:100%;margin-top:8px"><button class="link" data-act="devuse">Använd koden på den här enheten</button><p class="info" id="devMsg"></p></div>`:''}
+  ${SBM?`<div class="sheet"><div class="kick">Påminnelser</div>${pushOK()?(S.push?'<p class="small mut">Påminnelserna är på. Kōnichi hör av sig bara när det har gått ett tag, eller ibland med en vis rad.</p><button class="link" data-act="pushoff">Stäng av påminnelser</button>':'<p class="small mut">Kōnichi kan påminna dig ibland, när det har gått ett tag sedan din senaste stund.</p><button class="link" data-act="pushon">Slå på påminnelser</button>'):'<p class="small mut">Påminnelser fungerar när Kōnichi ligger på hemskärmen. På iPhone krävs iOS 16.4 eller nyare.</p>'}<p class="info" id="pushMsg"></p></div><div class="sheet"><div class="kick">Hemskärmen</div><p class="small mut">Lägg Kōnichi på hemskärmen så öppnas den som en app.</p><button class="link" data-act="inst">Visa hur man gör</button></div><div class="sheet"><div class="kick">Flera telefoner</div><p class="small mut">Vill du använda Kōnichi på en annan telefon eller surfplatta? Kopiera din personliga kod här och klistra in den på den andra enheten. Dela den inte med någon annan.</p><button class="link" data-act="devcopy">Kopiera min kod</button><input type="text" id="devIn" placeholder="Klistra in en kod från en annan enhet" style="width:100%;margin-top:8px"><button class="link" data-act="devuse">Använd koden på den här enheten</button><p class="info" id="devMsg"></p></div>`:''}
   <div class="sheet"><div class="kick">Övrigt</div><p><label>Kettlebellens vikt <input id="kg" type="number" inputmode="decimal" min="2" max="48" value="${S.kg}" style="width:90px"> kg</label></p>
   <p class="small mut">Startdatum ${startD()}. Om du har ändrat tempot på enskilda övningar gäller det före grundtempot.</p>
   <button class="link" data-act="tempoReset">Nollställ tempo per övning</button><br><button class="link" data-act="copy">Kopiera säkerhetskopia</button>
@@ -810,8 +818,8 @@ function summary(run){pend=run;const r=Object.values(run.reps).reduce((a,b)=>a+b
 function saveRun(){const run=pend,ds=today(),n=$('sumNote');if(n)run.note=n.value.trim();
   const e=S.log[ds]&&S.log[ds].done?S.log[ds]:{done:1,t:run.t,min:0,reps:{},holds:{},tut:0,med:0,kg:S.kg};
   e.t=run.t;e.min=(e.min||0)+Math.round(run.secs/60);e.reps=e.reps||{};e.holds=e.holds||{};for(const k in run.reps)e.reps[k]=(e.reps[k]||0)+run.reps[k];for(const k in run.holds)e.holds[k]=(e.holds[k]||0)+Math.round(run.holds[k]);
-  e.tut=Math.round((e.tut||0)+run.tut);e.med=Math.round((e.med||0)+run.med);if(run.note)e.note=run.note;e.kg=S.kg;
-  S.log[ds]=e;persist();$('dlg').hidden=true;pend=null;render()}
+  e.tut=Math.round((e.tut||0)+run.tut);{const n=new Date();e.at=n.getHours()*60+n.getMinutes()}e.med=Math.round((e.med||0)+run.med);if(run.note)e.note=run.note;e.kg=S.kg;
+  S.log[ds]=e;persist();$('dlg').hidden=true;pend=null;render();setTimeout(askPush,700)}
 function endAsk(){P.paused=P.paused||Date.now();$('dlgC').innerHTML=`<h2 style="font-size:30px;font-weight:300;margin-bottom:8px">Avsluta stunden?</h2><p class="mut">Det du hunnit kan sparas.</p><div class="row2"><button data-act="resume">Fortsätt</button><button class="pri" data-act="endsave">Spara och avsluta</button></div><button class="link" data-act="endtrash">Avsluta utan att spara</button>`;$('dlg').hidden=false}
 const resume=()=>{if(P&&P.paused){P.t0+=Date.now()-P.paused;P.paused=0;$('bPause').textContent='Paus'}};
 
@@ -838,7 +846,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   else if(a==='save')saveRun();
   else if(a==='discard'){$('dlg').hidden=true;pend=null}
   else if(a==='skipfix'){const d=ds.d,i=S.noSwim.indexOf(d);if(i>=0)S.noSwim.splice(i,1);else S.noSwim.push(d);persist();render();if(tab==='stat')dayInfo(d)}
-  else if(a==='logfix'){const f=fixOn(today());S.log[today()]={done:1,t:'fix',name:f.n,min:f.min};persist();render()}
+  else if(a==='logfix'){const f=fixOn(today());{const n=new Date();S.log[today()]={done:1,t:'fix',name:f.n,min:f.min,at:n.getHours()*60+n.getMinutes()}}persist();render()}
   else if(a==='del'){delete S.log[ds.d];persist();render();if(tab==='stat')dayInfo(ds.d)}
   else if(a==='resume'){$('dlg').hidden=true;resume()}
   else if(a==='endsave'){$('dlg').hidden=true;resume();credit(el());P.i=P.st.length;finish()}
@@ -846,6 +854,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   else if(a==='sgjoin'){const nm=($('sgName').value||'').trim().slice(0,40);if(!nm){$('sgName').focus();$('sgMsg').textContent='Skriv ditt namn först.';return}S.name=nm;S.share=true;S.group='ALLA';persist();vSangha()}
   else if(a==='sgcopy'){const link=location.origin+location.pathname;navigator.clipboard.writeText(link).then(()=>$('sgMsg').textContent='Länken är kopierad.').catch(()=>$('sgMsg').textContent='Markera länken ovan och kopiera den.')}
   else if(a==='sgleave'){const c=S.group;S.group=null;S.share=false;M={};persist();rpc('konichi_group_leave',{...auth(),p_code:c}).catch(()=>{});vSangha()}
+  else if(a==='pushyes'){$('dlg').hidden=true;pushOn().then(()=>{if(tab==='set')vSet()})}
+  else if(a==='pushno'){$('dlg').hidden=true}
+  else if(a==='pushon'){pushOn().then(ok=>{vSet();const m=$('pushMsg');if(m)m.textContent=ok?'Påminnelserna är på.':(Notification.permission==='denied'?'Notiser är blockerade i telefonens inställningar för den här appen.':'Det gick inte att slå på påminnelserna just nu.')})}
+  else if(a==='pushoff'){pushOff().then(()=>vSet())}
   else if(a==='inst'){if(window.konichiInstall)window.konichiInstall()}
   else if(a==='devcopy'){navigator.clipboard.writeText(ident.id+'.'+ident.s).then(()=>$('devMsg').textContent='Koden är kopierad. Klistra in den på den andra telefonen.').catch(()=>$('devMsg').textContent='Det gick inte att kopiera här.')}
   else if(a==='devuse'){const v=($('devIn').value||'').trim(),m=v.match(/^([0-9a-f-]{36})\.([a-z0-9]{24,128})$/i);if(!m){$('devMsg').textContent='Koden ser inte rätt ut.';return}(async()=>{try{if(!await rpc('konichi_register',{p_id:m[1],p_secret:m[2]})){$('devMsg').textContent='Koden ser inte rätt ut.';return}localStorage.setItem('konichi.ident',JSON.stringify({id:m[1],s:m[2]}));localStorage.removeItem('morgonrutin.v1');location.reload()}catch(e){$('devMsg').textContent='Det går inte att nå servern just nu.'}})()}
