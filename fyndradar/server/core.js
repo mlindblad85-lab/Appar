@@ -1,0 +1,75 @@
+// Fyndradar: ren logik utan nät, så att den går att testa.
+// Märken med ungefärlig prisnivå. Styr bara vilken vara som prisslås först, aldrig själva värdet.
+export const BRANDS = {dji:3000,iphone:3500,ipad:3000,macbook:6000,airpods:1000,imac:4000,samsung:2500,galaxy:2500,pixel:2500,playstation:2500,ps5:3500,ps4:1200,xbox:1800,nintendo:1500,switch:1500,'steam':3500,gopro:1800,garmin:2000,sony:2000,canon:2000,nikon:2000,fujifilm:4000,leica:9000,hasselblad:9000,bose:1200,sonos:1800,marshall:1200,bang:2500,beoplay:1500,jbl:800,sennheiser:1000,dyson:2000,kitchenaid:2000,moccamaster:1000,roborock:2000,festool:2500,makita:1200,milwaukee:1500,dewalt:1300,hilti:2500,bosch:900,husqvarna:2000,stihl:2000,rolex:40000,omega:12000,seiko:1500,tissot:1500,fender:5000,gibson:9000,roland:2500,yamaha:2000,lenovo:2000,thinkpad:2000,asus:2000,rtx:3000,geforce:2500,radeon:2000,ryzen:1200,lego:800,thule:1500,specialized:5000,trek:4000,cube:4000,weber:1500,remarkable:2500,kindle:700,nespresso:700,delonghi:1500,jura:3000};
+const STOP = new Set('ny nya nytt nyskick oanvänd oanvänt säljes säljs fin fint fina bra skick mycket i med och en ett på till för från som är komplett billigt original äkta originalkartong kartong låda box kvitto garanti inkl inklusive samt vit svart blå röd grön grå silver guld rosa lila white black blue red green grey gray gold pink the a new superfin toppskick begagnad kr snabb affär obs'.split(' '));
+const BAD = /\b(trasig\w*|defekt\w*|sönder|reservdel\w*|för delar|till delar|parts only|for parts|fungerar (ej|inte)|funkar (ej|inte)|startar (ej|inte)|låst|icloud|kopia|replika|replica|fake|dummy|attrapp|endast (kartong|låda|box)|tom(ma)? (kartong|låda|box)|box only|empty box|bara (kartong|låda)|sprucken|spräckt|köpes|sökes)/i;
+const ACC = /(fodral|skal\b|skärmskydd|laddare|laddkabel|kabel\b|batteri(er)?\b|adapter|hållare|manual|bruksanvisning|propell\w*|linsskydd|motljusskydd|fjärrkontroll|väska|\bcase\b|\bcover\b|charger|armband|rem\b|klistermärke|affisch|poster|reklam|broschyr|tillbehör|dammpås\w*|filter\b|kåpa|knapp\w*|\bgrepp\b|stativ|passar|kompatibel)/i;
+const PRE = /^(till|för|for)\s/i;
+
+export function norm(t){return String(t||'').toLowerCase().replace(/[^\p{L}\p{N}+]+/gu,' ').replace(/(\d+)\s+(gb|tb|mm)\b/g,'$1$2').trim()}
+
+// Gör en rubrik till en sökbar modell, t.ex. "DJI Neo 2 drönare i nyskick" -> "dji neo 2". Null när modellen är oklar.
+export function modelKey(title){
+  const w=norm(title).split(' ').filter(x=>x&&!STOP.has(x));
+  let b=w.findIndex(x=>Object.hasOwn(BRANDS,x));
+  if(b>=0){
+    if(w[b]==='samsung'&&w[b+1]==='galaxy')b++;
+    const part=w.slice(b,b+4),d=part.findIndex((x,i)=>i>0&&/\d/.test(x));
+    if(d<0&&!/\d/.test(part[0]))return null;
+    let end=(d<0?0:d)+1;
+    // behåll ord som skiljer modeller åt
+    while(end<Math.min(w.length-b,6)&&/^(pro|max|plus|mini|ultra|air|ti|super|fe|oled|lite|combo|fly|more|\d+(gb|tb|mm))$/.test(w[b+end]))end++;
+    return {key:w.slice(b,b+end).join(' '),typ:BRANDS[w[b]]};
+  }
+  const m=w.findIndex(x=>x.length>=5&&/\p{L}{2}/u.test(x)&&/\d{2}/.test(x)&&!/^\d+(gb|tb|mm|cm|kg|ml|st|tal|talet|kr|års?)$/.test(x));
+  if(m<1)return null;
+  return {key:w.slice(m-1,m+1).join(' '),typ:600};
+}
+
+export function reject(title,desc){
+  const t=String(title||'');
+  return BAD.test(t)||ACC.test(t)||PRE.test(t)||BAD.test(String(desc||'').slice(0,1500));
+}
+
+export function toListing(it){
+  const auction=it.itemType==='Auction'||it.itemType==='AuctionWithBuyItNow';
+  const bin=it.buyItNowPrice||0;
+  const kind=bin>0?'fast':auction?'auktion':null;
+  const price=kind==='fast'?bin:(it.nextBid||it.maxBid||0);
+  if(!kind||!price||it.isEnded)return null;
+  let url=String(it.itemUrl||'');if(url.startsWith('/'))url='https://www.tradera.com'+url;
+  return {source:'tradera',ext_id:String(it.id),title:String(it.shortDescription||'').slice(0,160),url:url.replace(/^http:/,'https:'),image:String(it.thumbnailLink||'').replace(/^http:/,'https:')||null,price,kind,bids:it.bidCount||0,ends_at:it.endDate||null,category_id:it.categoryId};
+}
+
+// v = {suggested,low,high}. Returnerar null när det inte är ett fynd.
+export function judge(l,v,minSave=500){
+  if(!v||!v.suggested)return null;
+  const ratio=l.price/v.suggested,save=v.suggested-l.price;
+  if(save<minSave||ratio>(l.kind==='fast'?.6:.5))return null;
+  if(v.low&&l.price>=v.low)return null;
+  const conf=Math.min(1,Math.max(.3,(v.low||v.suggested*.4)/v.suggested));
+  return {value:v.suggested,low:v.low??null,high:v.high??null,ratio,save,score:Math.round(save*conf*(1-ratio)*(l.kind==='fast'?1:.6)),wary:ratio<.15};
+}
+
+export const H=36e5;
+// Auktioner som slutar om 1 till 6 timmar. Aldrig senare: appen ska inte tajma bud mot slutet.
+export const inWindow=(end,now)=>{const d=new Date(end).getTime()-now;return d>=H&&d<=6*H};
+export function nextPage(page,items,now,totalPages){
+  if(!items.length)return 1;
+  const a=new Date(items[0].endDate).getTime()-now,z=new Date(items.at(-1).endDate).getTime()-now;
+  let p=z<H?Math.ceil(page*1.5)+1:a>6*H?Math.floor(page/2):z>6*H?Math.max(1,Math.floor(page*.7)):page+1;
+  return Math.max(1,Math.min(p,totalPages||1));
+}
+
+const dec=s=>s.replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#0?39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();
+export function parseKlaravik(html){
+  const out=new Map(),re=/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;let m;
+  while((m=re.exec(String(html||'')))){
+    let u;try{u=new URL(m[1].replace(/&amp;/g,'&'))}catch{continue}
+    if(!/(^|\.)klaravik\.se$/.test(u.hostname))continue;
+    const p=u.pathname.match(/^\/auktion\/produkt\/([^/]+)/);if(!p)continue;
+    const t=dec(m[2]),old=out.get(p[1]);
+    if(!old||t.length>old.title.length)out.set(p[1],{source:'klaravik',ext_id:p[1],title:(t.length>3?t:p[1].replace(/^\d+-/,'').replace(/-/g,' ')).slice(0,160),url:'https://www.klaravik.se'+u.pathname,kind:'auktion'});
+  }
+  return [...out.values()];
+}
