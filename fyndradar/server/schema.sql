@@ -11,6 +11,8 @@ alter table public.fyndradar_items enable row level security;
 alter table public.fyndradar_push enable row level security;
 revoke all on public.fyndradar_config, public.fyndradar_cats, public.fyndradar_prices, public.fyndradar_items, public.fyndradar_push from anon, authenticated;
 
+grant select, insert, update, delete on public.fyndradar_config, public.fyndradar_cats, public.fyndradar_prices, public.fyndradar_items, public.fyndradar_push to service_role;
+
 insert into public.fyndradar_config values('cron_key',encode(extensions.gen_random_bytes(24),'hex')),('mail_key',encode(extensions.gen_random_bytes(24),'hex'));
 
 create function public.fyndradar_ok(p_code text) returns boolean language sql stable security definer set search_path to '' as $$
