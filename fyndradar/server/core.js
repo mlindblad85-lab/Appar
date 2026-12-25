@@ -1,28 +1,32 @@
 // Fyndradar: ren logik utan nät, så att den går att testa.
 // Märken med ungefärlig prisnivå. Styr bara vilken vara som prisslås först, aldrig själva värdet.
 export const BRANDS = {dji:3000,iphone:3500,ipad:3000,macbook:6000,airpods:1000,imac:4000,samsung:2500,galaxy:2500,pixel:2500,playstation:2500,ps5:3500,ps4:1200,xbox:1800,nintendo:1500,switch:1500,'steam':3500,gopro:1800,garmin:2000,sony:2000,canon:2000,nikon:2000,fujifilm:4000,leica:9000,hasselblad:9000,bose:1200,sonos:1800,marshall:1200,bang:2500,beoplay:1500,jbl:800,sennheiser:1000,dyson:2000,kitchenaid:2000,moccamaster:1000,roborock:2000,festool:2500,makita:1200,milwaukee:1500,dewalt:1300,hilti:2500,bosch:900,husqvarna:2000,stihl:2000,rolex:40000,omega:12000,seiko:1500,tissot:1500,fender:5000,gibson:9000,roland:2500,yamaha:2000,lenovo:2000,thinkpad:2000,asus:2000,rtx:3000,geforce:2500,radeon:2000,ryzen:1200,lego:800,thule:1500,specialized:5000,trek:4000,cube:4000,weber:1500,remarkable:2500,kindle:700,nespresso:700,delonghi:1500,jura:3000};
-const STOP = new Set('ny nya nytt nyskick oanvänd oanvänt säljes säljs fin fint fina bra skick mycket i med och en ett på till för från som är komplett billigt original äkta originalkartong kartong låda box kvitto garanti inkl inklusive samt vit svart blå röd grön grå silver guld rosa lila white black blue red green grey gray gold pink the a new superfin toppskick begagnad kr snabb affär obs'.split(' '));
-const BAD = /\b(trasig\w*|defekt\w*|sönder|reservdel\w*|för delar|till delar|parts only|for parts|fungerar (ej|inte)|funkar (ej|inte)|startar (ej|inte)|låst|icloud|kopia|replika|replica|fake|dummy|attrapp|endast (kartong|låda|box)|tom(ma)? (kartong|låda|box)|box only|empty box|bara (kartong|låda)|sprucken|spräckt|köpes|sökes)/i;
-const ACC = /(fodral|skal\b|skärmskydd|laddare|laddkabel|kabel\b|batteri(er)?\b|adapter|hållare|manual|bruksanvisning|propell\w*|linsskydd|motljusskydd|fjärrkontroll|väska|\bcase\b|\bcover\b|charger|armband|rem\b|klistermärke|affisch|poster|reklam|broschyr|tillbehör|dammpås\w*|filter\b|kåpa|knapp\w*|\bgrepp\b|stativ|passar|kompatibel)/i;
+const STOP = new Set('ny nya nytt nyskick oanvänd oanvänt säljes säljs fin fint fina bra skick mycket i med och en ett på till för från som är komplett billigt original äkta originalkartong kartong låda box kvitto garanti inkl inklusive samt vit svart blå röd grön grå silver guld rosa lila white black blue red green grey gray gold pink the a new superfin toppskick begagnad kr snabb affär obs frakt surfplatta digitalkamera systemkamera systemkamerahus kamera mobiltelefon mobil telefon smartphone drönare hörlurar trådlösa spelkonsol konsol'.split(' '));
+const BAD = /\b(trasig\w*|defekt\w*|sönder|reservdel\w*|för delar|till delar|parts only|for parts|fungerar (ej|inte)|funkar (ej|inte)|startar (ej|inte)|låst|icloud|kopia|replika|replica|fake|dummy|attrapp|endast (kartong|låda|box)|tom(ma)? (kartong|låda|box)|box only|empty box|bara (kartong|låda)|sprucken|spräckt|köpes|sökes|skrot|(ej|inte) testa(t|d)|otesta(t|d))/i;
+const ACC = /(fodral|skal\b|skärmskydd|laddare|laddkabel|kabel\b|batteri(er)?\b|adapter|hållare|manual|bruksanvisning|propell\w*|linsskydd|motljusskydd|fjärrkontroll|väska|\bcase\b|\bcover\b|charger|armband|rem\b|klistermärke|affisch|poster|reklam|broschyr|tillbehör|dammpås\w*|filter\b|kåpa|knapp\w*|minneskort|minne\b|ersättning\w*|kudd(e|ar)\b|öronkudd\w*|gångjärn|\bdock\b|keyboard|tangentbord|etui|\w*krok\b|\bdelar\b|fötter|diskett\w*|\w*grepp\b|härdat|\blcd\b|-skärm|\blp\b|vinyl|\bcd\b|pok[eé]mon|toner|bläck\w*|\bfot\b|headset|\bgrepp\b|stativ|passar|kompatibel)/i;
 const PRE = /^(till|för|for)\s/i;
 
-export function norm(t){return String(t||'').toLowerCase().replace(/[^\p{L}\p{N}+]+/gu,' ').replace(/(\d+)\s+(gb|tb|mm)\b/g,'$1$2').trim()}
+export function norm(t){return String(t||'').toLowerCase().replace(/\d+[.,]\d+\s*(gb|tb)\b/g,' ').replace(/[^\p{L}\p{N}+]+/gu,' ').replace(/(\d+)\s+(gb|tb|mm)\b/g,'$1$2').trim()}
 
 // Gör en rubrik till en sökbar modell, t.ex. "DJI Neo 2 drönare i nyskick" -> "dji neo 2". Null när modellen är oklar.
 export function modelKey(title){
   const w=norm(title).split(' ').filter(x=>x&&!STOP.has(x));
   let b=w.findIndex(x=>Object.hasOwn(BRANDS,x));
+  if(b>=0&&/^(steam|switch)$/.test(w[b])&&!(w[b+1]==='deck'||w[b-1]==='nintendo'))b=-1;
+  // "FIFA 20 till PS4" är ett spel, inte en konsol: märket ska stå först i rubriken
+  if(b>0&&!/^(apple|sony|microsoft|google|nintendo|bang|samsung|asus|msi|gigabyte|amd|nvidia|lenovo|amazon)$/.test(w[b-1]))return null;
+  if(b>1)return null;
   if(b>=0){
-    if(w[b]==='samsung'&&w[b+1]==='galaxy')b++;
-    const part=w.slice(b,b+4),d=part.findIndex((x,i)=>i>0&&/\d/.test(x));
+    if((w[b]==='samsung'&&w[b+1]==='galaxy')||(w[b]==='sony'&&/^(playstation|ps\d)$/.test(w[b+1]||'')))b++;
+    const part=w.slice(b,b+4),d=part.findIndex((x,i)=>i>0&&/\d/.test(x)&&!/^((19|20)\d\d|\d+(gb|tb|mb|mm|cm|kg|st|w|v|tum))$/.test(x));
     if(d<0&&!/\d/.test(part[0]))return null;
     let end=(d<0?0:d)+1;
     // behåll ord som skiljer modeller åt
     while(end<Math.min(w.length-b,6)&&/^(pro|max|plus|mini|ultra|air|ti|super|fe|oled|lite|combo|fly|more|\d+(gb|tb|mm))$/.test(w[b+end]))end++;
     return {key:w.slice(b,b+end).join(' '),typ:BRANDS[w[b]]};
   }
-  const m=w.findIndex(x=>x.length>=5&&/\p{L}{2}/u.test(x)&&/\d{2}/.test(x)&&!/^\d+(gb|tb|mm|cm|kg|ml|st|tal|talet|kr|års?)$/.test(x));
-  if(m<1)return null;
+  const m=w.findIndex(x=>x.length>=5&&/\p{L}{2}/u.test(x)&&/\d{2}/.test(x)&&!/(\d(gb|tb|mb|mah|ddr\d|mm|cm|kg|ml|st|w|v|hz|tum|tal|talet|kr|års?)|^\d+x.*|^pc\d+)$/.test(x));
+  if(m!==1||w[0].length<3||/\d/.test(w[0])||w[0]==='modell')return null;
   return {key:w.slice(m-1,m+1).join(' '),typ:600};
 }
 
@@ -40,6 +44,9 @@ export function toListing(it){
   let url=String(it.itemUrl||'');if(url.startsWith('/'))url='https://www.tradera.com'+url;
   return {source:'tradera',ext_id:String(it.id),title:String(it.shortDescription||'').slice(0,160),url:url.replace(/^http:/,'https:'),image:String(it.thumbnailLink||'').replace(/^http:/,'https:')||null,price,kind,bids:it.bidCount||0,ends_at:it.endDate||null,category_id:it.categoryId};
 }
+
+// Värd ett prisuppslag? Mycket låga priser är nästan alltid tillbehör, höga priser är inget fynd.
+export const worth=(price,typ)=>price>=Math.max(150,typ*.08)&&price<=typ*.8;
 
 // v = {suggested,low,high}. Returnerar null när det inte är ett fynd.
 export function judge(l,v,minSave=500){

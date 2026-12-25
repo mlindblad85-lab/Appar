@@ -1,12 +1,12 @@
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { modelKey, reject, toListing, judge, inWindow, nextPage, parseKlaravik } from "./core.js";
+import { modelKey, reject, toListing, judge, inWindow, nextPage, parseKlaravik, worth } from "./core.js";
 
 // Fyndradar: körs varje minut av pg_cron. Läser Traderas officiella API. Lägger aldrig bud.
 const API = "https://api.tradera.com/v4";
 const DAY_SEARCH = 9000, DAY_PRICE = 480;
-const SKIP = /frimärk|vykort|mynt|sedl|böcker|tidning|biljett|resor/i;
-const HOT = /dator|telefon|tele|foto|kamera|elektronik|hemelektronik|ljud|bild|verktyg|bygg|klock|spel|instrument|musik/i;
+const SKIP = /frimärk|vykort|mynt|sedl|böcker|tidning|biljett|resor|samlarbild|dvd|barnkläder|skönhet/i;
+const HOT = /dator|telefon|tele|foto|kamera|elektronik|ljud|verktyg|bygg|klock|spel|instrument/i;
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 const kr = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, " ") + " kr";
 
@@ -111,7 +111,7 @@ Deno.serve(async (req) => {
       const v = known.get(pk(l));
       if (v?.fetched_at && now - new Date(v.fetched_at).getTime() < 14 * 864e5) { add(l, v); continue; }
       const prio = l.typ / l.price, o = pend.get(pk(l));
-      if (prio > 1.2 && (!o || prio > o.prio)) pend.set(pk(l), { pk: pk(l), model: l.model, category_id: l.category_id, prio, cand: l, queued_at: st.last_run });
+      if (worth(l.price, l.typ) && (!o || prio > o.prio)) pend.set(pk(l), { pk: pk(l), model: l.model, category_id: l.category_id, prio, cand: l, queued_at: st.last_run });
     }
     if (pend.size) await sb.from("fyndradar_prices").upsert([...pend.values()]);
 
