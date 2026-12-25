@@ -1,6 +1,6 @@
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { DAY, priority, modelKey, reject, toListing, judge, inWindow, nextPage, parseKlaravik, worth, query, valueFrom, TYPOS, typoIn, toCar, toComp, carGuess, carValue, badCar, badItem, elsewhere } from "./core.js";
+import { fits, DAY, priority, modelKey, reject, toListing, judge, inWindow, nextPage, parseKlaravik, worth, query, valueFrom, TYPOS, typoIn, toCar, toComp, carGuess, carValue, badCar, badItem, elsewhere } from "./core.js";
 
 // Fyndradar: körs varje minut av pg_cron. Läser Traderas officiella API. Lägger aldrig bud.
 const API = "https://api.tradera.com/v4";
@@ -126,7 +126,7 @@ Deno.serve(async (req) => {
     const add = (l: any, v: any) => { const j = judge(l, v, S.min_save); if (j) deals.push({ l, j }); };
     for (const l of cand) {
       const v = known.get(pk(l));
-      if (v?.fetched_at && now - new Date(v.fetched_at).getTime() < 14 * 864e5) { add(l, v); continue; }
+      if (v?.fetched_at && v.comps && now - new Date(v.fetched_at).getTime() < 14 * 864e5) { if (fits(l, v)) add(l, v); continue; }
       const prio = l.prio, o = pend.get(pk(l));
       if (worth(l.price, l.typ) && (!o || prio > o.prio)) pend.set(pk(l), { pk: pk(l), model: l.model, category_id: l.category_id, prio, cand: l, queued_at: st.last_run });
     }
@@ -148,9 +148,9 @@ Deno.serve(async (req) => {
         const from = new Date(now - 90 * 864e5).toISOString().slice(0, 10);
         try { v = await api(`/pricing/sold-items?query=${encodeURIComponent(query(r.model))}&soldFrom=${from}`); }
         catch (e: any) { if (e.status !== 400 && e.status !== 404) throw e; }
-        const p = valueFrom(v.items, r.model);
-        await sb.from("fyndradar_prices").update({ ...p, fetched_at: st.last_run, cand: null }).eq("pk", r.pk);
-        if (r.cand.kind !== "auktion" || inWindow(r.cand.ends_at, now, DAY)) add(r.cand, p);
+        const { cats: comps = [], ...p }: any = valueFrom(v.items, r.model);
+        await sb.from("fyndradar_prices").update({ ...p, comps, fetched_at: st.last_run, cand: null }).eq("pk", r.pk);
+        if (fits(r.cand, { ...p, comps }) && (r.cand.kind !== "auktion" || inWindow(r.cand.ends_at, now, DAY))) add(r.cand, p);
       }
     }
 
@@ -183,7 +183,10 @@ Deno.serve(async (req) => {
 
     // Kontrollera att visade fynd finns kvar och har samma pris.
     const { data: chk } = await sb.from("fyndradar_items").select("*").eq("source", "tradera").eq("ended", false).order("checked_at", { ascending: true }).limit(6);
+    const base = new Map<string, any>();
+    { const { data } = await sb.from("fyndradar_prices").select("pk,suggested,low,comps").in("pk", (chk || []).filter((r) => r.kind !== "bil" && r.model).map((r) => r.model)); for (const p of data || []) base.set(p.pk, p); }
     for (const r of chk || []) {
+      const b = base.get(r.model); if (b?.comps && !fits(r, b)) { await sb.from("fyndradar_items").update({ ended: true, checked_at: st.last_run }).eq("id", r.id); continue; }
       const u: any = { checked_at: st.last_run };
       try {
         const it: any = await api("/items/" + r.ext_id);
@@ -196,9 +199,12 @@ Deno.serve(async (req) => {
 
     // Notiser: varje fynd högst en gång, högst tre per körning.
     const { data: hot } = await sb.from("fyndradar_items").select("*").eq("source", "tradera").eq("ended", false).eq("hidden", false).is("notified_at", null).gte("found_at", new Date(now - 6 * 36e5).toISOString()).order("score", { ascending: false }).limit(20);
-    let n = 0;
+    // Högst en notis per modell och halvdygn, så att en säljare med många likadana inte fyller telefonen.
+    const { data: sentRows } = await sb.from("fyndradar_items").select("model").gte("notified_at", new Date(now - 12 * 36e5).toISOString());
+    const sent = new Set((sentRows || []).map((r) => r.model)); let n = 0;
     for (const r of hot || []) {
       if (n >= 3) break;
+      if (r.model && sent.has(r.model)) continue;
       if (r.kind === "bil" ? r.price / r.value > 0.62 || r.value - r.price < 20000 : r.price / r.value > S.push_ratio || r.value - r.price < S.min_save) continue;
       if (r.kind === "auktion" && !inWindow(r.ends_at, now)) continue;
       const warn = r.wary ? "Misstänkt billigt, kontrollera säljaren. " : "";
@@ -207,6 +213,7 @@ Deno.serve(async (req) => {
         : r.kind === "auktion" ? `Slutar ${end}. ${r.bids || 0} bud. Brukar säljas för ${kr(r.value)}.`
         : `Spara ${kr(r.value - r.price)}. Brukar säljas för ${kr(r.value)}. Fast pris.`;
       if (await push({ title: `${kr(r.price)}: ${r.title}`.slice(0, 90), body: warn + text, url: r.url, tag: r.ext_id })) {
+        sent.add(r.model);
         await sb.from("fyndradar_items").update({ notified_at: st.last_run }).eq("id", r.id); n++;
       }
     }
