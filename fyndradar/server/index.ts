@@ -134,7 +134,7 @@ Deno.serve(async (req) => {
       const v = known.get(l.model);
       if (v?.fetched_at && now - new Date(v.fetched_at).getTime() < 7 * 864e5) { add(l, carValue(v.comps, l)); continue; }
       const prio = carGuess(l, thisYear) / l.price, o = pend.get(l.model);
-      if (prio > 0.9 && (!o || prio > o.prio)) pend.set(l.model, { pk: l.model, model: l.model, category_id: l.category_id, prio, cand: l, queued_at: st.last_run });
+      if (prio > 1.1 && l.info.year < thisYear && (!o || prio > o.prio)) pend.set(l.model, { pk: l.model, model: l.model, category_id: l.category_id, prio, cand: l, queued_at: st.last_run });
     }
     if (pend.size) await sb.from("fyndradar_prices").upsert([...pend.values()]);
 
@@ -187,7 +187,7 @@ Deno.serve(async (req) => {
       try {
         const it: any = await api("/items/" + r.ext_id);
         const price = r.kind !== "auktion" ? it.buyItNowPrice : it.nextBid || it.maxBid;
-        if (it.status?.ended || it.status?.gotWinner || !price) u.ended = true;
+        if (it.status?.ended || it.status?.gotWinner || !price || (r.kind === "bil" ? badCar(r.title, it.longDescription) : badItem(it.longDescription))) u.ended = true;
         else { const j = judge({ ...r, price }, { suggested: r.value, low: r.low }, S.min_save); u.price = price; u.bids = it.totalBids ?? r.bids; if (j) u.score = j.score; else u.ended = true; }
       } catch (e: any) { if (e.status === 404 || e.status === 410) u.ended = true; else throw e; }
       await sb.from("fyndradar_items").update(u).eq("id", r.id);
