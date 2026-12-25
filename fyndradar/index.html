@@ -66,13 +66,14 @@ const mins=t=>Math.round((new Date(t)-Date.now())/6e4);
 const ago=t=>{const m=Math.max(0,-mins(t))||0;return m<1?'nyss':m<60?`för ${m} min sedan`:m<1440?`för ${Math.round(m/60)} tim sedan`:m<2880?'i går':`för ${Math.floor(m/1440)} dagar sedan`};
 const left=t=>{const m=mins(t);return m<1?'mindre än en minut':m<60?m+' min':`${Math.floor(m/60)} tim ${m%60} min`};
 const kl=t=>new Date(t).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});
+const dag=t=>new Date(t).toDateString()===new Date().toDateString()||mins(t)<360?'':'i morgon ';
 const opened=new Set(ls.get('oppnade').split(',').filter(Boolean));
 const soon=m=>new Date(Date.now()+m*6e4).toISOString();
 const DEMO=[{id:-1,title:'DJI Neo 2 drönare, oanvänd',kind:'fast',price:350,value:2650,wary:true,found_at:soon(-2)},{id:-2,title:'Festol TS55 sänksåg med skena',kind:'auktion',price:1450,value:4200,bids:3,ends_at:soon(155),found_at:soon(-14),info:{typo:'festol'}},{id:-6,title:'Volvo V70 D4 Momentum',kind:'bil',price:89000,value:139000,info:{year:2015,km:168000,fuel:'Diesel',gear:'Automat'},found_at:soon(-9)},{id:-3,title:'Sony WH-1000XM5 hörlurar',kind:'fast',price:700,value:2100,found_at:soon(-6)}].map(d=>({...d,url:'https://www.tradera.com/',demo:true}));
 async function rpc(f,a,keep){const r=await fetch(SB+'/rest/v1/rpc/fyndradar_'+f,{method:'POST',keepalive:!!keep,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code,...a})});if(!r.ok)throw Error(r.status);return r.json()}
 const car=d=>d.kind==='bil'&&d.info?`${+d.info.year||''}, ${nb(Math.round((+d.info.km||0)/10).toLocaleString('sv-SE')+' mil')}, ${esc(String(d.info.fuel||'').toLowerCase())}, ${esc(String(d.info.gear||'').toLowerCase())}`:'';
 const typ=d=>({fast:'Fast pris',auktion:'Auktion',bil:'Bil'}[d.kind]||'')+(d.info&&d.info.typo?', felstavad':'');
-const tid=d=>d.kind==='auktion'?`slutar ${kl(d.ends_at)}, om ${left(d.ends_at)}, ${+d.bids||0} bud`:'hittad '+ago(d.found_at);
+const tid=d=>d.kind==='auktion'?`slutar ${dag(d.ends_at)}${kl(d.ends_at)}, om ${left(d.ends_at)}, ${+d.bids||0} bud`:'hittad '+ago(d.found_at);
 const ny=d=>!d.demo&&new Date(d.found_at)>since;
 function card(d,i){return `<article class="c ${i?'two':'top'}" aria-labelledby="t${d.id}"><p class="k">${opened.has(String(d.id))?'<b>Öppnad</b>':ny(d)?'<b class="ny">Ny</b>':''}<b>${typ(d)}</b><span>${tid(d)}</span></p>
 <div class="${d.image?'r':''}"><div><h2 class="t" id="t${d.id}">${esc(d.title)}</h2>${d.kind==='bil'?`<p class="fakta">${car(d)}</p>`:''}${d.kind==='auktion'?'<p class="fakta">Bud just nu</p>':''}<p class="pris">${kr(d.price)}</p></div>${d.image?`<img src="${safe(d.image)}" alt="" loading="lazy">`:''}</div>
@@ -80,23 +81,27 @@ function card(d,i){return `<article class="c ${i?'two':'top'}" aria-labelledby="
 <p class="sub">${d.kind==='bil'?`Liknande ligger ute för ${kr(d.value)}`:'Brukar säljas för '+kr(d.value)}${d.kind==='auktion'?`<br>Räknas som fynd upp till ungefär ${kr(Math.floor(d.value*.5/50)*50)}`:''}</p>
 ${d.wary?`<p class="wary">Misstänkt billigt. ${d.kind==='bil'?'Betala inget i förskott.':'Kolla säljaren och betala via Tradera.'}</p>`:''}
 <div class="act"><a class="b main" data-f="v${d.id}" href="${safe(d.url)}" target="_blank" rel="noopener">${d.demo?'Öppna Tradera':'Visa på Tradera'}</a><button class="b g" data-f="h${d.id}" data-hide="${d.id}" aria-label="Dölj ${esc(d.title)}">Dölj</button></div></article>`}
-const list=()=>((F.status||{}).connected?(F.deals||[]):DEMO).filter(d=>!gone.has(d.id)&&d.price>0&&d.value>0&&(d.kind!=='auktion'||mins(d.ends_at)>0));
+const keep=a=>a.filter(d=>!gone.has(d.id)&&d.price>0&&d.value>0&&(d.kind!=='auktion'||mins(d.ends_at)>0));
+const list=()=>keep((F.status||{}).connected?(F.deals||[]):DEMO);
+const rad=d=>`<li><a data-f="l${d.id}" href="${safe(d.url)}" target="_blank" rel="noopener"><span>${esc(d.title)}<small>${opened.has(String(d.id))?'Öppnad. ':ny(d)?'Ny. ':''}${d.kind==='auktion'?`Slutar ${dag(d.ends_at)}${kl(d.ends_at)}, om ${left(d.ends_at)}, ${+d.bids||0} bud`:`${typ(d)}, ${d.kind==='bil'?car(d):tid(d)}`}</small>${d.info&&d.info.typo&&d.kind==='auktion'?'<small>Felstavad rubrik</small>':''}${d.wary?'<small style="margin-top:2px;font-weight:600;color:var(--red)">Misstänkt billigt</small>':''}</span><span class="p">${kr(d.price)}<small>${d.kind==='bil'?'liknande':'normalt'} ${kr(d.value)}</small></span></a></li>`;
 function html(){
   const s=F.status||{},live=s.connected,ds=list(),stale=live&&Date.now()-new Date(s.last_run)>6e5;let o='';
   if(!live)o+='<p class="note">Fynden här är påhittade så att du ser hur appen fungerar.</p>';
   else if(stale)o+='<p class="note">Sökningen verkar ha stannat. Fynden kan vara gamla.</p>';
   if(live&&!stale&&s.error)o+='<p class="note">Senaste sökningen gick inte igenom. Appen försöker igen av sig själv.</p>';
   o+=ds.length?ds.slice(0,3).map(card).join(''):`<section class="none"><h2>Inget fynd just nu</h2><p>${pushOn===false?'Appen söker varje minut. Slå på notiser så missar du inget.':'Appen söker varje minut och skickar en notis när något dyker upp.'}</p>${pushOn===false?'<div class="act"><button class="b" data-f="nt" data-set>Slå på notiser</button></div>':''}</section>`;
-  if(ds.length>3)o+='<h2 class="sec">Fler fynd</h2><ul>'+ds.slice(3).map(d=>`<li><a data-f="l${d.id}" href="${safe(d.url)}" target="_blank" rel="noopener"><span>${esc(d.title)}<small>${opened.has(String(d.id))?'Öppnad. ':ny(d)?'Ny. ':''}${typ(d)}, ${d.kind==='bil'?car(d):tid(d)}</small>${d.wary?'<small class="wary" style="margin-top:2px;font-weight:600;color:var(--red)">Misstänkt billigt</small>':''}</span><span class="p">${kr(d.price)}<small>${d.kind==='bil'?'liknande':'normalt'} ${kr(d.value)}</small></span></a></li>`).join('')+'</ul>';
+  const top=new Set(ds.slice(0,3).map(d=>d.id)),mer=ds.slice(3).filter(d=>d.kind!=='auktion'),auk=keep(live?F.auctions||[]:[]).filter(d=>!top.has(d.id));
+  if(mer.length)o+='<h2 class="sec">Fler fynd</h2><ul>'+mer.map(rad).join('')+'</ul>';
+  if(auk.length)o+='<h2 class="sec">Auktioner som slutar inom ett dygn</h2><p class="hint" style="margin:0 0 8px">Budet är lågt just nu men kan stiga. De som slutar först står överst.</p><ul>'+auk.map(rad).join('')+'</ul>';
   if((F.klaravik||[]).length)o+='<h2 class="sec">Nytt på Klaravik</h2><ul>'+F.klaravik.map(d=>`<li><a href="${safe(d.url)}" target="_blank" rel="noopener"><span>${esc(d.title)}</span><small>${ago(d.found_at)}</small></a></li>`).join('')+'</ul>';
   if(live)o+=`<div class="foot">${ds.some(d=>d.kind==='bil')?'<p>Kontrollera skulder, besiktning och skick innan du betalar en bil.</p>':''}<p>Normalpriset bygger på vad liknande varor sålts för på Tradera. Bilar jämförs med vad liknande bilar ligger ute för. Frakt ingår inte.</p><p>${(s.seen||0).toLocaleString('sv-SE')} annonser lästa i dag.</p></div>`;
   return o}
 function draw(force){
   $('open').hidden=false;const s=F.status||{};
   $('stat').textContent=old?'Ingen kontakt just nu. Du ser det senaste som hämtades.':s.connected?`Sökte ${ago(s.last_run)}`:'Visar testdata';
-  const ids=list().map(d=>d.id).join();
+  const alla=[...list(),...keep(F.auctions||[])],ids=alla.map(d=>d.id).join();
   // Flytta inte innehållet under fingret: nya fynd väntar tills man trycker eller är högst upp
-  if(!force&&shown&&ids!==shown&&scrollY>120){if(list().some(d=>!shown.split(',').includes(String(d.id))))bar('Nya fynd har kommit','Visa',()=>{scrollTo(0,0);draw(true)},0);return}
+  if(!force&&shown&&ids!==shown&&scrollY>120){if(alla.some(d=>!shown.split(',').includes(String(d.id))))bar('Nya fynd har kommit','Visa',()=>{scrollTo(0,0);draw(true)},0);return}
   if(!force&&held)return;
   const o=html();if(o===last)return;const f=document.activeElement?.dataset?.f;$('app').innerHTML=o;last=o;shown=ids||'-';if(f)$('app').querySelector(`[data-f="${f}"]`)?.focus({preventScroll:true})}
 function bar(t,b,fn,ms){clearTimeout(barT);$('bart').textContent=t;$('barb').textContent=b;$('barb').onclick=()=>{$('bar').hidden=true;clearTimeout(barT);fn()};$('bar').hidden=false;if(ms)barT=setTimeout(()=>{$('bar').hidden=true},ms)}

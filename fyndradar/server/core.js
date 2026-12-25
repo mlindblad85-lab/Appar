@@ -1,7 +1,7 @@
 // Fyndradar: ren logik utan nät, så att den går att testa.
 // Märken med ungefärlig prisnivå. Styr bara vilken vara som prisslås först, aldrig själva värdet.
 export const BRANDS = {dji:3000,iphone:3500,ipad:3000,macbook:6000,airpods:1000,imac:4000,samsung:2500,galaxy:2500,pixel:2500,playstation:2500,ps5:3500,ps4:1200,xbox:1800,nintendo:1500,switch:1500,'steam':3500,gopro:1800,garmin:2000,sony:2000,canon:2000,nikon:2000,fujifilm:4000,leica:9000,hasselblad:9000,bose:1200,sonos:1800,marshall:1200,bang:2500,beoplay:1500,jbl:800,sennheiser:1000,dyson:2000,kitchenaid:2000,moccamaster:1000,roborock:2000,festool:2500,makita:1200,milwaukee:1500,dewalt:1300,hilti:2500,bosch:900,husqvarna:2000,stihl:2000,rolex:40000,omega:12000,seiko:1500,tissot:1500,fender:5000,gibson:9000,roland:2500,yamaha:2000,lenovo:2000,thinkpad:2000,asus:2000,rtx:3000,geforce:2500,radeon:2000,ryzen:1200,lego:800,thule:1500,specialized:5000,trek:4000,cube:4000,weber:1500,remarkable:2500,kindle:700,nespresso:700,delonghi:1500,jura:3000};
-const STOP = new Set('ny nya nytt nyskick oanvänd oanvänt säljes säljs fin fint fina bra skick mycket i med och en ett på till för från som är komplett billigt original äkta originalkartong kartong låda box kvitto garanti inkl inklusive samt vit svart blå röd grön grå silver guld rosa lila white black blue red green grey gray gold pink the a new superfin toppskick begagnad kr snabb affär obs frakt surfplatta digitalkamera systemkamera systemkamerahus kamera mobiltelefon mobil telefon smartphone drönare hörlurar trådlösa spelkonsol konsol'.split(' '));
+const STOP = new Set('ny nya nytt nyskick oanvänd oanvänt säljes säljs fin fint fina bra skick mycket i med och en ett på till för från som är komplett billigt original äkta originalkartong kartong låda box kvitto garanti inkl inklusive samt vit svart blå röd grön grå silver guld rosa lila white black blue red green grey gray gold pink the a new superfin toppskick begagnad kr snabb affär obs frakt surfplatta digitalkamera systemkamera systemkamerahus kamera mobiltelefon mobil telefon smartphone drönare hörlurar trådlösa spelkonsol konsol laptop dator bärbar stationär router receiver förstärkare surroundförstärkare tuner högtalare golvhögtalare bokhyllehögtalare subwoofer soundbar klocka herrklocka damklocka armbandsur herrarmbandsur damarmbandsur smartklocka smartwatch matberedare köksmaskin dammsugare robotdammsugare kaffemaskin espressomaskin skrivare laserskrivare datorskärm bildskärm skärm tv projektor stereo stereoanläggning kassettdäck skivspelare cd spelare vintage retro analog digital äldre nästan helt superfint komplett objektiv kikare router grafikkort moderkort processor server nätverksswitch nas mixer synth synthesizer gitarr elgitarr borrmaskin skruvdragare mutterdragare cirkelsåg sticksåg tigersåg slipmaskin gräsklippare motorsåg cykel elcykel multirulle rulle modell'.split(' '));
 const BAD = /\b(trasig\w*|defekt\w*|sönder|reservdel\w*|för delar|till delar|parts only|for parts|fungerar (ej|inte)|funkar (ej|inte)|startar (ej|inte)|låst|icloud|kopia|replika|replica|fake|dummy|attrapp|endast (kartong|låda|box)|tom(ma)? (kartong|låda|box)|box only|empty box|bara (kartong|låda)|sprucken|spräckt|skärmskad\w*|skadad\w*|skada\b|repobjekt|rep-objekt|och andra|köpes|sökes|skrot|gått sönder|behöver (lagas|repareras)|(ej|inte) testa(t|d)|otesta(t|d))/i;
 const ACC = /(\w*fodral|öronsnäck\w*|\bhöger\b|\bvänster\b|\b(left|right) (ear|bud|side)|silikontopp\w*|skal\b|skärmskydd|laddare|laddkabel|kabel\b|batteri(er)?\b|adapter|hållare|manual|bruksanvisning|propell\w*|linsskydd|motljusskydd|fjärrkontroll|väska|\bcase\b|\bcover\b|charger|armband|rem\b|klistermärke|affisch|poster|reklam|broschyr|tillbehör|dammpås\w*|filter\b|kåpa|knapp\w*|handkontroll\w*|dualsense|dualshock|joy-?con\w*|brännare|minneskort|minne\b|ersättning\w*|kudd(e|ar)\b|öronkudd\w*|gångjärn|\bdock\b|keyboard|tangentbord|etui|\w*krok\b|\bdelar\b|fötter|diskett\w*|\w*grepp\b|härdat|\blcd\b|-skärm|\blp\b|vinyl|\bcd\b|pok[eé]mon|toner|bläck\w*|\bfot\b|headset|\bgrepp\b|stativ|passar|kompatibel)/i;
 // Reservdelar till telefoner, surfplattor, datorer och konsoler
@@ -12,10 +12,27 @@ const PRE = /^(till|för|for)\s|\b(till|för|for|to)\s+(\w+\s)?(playstation|ps\d
 export const TYPOS = {ipone:'iphone',iphne:'iphone',ihpone:'iphone',iphoen:'iphone',iphon:'iphone',samsumg:'samsung',samsug:'samsung',samsun:'samsung',macbok:'macbook',mcbook:'macbook',macboock:'macbook',playsation:'playstation',playstaion:'playstation',playstaton:'playstation',playstion:'playstation',nitendo:'nintendo',ninetendo:'nintendo',nintedo:'nintendo',festol:'festool',festoll:'festool',makitta:'makita',milwauke:'milwaukee',milwakee:'milwaukee',milwaukie:'milwaukee',dewallt:'dewalt',husquarna:'husqvarna',husqvana:'husqvarna',husqarna:'husqvarna',stilh:'stihl',dysson:'dyson',rollex:'rolex',tissott:'tissot',mocamaster:'moccamaster',moccamster:'moccamaster',mockamaster:'moccamaster',senheiser:'sennheiser',sennheisser:'sennheiser',sonoss:'sonos',marschall:'marshall',gibsson:'gibson',fujiflim:'fujifilm',fujifillm:'fujifilm',nikkon:'nikon',haselblad:'hasselblad',lenova:'lenovo',airpod:'airpods',roborok:'roborock',garmine:'garmin',specialised:'specialized'};
 export const typoIn=t=>(String(t||'').toLowerCase().match(/\p{L}+/gu)||[]).find(x=>Object.hasOwn(TYPOS,x))||null;
 
-export function norm(t){return String(t||'').toLowerCase().replace(/\p{L}+/gu,x=>Object.hasOwn(TYPOS,x)?TYPOS[x]:x).replace(/\d+[.,]\d+\s*(gb|tb)\b/g,' ').replace(/[^\p{L}\p{N}+]+/gu,' ').replace(/(\d+)\s+(gb|tb|mm)\b/g,'$1$2').trim()}
+export function norm(t){return String(t||'').toLowerCase().replace(/\p{L}+/gu,x=>Object.hasOwn(TYPOS,x)?TYPOS[x]:x).replace(/\d+[.,]\d+\s*(gb|tb)\b/g,' ').replace(/\d+([.,]\d+)?\s*[x×]\s*\d+([.,]\d+)?(\s*[x×]\s*\d+)?/g,' ').replace(/\b(s\d\d|tab s\d+)\+/g,'$1 plus').replace(/[^\p{L}\p{N}]+/gu,' ').replace(/(\d+)\s+(gb|tb|mm)\b/g,'$1$2').trim()}
 
 // Gör en rubrik till en sökbar modell, t.ex. "DJI Neo 2 drönare i nyskick" -> "dji neo 2". Null när modellen är oklar.
+// Modeller utan siffror som ändå är tydliga nog att slå upp.
+const NAMED=['airpods max','airpods pro','apple watch ultra','xbox series x','xbox series s','nintendo switch oled','nintendo switch lite','steam deck oled','steam deck','playstation portal','meta quest pro','dyson airwrap','dyson supersonic','dyson corrale','sonos arc','sonos beam','sonos move','sonos roam','sonos amp','sonos port','sonos sub mini','kitchenaid artisan','bose quietcomfort ultra','marshall stanmore','marshall woburn','marshall acton','marshall emberton','theragun elite','theragun pro','oura ring','nespresso creatista','roland tr','ipad pro m4','ipad pro m2','apple tv 4k'];
+const UNIT=/^((19|20)\d\d|\d+(gb|tb|mb|mah|mm|cm|m|kg|g|ml|cl|l|st|w|kw|v|a|ah|hz|khz|mhz|ghz|tum|tums|kr|års?|tal|talet|grader|pack|delar|p|k|x|%)|\d+x\d*.*|ddr\d.*|pc\d.*|usb\d?|\d{5,}|ip\d\d|r\d\d|m\d|i[3579]|\d+th|\d+:?an?)$/;
+function generic(w,title){
+  if(/\b(stl|strl|storlek|size|eu ?\d\d|nummer|guldnummer|parti|blandat|paket med|bok|tidning|affisch|tavla|frimärk|mynt|spel\b.*(ps\d|playstation|xbox|nintendo))/i.test(title))return null;
+  const m=w.findIndex((x,i)=>i>0&&!UNIT.test(x)&&(/^\d{3,4}$/.test(x)||(/\d/.test(x)&&/\p{L}/u.test(x)&&x.length>=3)));
+  if(m<1||m>3||/\d/.test(w[0])||w[0].length<2)return null;
+  let e=m+1;while(e<w.length&&e<m+3&&/^(mk\d|mark|ii|iii|iv|pro|max|plus|mini|ultra|se|g\d|gen\d|\d{3,4}|[a-z]{0,2}\d{2,4}[a-z]{0,3})$/.test(w[e])&&!UNIT.test(w[e]))e++;
+  return {key:w.slice(0,e).join(' '),typ:null,gen:true};
+}
 export function modelKey(title){
+  const flat=' '+norm(title)+' ',nm=NAMED.find(x=>flat.includes(' '+x+' '));
+  if(nm&&flat.indexOf(' '+nm+' ')<30&&!/ (airpods pro|steam deck|oura ring) \d/.test(flat))return {key:nm,typ:3000,gen:true};
+  const k=modelKey0(title);
+  // För vaga för att jämföra: skärmstorlek eller batterisystem säger inte vilken vara det är.
+  return k&&/^(imac \d\d|macbook( air| pro)? \d\d|milwaukee m\d\d|makita \d\dv?|dewalt \d\dv?|bosch \d\dv?)$/.test(k.key)?null:k;
+}
+function modelKey0(title){
   const w=norm(title).split(' ').filter(x=>x&&!STOP.has(x));
   let b=w.findIndex(x=>Object.hasOwn(BRANDS,x));
   if(b>=0&&/^(steam|switch)$/.test(w[b])&&!(w[b+1]==='deck'||w[b-1]==='nintendo'))b=-1;
@@ -25,15 +42,13 @@ export function modelKey(title){
   if(b>=0){
     if((w[b]==='samsung'&&w[b+1]==='galaxy')||(w[b]==='sony'&&/^(playstation|ps\d)$/.test(w[b+1]||'')))b++;
     const part=w.slice(b,b+4),d=part.findIndex((x,i)=>i>0&&/\d/.test(x)&&!/^((19|20)\d\d|\d+(gb|tb|mb|mm|cm|kg|st|w|v|tum))$/.test(x));
-    if(d<0&&!/\d/.test(part[0]))return null;
+    if(d<0&&!/\d/.test(part[0]))return b===0?generic(w,String(title||'')):null;
     let end=(d<0?0:d)+1;
     // behåll ord som skiljer modeller åt
     while(end<Math.min(w.length-b,6)&&/^(pro|max|plus|mini|ultra|air|ti|super|fe|oled|lite|combo|fly|more|\d+(gb|tb|mm))$/.test(w[b+end]))end++;
     return {key:w.slice(b,b+end).join(' '),typ:BRANDS[w[b]]};
   }
-  const m=w.findIndex(x=>x.length>=5&&/\p{L}{2}/u.test(x)&&/\d{2}/.test(x)&&!/(\d(gb|tb|mb|mah|ddr\d|mm|cm|kg|ml|st|w|v|hz|tum|tal|talet|kr|års?)|^\d+x.*|^pc\d+)$/.test(x));
-  if(m!==1||w[0].length<3||/\d/.test(w[0])||w[0]==='modell')return null;
-  return {key:w.slice(m-1,m+1).join(' '),typ:600};
+  return generic(w,String(title||''));
 }
 
 export function reject(title,desc){
@@ -53,19 +68,22 @@ export function toListing(it){
 
 // Värd ett prisuppslag? Mycket låga priser är nästan alltid tillbehör, höga priser är inget fynd.
 // Räknar normalpriset på sålda exemplar av samma modell, utan tillbehör och trasiga varor.
+const VAR=/^(pro|max|plus|mini|ultra|air|lite|fe|se|oled|ti|super|slim|ii|iii|mk\d|gen\d)$/;
+// Samma ord i rubriken och inga andra modellord räknas också som samma vara.
+function loose(title,key){const t=norm(title).split(' '),k=key.split(' ');return k.length>1&&k.every(x=>t.includes(x))&&!t.some(x=>VAR.test(x)&&!k.includes(x))}
 const gb=k=>k.replace(/ \d+(gb|tb)\b/g,'');
 export const query=gb;
 export function valueFrom(sold,key){
-  const base=[];for(const x of sold||[]){if(!(x.soldPrice>0)||reject(x.title))continue;const m=modelKey(x.title);if(m&&gb(m.key)===gb(key))base.push({k:m.key,p:x.soldPrice})}
+  const base=[];for(const x of sold||[]){if(!(x.soldPrice>0)||reject(x.title))continue;const m=modelKey(x.title);if((m&&gb(m.key)===gb(key))||loose(x.title,key))base.push({k:m?m.key:key,p:x.soldPrice})}
   const same=base.filter(x=>x.k===key),use=(same.length>=4?same:base).map(x=>x.p).sort((a,b)=>a-b);
   if(use.length<4)return {suggested:null,low:null,high:null};
   const q=f=>{const i=(use.length-1)*f,a=Math.floor(i);return Math.round(use[a]+(use[Math.ceil(i)]-use[a])*(i-a))};
   return {suggested:q(.5),low:q(.25),high:q(.75)};
 }
 
-export const worth=(price,typ)=>price>=Math.max(150,typ*.08)&&price<=typ*.8;
+export const worth=(price,typ)=>typ==null?price>=150:price>=Math.max(150,typ*.08)&&price<=typ*.8;
 
-const RULE={fast:[.6,0,1,.15],auktion:[.5,0,.6,.15],bil:[.72,10000,.15,.45]};
+const RULE={fast:[.6,0,1,.15],auktion:[.5,0,.6,0],bil:[.72,10000,.15,.45]};
 // v = {suggested,low,high}. Returnerar null när det inte är ett fynd.
 export function judge(l,v,minSave=500){
   if(!v||!v.suggested)return null;
@@ -105,14 +123,13 @@ export function carValue(comps,c){
   return {suggested:q(.5),low:q(.25),high:q(.75),n:use.length};
 }
 
-export const H=36e5;
+export const H=36e5,DAY=24;
 // Auktioner som slutar om 1 till 6 timmar. Aldrig senare: appen ska inte tajma bud mot slutet.
-export const inWindow=(end,now)=>{const d=new Date(end).getTime()-now;return d>=H&&d<=6*H};
+export const inWindow=(end,now,h=6)=>{const d=new Date(end).getTime()-now;return d>=H&&d<=h*H};
+// Bläddra framåt tills auktionerna slutar mer än ett dygn bort, börja sedan om.
 export function nextPage(page,items,now,totalPages){
-  if(!items.length)return 1;
-  const a=new Date(items[0].endDate).getTime()-now,z=new Date(items.at(-1).endDate).getTime()-now;
-  let p=z<H?Math.ceil(page*1.5)+1:a>6*H?Math.floor(page/2):z>6*H?Math.max(1,Math.floor(page*.7)):page+1;
-  return Math.max(1,Math.min(p,totalPages||1));
+  if(!items.length||page>=(totalPages||1))return 1;
+  return new Date(items.at(-1).endDate).getTime()-now>DAY*H?1:page+1;
 }
 
 const dec=s=>s.replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#0?39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();

@@ -32,7 +32,8 @@ begin
     'settings',(select value::jsonb from public.fyndradar_config where key='settings'),
     'vapid',(select value from public.fyndradar_config where key='vapid_public'),
     'klaravik_last',(select value from public.fyndradar_config where key='klaravik_last'),
-    'deals',(select coalesce(jsonb_agg(to_jsonb(t)),'[]') from (select id,title,url,image,kind,price,bids,ends_at,value,wary,found_at,info from public.fyndradar_items where source='tradera' and not hidden and not ended and found_at>now()-case when kind='bil' then interval '7 days' else interval '48 hours' end and (kind<>'auktion' or ends_at>now()+interval '10 minutes') order by score desc limit 23) t),
+    'deals',(select coalesce(jsonb_agg(to_jsonb(t)),'[]') from (select id,title,url,image,kind,price,bids,ends_at,value,wary,found_at,info from public.fyndradar_items where source='tradera' and not hidden and not ended and found_at>now()-case when kind='bil' then interval '7 days' else interval '48 hours' end and (kind<>'auktion' or ends_at between now()+interval '10 minutes' and now()+interval '6 hours') order by score desc limit 23) t),
+    'auctions',(select coalesce(jsonb_agg(to_jsonb(t)),'[]') from (select id,title,url,image,kind,price,bids,ends_at,value,wary,found_at,info from public.fyndradar_items where source='tradera' and kind='auktion' and not hidden and not ended and ends_at between now()+interval '10 minutes' and now()+interval '25 hours' order by ends_at limit 40) t),
     'klaravik',(select coalesce(jsonb_agg(to_jsonb(t)),'[]') from (select id,title,url,found_at from public.fyndradar_items where source='klaravik' and not hidden order by found_at desc limit 30) t));
 end $$;
 

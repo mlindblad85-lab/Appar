@@ -1,6 +1,6 @@
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { modelKey, reject, toListing, judge, inWindow, nextPage, parseKlaravik, worth, query, valueFrom, TYPOS, typoIn, toCar, toComp, carGuess, carValue, badCar, badItem, elsewhere } from "./core.js";
+import { DAY, modelKey, reject, toListing, judge, inWindow, nextPage, parseKlaravik, worth, query, valueFrom, TYPOS, typoIn, toCar, toComp, carGuess, carValue, badCar, badItem, elsewhere } from "./core.js";
 
 // Fyndradar: körs varje minut av pg_cron. Läser Traderas officiella API. Lägger aldrig bud.
 const API = "https://api.tradera.com/v4";
@@ -71,8 +71,8 @@ Deno.serve(async (req) => {
     const { data: cats } = await sb.from("fyndradar_cats").select("*");
     const over = (c: any) => (now - new Date(c.new_at || 0).getTime()) / 6e4 / c.every_min;
     const min = Math.floor(now / 6e4), pace = (minute0: number) => Math.min(DAY_SEARCH, Math.floor(40 + minute0 * 6.5));
-    const fresh = (cats || []).filter((c) => over(c) >= 0.8).sort((a, b) => over(b) - over(a)).slice(0, 3);
-    const auc = min % 2 ? [] : (cats || []).sort((a, b) => new Date(a.auc_at || 0).getTime() - new Date(b.auc_at || 0).getTime()).slice(0, 1);
+    const fresh = (cats || []).filter((c) => over(c) >= 0.8).sort((a, b) => over(b) - over(a)).slice(0, min % 2 ? 2 : 3);
+    const auc = (cats || []).sort((a, b) => new Date(a.auc_at || 0).getTime() - new Date(b.auc_at || 0).getTime()).slice(0, min % 2 ? 2 : 1);
     const raw: any[] = [], cars: any[] = [], typos = Object.keys(TYPOS);
     const search = (o: any) => api("/search/advanced", { itemStatus: "Active", itemsPerPage: 240, pageNumber: 1, ...o }) as Promise<any>;
     if (st.searches < DAY_SEARCH) {
@@ -82,12 +82,13 @@ Deno.serve(async (req) => {
           raw.push(...(r.items || [])); await sb.from("fyndradar_cats").update({ new_at: st.last_run }).eq("id", c.id);
         }),
         ...auc.map(async (c) => {
-          const r = await search({ categoryId: c.id, itemType: "Auction", orderBy: "EndDateAscending", priceMinimum: 200, pageNumber: c.auc_page });
-          const it = r.items || []; raw.push(...it.filter((x: any) => inWindow(x.endDate, now)));
+          const r = await search({ categoryId: c.id, itemType: "Auction", orderBy: "EndDateAscending", priceMinimum: 100, pageNumber: c.auc_page });
+          const it = r.items || []; raw.push(...it.filter((x: any) => inWindow(x.endDate, now, DAY)));
           await sb.from("fyndradar_cats").update({ auc_at: st.last_run, auc_page: nextPage(c.auc_page, it, now, r.totalNumberOfPages) }).eq("id", c.id);
         }),
         // Bilar: varannan minut de nyaste, varannan minut nästa sida i hela beståndet.
         (async () => {
+          if (min % 4 === 2) return;
           const page = min % 2 ? 1 : (st.car_page || 2);
           const r = await search({ categoryId: CARS, orderBy: "StartDateDescending", pageNumber: page });
           cars.push(...(r.items || [])); if (page > 1) st.car_page = page >= (r.totalNumberOfPages || 1) ? 2 : page + 1;
@@ -95,7 +96,7 @@ Deno.serve(async (req) => {
       ];
       if (min % 3 === 0) jobs.push((async () => {
         const w = typos[(min / 3) % typos.length], r = await search({ categoryId: 0, searchWords: w, orderBy: "StartDateDescending" });
-        raw.push(...(r.items || []).filter((x: any) => typoIn(x.shortDescription) && (x.itemType !== "Auction" || inWindow(x.endDate, now))));
+        raw.push(...(r.items || []).filter((x: any) => typoIn(x.shortDescription) && (x.itemType !== "Auction" || inWindow(x.endDate, now, DAY))));
       })());
       const rs = await Promise.allSettled(jobs);
       st.searches += rs.length;
@@ -108,7 +109,7 @@ Deno.serve(async (req) => {
     for (const x of raw) {
       const l = toListing(x); if (!l || ids.has(l.ext_id) || reject(l.title, x.longDescription)) continue;
       const m = modelKey(l.title); if (!m || m.key.length < 3) continue;
-      if (l.kind === "auktion" && !inWindow(l.ends_at, now)) continue;
+      if (l.kind === "auktion" && !inWindow(l.ends_at, now, DAY)) continue;
       ids.add(l.ext_id); const typo = typoIn(l.title);
       cand.push({ ...l, model: m.key, typ: m.typ, ...(typo ? { info: { typo } } : {}) });
     }
@@ -126,7 +127,7 @@ Deno.serve(async (req) => {
     for (const l of cand) {
       const v = known.get(pk(l));
       if (v?.fetched_at && now - new Date(v.fetched_at).getTime() < 14 * 864e5) { add(l, v); continue; }
-      const prio = l.typ - l.price, o = pend.get(pk(l));
+      const prio = l.typ == null ? Math.min(l.price, 3000) : l.typ - l.price, o = pend.get(pk(l));
       if (worth(l.price, l.typ) && (!o || prio > o.prio)) pend.set(pk(l), { pk: pk(l), model: l.model, category_id: l.category_id, prio, cand: l, queued_at: st.last_run });
     }
     const thisYear = new Date(now).getUTCFullYear();
@@ -139,7 +140,7 @@ Deno.serve(async (req) => {
     if (pend.size) await sb.from("fyndradar_prices").upsert([...pend.values()]);
 
     // Prisuppslag: högst 950 per dygn, jämnt fördelade så att de räcker hela dagen.
-    const minute = (now - Date.parse(today)) / 6e4, left = Math.min(4, Math.floor(80 + minute * 0.6) - st.prices, DAY_PRICE - st.prices);
+    const minute = (now - Date.parse(today)) / 6e4, left = Math.min(8, Math.floor(80 + minute * 0.6) - st.prices, DAY_PRICE - st.prices);
     if (left > 0) {
       const { data: q } = await sb.from("fyndradar_prices").select("*").not("cand", "is", null).not("pk", "like", "bil|%").gte("queued_at", new Date(now - 2 * 36e5).toISOString()).order("prio", { ascending: false }).limit(left);
       for (const r of q || []) {
@@ -149,7 +150,7 @@ Deno.serve(async (req) => {
         catch (e: any) { if (e.status !== 400 && e.status !== 404) throw e; }
         const p = valueFrom(v.items, r.model);
         await sb.from("fyndradar_prices").update({ ...p, fetched_at: st.last_run, cand: null }).eq("pk", r.pk);
-        if (r.cand.kind !== "auktion" || inWindow(r.cand.ends_at, now)) add(r.cand, p);
+        if (r.cand.kind !== "auktion" || inWindow(r.cand.ends_at, now, DAY)) add(r.cand, p);
       }
     }
 
@@ -181,7 +182,7 @@ Deno.serve(async (req) => {
     }
 
     // Kontrollera att visade fynd finns kvar och har samma pris.
-    const { data: chk } = await sb.from("fyndradar_items").select("*").eq("source", "tradera").eq("ended", false).order("checked_at", { ascending: true }).limit(5);
+    const { data: chk } = await sb.from("fyndradar_items").select("*").eq("source", "tradera").eq("ended", false).order("checked_at", { ascending: true }).limit(6);
     for (const r of chk || []) {
       const u: any = { checked_at: st.last_run };
       try {
