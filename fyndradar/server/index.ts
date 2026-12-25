@@ -188,7 +188,7 @@ Deno.serve(async (req) => {
       try {
         const it: any = await api("/items/" + r.ext_id);
         const price = r.kind !== "auktion" ? it.buyItNowPrice : it.nextBid || it.maxBid;
-        if (it.status?.ended || it.status?.gotWinner || !price || (r.kind === "bil" ? badCar(r.title, it.longDescription) || elsewhere(it.seller?.alias, it.longDescription) : badItem(it.longDescription))) u.ended = true;
+        if (it.status?.ended || it.status?.gotWinner || !price || (r.kind === "bil" ? badCar(r.title, it.longDescription) || elsewhere(it.seller?.alias, it.longDescription) : reject(r.title) || badItem(it.longDescription))) u.ended = true;
         else { const j = judge({ ...r, price }, { suggested: r.value, low: r.low }, S.min_save); u.price = price; u.bids = it.totalBids ?? r.bids; if (j) u.score = j.score; else u.ended = true; }
       } catch (e: any) { if (e.status === 404 || e.status === 410) u.ended = true; else throw e; }
       await sb.from("fyndradar_items").update(u).eq("id", r.id);
