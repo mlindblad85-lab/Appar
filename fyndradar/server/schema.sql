@@ -1,8 +1,8 @@
 create table public.fyndradar_config(key text primary key, value text not null);
 create table public.fyndradar_cats(id int primary key, name text not null, every_min int not null default 5, new_at timestamptz, auc_at timestamptz, auc_page int not null default 1);
-create table public.fyndradar_prices(pk text primary key, model text not null, category_id int not null, suggested int, low int, high int, fetched_at timestamptz, prio real, cand jsonb, queued_at timestamptz);
+create table public.fyndradar_prices(pk text primary key, model text not null, category_id int not null, suggested int, low int, high int, fetched_at timestamptz, prio real, cand jsonb, comps jsonb, queued_at timestamptz);
 create index on public.fyndradar_prices(prio desc) where cand is not null;
-create table public.fyndradar_items(id bigint generated always as identity primary key, source text not null, ext_id text not null, title text not null, url text not null, image text, kind text not null, price int, bids int, ends_at timestamptz, category_id int, model text, value int, low int, high int, score int not null default 0, wary boolean not null default false, hidden boolean not null default false, ended boolean not null default false, found_at timestamptz not null default now(), checked_at timestamptz, notified_at timestamptz, unique(source,ext_id));
+create table public.fyndradar_items(id bigint generated always as identity primary key, source text not null, ext_id text not null, title text not null, url text not null, image text, kind text not null, price int, bids int, ends_at timestamptz, category_id int, model text, value int, low int, high int, score int not null default 0, wary boolean not null default false, hidden boolean not null default false, ended boolean not null default false, found_at timestamptz not null default now(), checked_at timestamptz, notified_at timestamptz, info jsonb, unique(source,ext_id));
 create table public.fyndradar_push(endpoint text primary key, sub jsonb not null, created_at timestamptz not null default now());
 alter table public.fyndradar_config enable row level security;
 alter table public.fyndradar_cats enable row level security;
@@ -32,7 +32,7 @@ begin
     'settings',(select value::jsonb from public.fyndradar_config where key='settings'),
     'vapid',(select value from public.fyndradar_config where key='vapid_public'),
     'klaravik_last',(select value from public.fyndradar_config where key='klaravik_last'),
-    'deals',(select coalesce(jsonb_agg(to_jsonb(t)),'[]') from (select id,title,url,image,kind,price,bids,ends_at,value,wary,found_at from public.fyndradar_items where source='tradera' and not hidden and not ended and found_at>now()-interval '48 hours' and (kind='fast' or ends_at>now()+interval '10 minutes') order by score desc limit 23) t),
+    'deals',(select coalesce(jsonb_agg(to_jsonb(t)),'[]') from (select id,title,url,image,kind,price,bids,ends_at,value,wary,found_at,info from public.fyndradar_items where source='tradera' and not hidden and not ended and found_at>now()-case when kind='bil' then interval '7 days' else interval '48 hours' end and (kind<>'auktion' or ends_at>now()+interval '10 minutes') order by score desc limit 23) t),
     'klaravik',(select coalesce(jsonb_agg(to_jsonb(t)),'[]') from (select id,title,url,found_at from public.fyndradar_items where source='klaravik' and not hidden order by found_at desc limit 30) t));
 end $$;
 

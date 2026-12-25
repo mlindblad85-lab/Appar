@@ -8,7 +8,11 @@ const ACC = /(fodral|skal\b|skärmskydd|laddare|laddkabel|kabel\b|batteri(er)?\b
 const PART = /\bincell\b|\b(iphone|ipad|galaxy|macbook|pixel|ps\d|playstation|switch|watch)\b.*(skärm|display|moderkort|logikkort|kameramodul|baksida|bakstycke|\bglas\b|högtalare|flexkabel|kylfläkt|nätaggregat)/i;
 const PRE = /^(till|för|for)\s|\b(till|för|for|to)\s+(\w+\s)?(playstation|ps\d|xbox|nintendo|iphone|ipad|macbook|samsung|galaxy|dji|gopro|garmin|sony|canon|nikon|dyson|makita|apple|bose)\b/i;
 
-export function norm(t){return String(t||'').toLowerCase().replace(/\d+[.,]\d+\s*(gb|tb)\b/g,' ').replace(/[^\p{L}\p{N}+]+/gu,' ').replace(/(\d+)\s+(gb|tb|mm)\b/g,'$1$2').trim()}
+// Vanliga felstavningar av dyra märken. Annonser med dem får färre besökare.
+export const TYPOS = {ipone:'iphone',iphne:'iphone',ihpone:'iphone',iphoen:'iphone',iphon:'iphone',samsumg:'samsung',samsug:'samsung',samsun:'samsung',macbok:'macbook',mcbook:'macbook',macboock:'macbook',playsation:'playstation',playstaion:'playstation',playstaton:'playstation',playstion:'playstation',nitendo:'nintendo',ninetendo:'nintendo',nintedo:'nintendo',festol:'festool',festoll:'festool',makitta:'makita',milwauke:'milwaukee',milwakee:'milwaukee',milwaukie:'milwaukee',dewallt:'dewalt',husquarna:'husqvarna',husqvana:'husqvarna',husqarna:'husqvarna',stilh:'stihl',dysson:'dyson',rollex:'rolex',tissott:'tissot',mocamaster:'moccamaster',moccamster:'moccamaster',mockamaster:'moccamaster',senheiser:'sennheiser',sennheisser:'sennheiser',sonoss:'sonos',marschall:'marshall',gibsson:'gibson',fujiflim:'fujifilm',fujifillm:'fujifilm',nikkon:'nikon',haselblad:'hasselblad',lenova:'lenovo',airpod:'airpods',roborok:'roborock',garmine:'garmin',specialised:'specialized'};
+export const typoIn=t=>(String(t||'').toLowerCase().match(/\p{L}+/gu)||[]).find(x=>Object.hasOwn(TYPOS,x))||null;
+
+export function norm(t){return String(t||'').toLowerCase().replace(/\p{L}+/gu,x=>Object.hasOwn(TYPOS,x)?TYPOS[x]:x).replace(/\d+[.,]\d+\s*(gb|tb)\b/g,' ').replace(/[^\p{L}\p{N}+]+/gu,' ').replace(/(\d+)\s+(gb|tb|mm)\b/g,'$1$2').trim()}
 
 // Gör en rubrik till en sökbar modell, t.ex. "DJI Neo 2 drönare i nyskick" -> "dji neo 2". Null när modellen är oklar.
 export function modelKey(title){
@@ -61,14 +65,38 @@ export function valueFrom(sold,key){
 
 export const worth=(price,typ)=>price>=Math.max(150,typ*.08)&&price<=typ*.8;
 
+const RULE={fast:[.6,0,1,.15],auktion:[.5,0,.6,.15],bil:[.72,10000,.15,.45]};
 // v = {suggested,low,high}. Returnerar null när det inte är ett fynd.
 export function judge(l,v,minSave=500){
   if(!v||!v.suggested)return null;
-  const ratio=l.price/v.suggested,save=v.suggested-l.price;
-  if(save<minSave||ratio>(l.kind==='fast'?.6:.5))return null;
+  const [max,floor,weight,warn]=RULE[l.kind],ratio=l.price/v.suggested,save=v.suggested-l.price;
+  if(save<Math.max(minSave,floor)||ratio>max)return null;
   if(v.low&&l.price>=v.low)return null;
   const conf=Math.min(1,Math.max(.3,(v.low||v.suggested*.4)/v.suggested));
-  return {value:v.suggested,low:v.low??null,high:v.high??null,ratio,save,score:Math.round(save*conf*(1-ratio)*(l.kind==='fast'?1:.6)),wary:ratio<.15};
+  return {value:v.suggested,low:v.low??null,high:v.high??null,ratio,save,score:Math.round(save*conf*(1-ratio)*weight),wary:ratio<warn};
+}
+
+// ---- Bilar: jämförs på märke, modell, bränsle, växellåda, årsmodell och miltal ----
+const BADCAR=/(reservdel|\bdelar\b|motorfel|motorhaveri|motorras|växellådsfel|rep\.?-?\s?objekt|renoveringsobjekt|defekt|trasig|körförbud|avställd|startar (ej|inte)|ej körbar|går (ej|inte) att köra|bärgas|krock(ad|skad)|skadad|genomrost|leasing|\/\s?mån|kr\s?(per|i) mån|uthyr|hyrbil|köpes|sökes|a-traktor|epa)/i;
+export const plain=h=>dec(String(h||'').replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(+n)));
+export const badCar=(t,d)=>BADCAR.test(String(t||''))||BADCAR.test(plain(d).slice(0,4000));
+export const badItem=d=>BAD.test(plain(d).slice(0,1500));
+export function toCar(it){
+  const A=it.attributeValues||{},t=n=>(A.termAttributeValues||[]).find(x=>x.name===n)?.values||[],num=n=>(A.numberAttributeValues||[]).find(x=>x.name===n)?.values?.[0];
+  const brand=t('vehicle_brand')[0],model=t('car_model').find(x=>!/modeller$/i.test(x)),fuel=t('fuel_type')[0],gear=t('gearbox')[0],year=num('model_year_numeric'),km=num('mileage'),price=it.buyItNowPrice||0;
+  if(!brand||!model||!fuel||!gear||!(year>=2003)||!(km>=0)||price<8000||it.isEnded||badCar(it.shortDescription))return null;
+  return {source:'tradera',ext_id:String(it.id),title:String(it.shortDescription||'').slice(0,160),url:String(it.itemUrl||'').replace(/^http:/,'https:'),image:String(it.thumbnailLink||'').replace(/^http:/,'https:')||null,price,kind:'bil',bids:0,ends_at:null,category_id:it.categoryId,model:['bil',brand,model,fuel,gear,year].join('|'),info:{brand,model,fuel,gear,year,km}};
+}
+const PREM={porsche:3,'land rover':1.7,tesla:1.5,'mercedes-benz':1.5,mercedes:1.5,bmw:1.4,lexus:1.4,audi:1.3,volvo:1.2,toyota:1.05,volkswagen:1,kia:1,skoda:.95,renault:.75,peugeot:.75,'citroën':.7,opel:.7,fiat:.6,dacia:.6,nissan:.8};
+// Grov gissning som bara avgör vilka bilar som jämförs först.
+export const carGuess=(c,nowYear)=>330000*(PREM[c.info.brand.toLowerCase()]||.9)*.87**(nowYear-c.info.year)*Math.exp(-.02*c.info.km/1e4);
+export const toComp=it=>{const c=toCar(it);return c?{id:c.ext_id,g:[c.info.brand,c.info.model,c.info.fuel,c.info.gear].join('|'),y:c.info.year,k:c.info.km,p:c.price}:null};
+export function carValue(comps,c){
+  const g=[c.info.brand,c.info.model,c.info.fuel,c.info.gear].join('|'),{year,km}=c.info;
+  const use=(comps||[]).filter(x=>x.id!==c.ext_id&&x.g===g&&Math.abs(x.y-year)<=1&&Math.abs(x.k-km)<=8e4).map(x=>x.p*.89**(x.y-year)*Math.exp(-.025*(km-x.k)/1e4)).sort((a,b)=>a-b);
+  if(use.length<6)return {suggested:null,low:null,high:null,n:use.length};
+  const q=f=>{const i=(use.length-1)*f,a=Math.floor(i);return Math.round(use[a]+(use[Math.ceil(i)]-use[a])*(i-a))};
+  return {suggested:q(.5),low:q(.25),high:q(.75),n:use.length};
 }
 
 export const H=36e5;

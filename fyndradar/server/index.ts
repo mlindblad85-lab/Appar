@@ -1,11 +1,11 @@
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { modelKey, reject, toListing, judge, inWindow, nextPage, parseKlaravik, worth, query, valueFrom } from "./core.js";
+import { modelKey, reject, toListing, judge, inWindow, nextPage, parseKlaravik, worth, query, valueFrom, TYPOS, typoIn, toCar, toComp, carGuess, carValue, badCar, badItem } from "./core.js";
 
 // Fyndradar: körs varje minut av pg_cron. Läser Traderas officiella API. Lägger aldrig bud.
 const API = "https://api.tradera.com/v4";
-const DAY_SEARCH = 9000, DAY_PRICE = 950;
-const SKIP = /frimärk|vykort|mynt|sedl|böcker|tidning|biljett|resor|samlarbild|dvd|barnkläder|skönhet/i;
+const CARS = 1001, DAY_SEARCH = 9400, DAY_PRICE = 950;
+const SKIP = /frimärk|vykort|mynt|sedl|böcker|tidning|biljett|resor|samlarbild|dvd|kläder|skor$|accessoar|konst|samlarsak|antikt|smycken|barnartik|skönhet|^fordon$/i;
 const HOT = /dator|telefon|tele|foto|kamera|elektronik|ljud|verktyg|bygg|klock|spel|instrument/i;
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 const kr = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, " ") + " kr";
@@ -65,26 +65,39 @@ Deno.serve(async (req) => {
     if (C.cats_day !== today) {
       const tree: any = await api("/categories");
       const top = Array.isArray(tree) ? tree : tree.categories || tree.items || [];
-      const rows = top.filter((c: any) => c.id && !SKIP.test(c.name)).map((c: any) => ({ id: c.id, name: c.name, every_min: HOT.test(c.name) ? 1 : 5 }));
+      const rows = top.filter((c: any) => c.id && !SKIP.test(c.name)).map((c: any) => ({ id: c.id, name: c.name, every_min: HOT.test(c.name) ? 2 : 10 }));
       if (rows.length) { await sb.from("fyndradar_cats").upsert(rows); await put("cats_day", today); }
     }
     const { data: cats } = await sb.from("fyndradar_cats").select("*");
     const over = (c: any) => (now - new Date(c.new_at || 0).getTime()) / 6e4 / c.every_min;
-    const fresh = (cats || []).filter((c) => over(c) >= 0.8).sort((a, b) => over(b) - over(a)).slice(0, 5);
-    const auc = (cats || []).sort((a, b) => new Date(a.auc_at || 0).getTime() - new Date(b.auc_at || 0).getTime()).slice(0, 1);
-    const raw: any[] = [];
+    const min = Math.floor(now / 6e4), pace = (minute0: number) => Math.min(DAY_SEARCH, Math.floor(40 + minute0 * 6.5));
+    const fresh = (cats || []).filter((c) => over(c) >= 0.8).sort((a, b) => over(b) - over(a)).slice(0, 3);
+    const auc = min % 2 ? [] : (cats || []).sort((a, b) => new Date(a.auc_at || 0).getTime() - new Date(b.auc_at || 0).getTime()).slice(0, 1);
+    const raw: any[] = [], cars: any[] = [], typos = Object.keys(TYPOS);
+    const search = (o: any) => api("/search/advanced", { itemStatus: "Active", itemsPerPage: 240, pageNumber: 1, ...o }) as Promise<any>;
     if (st.searches < DAY_SEARCH) {
-      const rs = await Promise.allSettled([
+      const jobs: Promise<any>[] = [
         ...fresh.map(async (c) => {
-          const r: any = await api("/search/advanced", { categoryId: c.id, itemType: "BuyItNow", itemStatus: "Active", orderBy: "StartDateDescending", itemsPerPage: 240, pageNumber: 1 });
+          const r = await search({ categoryId: c.id, itemType: "BuyItNow", orderBy: "StartDateDescending" });
           raw.push(...(r.items || [])); await sb.from("fyndradar_cats").update({ new_at: st.last_run }).eq("id", c.id);
         }),
         ...auc.map(async (c) => {
-          const r: any = await api("/search/advanced", { categoryId: c.id, itemType: "Auction", itemStatus: "Active", orderBy: "EndDateAscending", priceMinimum: 200, itemsPerPage: 240, pageNumber: c.auc_page });
+          const r = await search({ categoryId: c.id, itemType: "Auction", orderBy: "EndDateAscending", priceMinimum: 200, pageNumber: c.auc_page });
           const it = r.items || []; raw.push(...it.filter((x: any) => inWindow(x.endDate, now)));
           await sb.from("fyndradar_cats").update({ auc_at: st.last_run, auc_page: nextPage(c.auc_page, it, now, r.totalNumberOfPages) }).eq("id", c.id);
         }),
-      ]);
+        // Bilar: varannan minut de nyaste, varannan minut nästa sida i hela beståndet.
+        (async () => {
+          const page = min % 2 ? 1 : (st.car_page || 2);
+          const r = await search({ categoryId: CARS, orderBy: "StartDateDescending", pageNumber: page });
+          cars.push(...(r.items || [])); if (page > 1) st.car_page = page >= (r.totalNumberOfPages || 1) ? 2 : page + 1;
+        })(),
+      ];
+      if (min % 3 === 0) jobs.push((async () => {
+        const w = typos[(min / 3) % typos.length], r = await search({ categoryId: 0, searchWords: w, orderBy: "StartDateDescending" });
+        raw.push(...(r.items || []).filter((x: any) => typoIn(x.shortDescription) && (x.itemType !== "Auction" || inWindow(x.endDate, now))));
+      })());
+      const rs = await Promise.allSettled(jobs);
       st.searches += rs.length;
       const bad = rs.find((r) => r.status === "rejected") as PromiseRejectedResult | undefined;
       if (bad) st.error = String(bad.reason?.message || bad.reason);
@@ -96,13 +109,16 @@ Deno.serve(async (req) => {
       const l = toListing(x); if (!l || ids.has(l.ext_id) || reject(l.title, x.longDescription)) continue;
       const m = modelKey(l.title); if (!m || m.key.length < 3) continue;
       if (l.kind === "auktion" && !inWindow(l.ends_at, now)) continue;
-      ids.add(l.ext_id); cand.push({ ...l, model: m.key, typ: m.typ });
+      ids.add(l.ext_id); const typo = typoIn(l.title);
+      cand.push({ ...l, model: m.key, typ: m.typ, ...(typo ? { info: { typo } } : {}) });
     }
-    st.seen += raw.length;
+    const carCand: any[] = [];
+    for (const x of cars) { const l = toCar(x); if (l && !ids.has(l.ext_id)) { ids.add(l.ext_id); carCand.push(l); } }
+    st.seen += raw.length + cars.length;
     const pk = (l: any) => l.model;
-    const known = new Map<string, any>(), keys = [...new Set(cand.map(pk))];
-    for (let i = 0; i < keys.length; i += 80) {
-      const { data } = await sb.from("fyndradar_prices").select("*").in("pk", keys.slice(i, i + 80));
+    const known = new Map<string, any>(), keys = [...new Set([...cand, ...carCand].map(pk))];
+    for (let i = 0; i < keys.length; i += 60) {
+      const { data } = await sb.from("fyndradar_prices").select("*").in("pk", keys.slice(i, i + 60));
       for (const r of data || []) known.set(r.pk, r);
     }
     const deals: any[] = [], pend = new Map<string, any>();
@@ -113,12 +129,19 @@ Deno.serve(async (req) => {
       const prio = l.typ - l.price, o = pend.get(pk(l));
       if (worth(l.price, l.typ) && (!o || prio > o.prio)) pend.set(pk(l), { pk: pk(l), model: l.model, category_id: l.category_id, prio, cand: l, queued_at: st.last_run });
     }
+    const thisYear = new Date(now).getUTCFullYear();
+    for (const l of carCand) {
+      const v = known.get(l.model);
+      if (v?.fetched_at && now - new Date(v.fetched_at).getTime() < 7 * 864e5) { add(l, carValue(v.comps, l)); continue; }
+      const prio = carGuess(l, thisYear) / l.price, o = pend.get(l.model);
+      if (prio > 0.9 && (!o || prio > o.prio)) pend.set(l.model, { pk: l.model, model: l.model, category_id: l.category_id, prio, cand: l, queued_at: st.last_run });
+    }
     if (pend.size) await sb.from("fyndradar_prices").upsert([...pend.values()]);
 
     // Prisuppslag: högst 950 per dygn, jämnt fördelade så att de räcker hela dagen.
     const minute = (now - Date.parse(today)) / 6e4, left = Math.min(4, Math.floor(80 + minute * 0.6) - st.prices, DAY_PRICE - st.prices);
     if (left > 0) {
-      const { data: q } = await sb.from("fyndradar_prices").select("*").not("cand", "is", null).gte("queued_at", new Date(now - 2 * 36e5).toISOString()).order("prio", { ascending: false }).limit(left);
+      const { data: q } = await sb.from("fyndradar_prices").select("*").not("cand", "is", null).not("pk", "like", "bil|%").gte("queued_at", new Date(now - 2 * 36e5).toISOString()).order("prio", { ascending: false }).limit(left);
       for (const r of q || []) {
         st.prices++; let v: any = {};
         const from = new Date(now - 90 * 864e5).toISOString().slice(0, 10);
@@ -126,13 +149,35 @@ Deno.serve(async (req) => {
         catch (e: any) { if (e.status !== 400 && e.status !== 404) throw e; }
         const p = valueFrom(v.items, r.model);
         await sb.from("fyndradar_prices").update({ ...p, fetched_at: st.last_run, cand: null }).eq("pk", r.pk);
-        if (r.cand.kind === "fast" || inWindow(r.cand.ends_at, now)) add(r.cand, p);
+        if (r.cand.kind !== "auktion" || inWindow(r.cand.ends_at, now)) add(r.cand, p);
       }
     }
 
-    for (const { l, j } of deals) {
+    // Jämförelsebilar: samma modell och årsmodell plus minus ett år. Används i sju dagar.
+    const room = Math.min(3, pace(minute) - st.searches);
+    if (room > 0) {
+      const { data: q } = await sb.from("fyndradar_prices").select("*").not("cand", "is", null).like("pk", "bil|%").order("prio", { ascending: false }).limit(room);
+      for (const r of q || []) {
+        const c = r.cand, y = c.info.year; st.searches++;
+        const res = await search({ categoryId: CARS, searchWords: c.info.brand + " " + c.info.model, numberAttributes: [{ key: "model_year_numeric", filterFrom: y - 1, filterTo: y + 1 }] });
+        const g = [c.info.brand, c.info.model, c.info.fuel, c.info.gear].join("|"), comps = (res.items || []).map(toComp).filter((x: any) => x && x.g === g);
+        const v = carValue(comps, c);
+        await sb.from("fyndradar_prices").update({ comps, suggested: v.suggested, low: v.low, high: v.high, fetched_at: st.last_run, cand: null }).eq("pk", r.pk);
+        add(c, v);
+      }
+    }
+
+    // Läs hela annonsen innan ett nytt fynd visas. Dolda och avslutade kommer inte tillbaka.
+    const seenIds = new Set<string>();
+    if (deals.length) { const { data } = await sb.from("fyndradar_items").select("ext_id").eq("source", "tradera").in("ext_id", deals.map((d) => d.l.ext_id)); for (const r of data || []) seenIds.add(r.ext_id); }
+    const newDeals = deals.filter((d) => !seenIds.has(d.l.ext_id)).sort((a, b) => b.j.score - a.j.score).slice(0, 8);
+    for (const d of newDeals) {
+      const it: any = await api("/items/" + d.l.ext_id).catch((e: any) => { if (e.status === 404 || e.status === 410) return null; throw e; });
+      d.bad = !it || it.status?.ended || (d.l.kind === "bil" ? badCar(d.l.title, it.longDescription) : badItem(it.longDescription));
+    }
+    for (const { l, j, bad } of newDeals) {
       const { typ: _t, ...row } = l;
-      await sb.from("fyndradar_items").upsert({ ...row, value: j.value, low: j.low, high: j.high, score: j.score, wary: j.wary, checked_at: st.last_run }, { onConflict: "source,ext_id" });
+      await sb.from("fyndradar_items").upsert({ ...row, value: j.value, low: j.low, high: j.high, score: j.score, wary: j.wary, ended: !!bad, checked_at: st.last_run }, { onConflict: "source,ext_id" });
     }
 
     // Kontrollera att visade fynd finns kvar och har samma pris.
@@ -141,7 +186,7 @@ Deno.serve(async (req) => {
       const u: any = { checked_at: st.last_run };
       try {
         const it: any = await api("/items/" + r.ext_id);
-        const price = r.kind === "fast" ? it.buyItNowPrice : it.nextBid || it.maxBid;
+        const price = r.kind !== "auktion" ? it.buyItNowPrice : it.nextBid || it.maxBid;
         if (it.status?.ended || it.status?.gotWinner || !price) u.ended = true;
         else { const j = judge({ ...r, price }, { suggested: r.value, low: r.low }, S.min_save); u.price = price; u.bids = it.totalBids ?? r.bids; if (j) u.score = j.score; else u.ended = true; }
       } catch (e: any) { if (e.status === 404 || e.status === 410) u.ended = true; else throw e; }
@@ -153,9 +198,9 @@ Deno.serve(async (req) => {
     let n = 0;
     for (const r of hot || []) {
       if (n >= 3) break;
-      if (r.price / r.value > S.push_ratio || r.value - r.price < S.min_save) continue;
+      if (r.kind === "bil" ? r.price / r.value > 0.62 || r.value - r.price < 20000 : r.price / r.value > S.push_ratio || r.value - r.price < S.min_save) continue;
       if (r.kind === "auktion" && !inWindow(r.ends_at, now)) continue;
-      if (await push({ title: `${kr(r.price)}: ${r.title}`.slice(0, 90), body: `${r.kind === "auktion" ? "Auktion. " : ""}Brukar säljas för ${kr(r.value)}.${r.wary ? " Misstänkt billigt, kontrollera noga." : ""}`, url: r.url, tag: r.ext_id })) {
+      if (await push({ title: `${kr(r.price)}: ${r.title}`.slice(0, 90), body: `${r.kind === "auktion" ? "Auktion. " : ""}${r.kind === "bil" ? `${r.info.year}, ${Math.round(r.info.km / 10)} mil. Liknande ligger ute för` : "Brukar säljas för"} ${kr(r.value)}.${r.wary ? " Misstänkt billigt, kontrollera noga." : ""}`, url: r.url, tag: r.ext_id })) {
         await sb.from("fyndradar_items").update({ notified_at: st.last_run }).eq("id", r.id); n++;
       }
     }
@@ -163,6 +208,6 @@ Deno.serve(async (req) => {
       await sb.from("fyndradar_items").delete().lt("found_at", new Date(now - 7 * 864e5).toISOString());
       await sb.from("fyndradar_prices").delete().is("fetched_at", null).lt("queued_at", new Date(now - 6 * 36e5).toISOString());
     }
-    return done({ raw: raw.length, cand: cand.length, deals: deals.length, pushed: n });
+    return done({ raw: raw.length, cand: cand.length, cars: carCand.length, deals: deals.length, nya: newDeals.length, pushed: n });
   } catch (e: any) { st.error = String(e?.message || e).slice(0, 200); return done(); }
 });
