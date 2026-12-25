@@ -118,7 +118,9 @@ export function valueFrom(sold,key){
   return {suggested:q(.5),low:q(.25),high:q(.75),cats};
 }
 // Rätt kategori och ett samlat pris, annars är jämförelsen inte att lita på.
-export const fits=(l,v)=>Array.isArray(v?.comps)&&v.comps.includes(l.category_id)&&v.low>=v.suggested*.35;
+// Breda namn rymmer både billigt och dyrt: kräv att sålda priser ligger tätt.
+const BROAD=new Set('stig lindberg|lisa larson|gunnar nylund|signe persson|marianne westman|hertha bengtson|ingrid atterberg|wilhelm kåge|karin björquist|erik höglund|bertil vallien|kaj franck|oiva toikka|sarpaneva|wirkkala|sven palmqvist|simon gate|georg jensen|josef frank|svenskt tenn|skultuna|royal copenhagen|bing gröndahl|kosta boda|orrefors|iittala|rosenthal|wedgwood|meissen|herend|versace|hermès|sèvres|lalique|baccarat|arabia muminmugg'.split('|'));
+export const fits=(l,v)=>Array.isArray(v?.comps)&&v.comps.includes(l.category_id)&&v.low>=v.suggested*(BROAD.has(String(l.model||'').split('|')[1])?.6:.35);
 
 export const worth=(price,typ)=>typ==null?price>=150:price>=Math.max(150,typ*.08)&&price<=typ*.8;
 
