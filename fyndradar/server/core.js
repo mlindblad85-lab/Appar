@@ -4,6 +4,8 @@ export const BRANDS = {dji:3000,iphone:3500,ipad:3000,macbook:6000,airpods:1000,
 const STOP = new Set('ny nya nytt nyskick oanvänd oanvänt säljes säljs fin fint fina bra skick mycket i med och en ett på till för från som är komplett billigt original äkta originalkartong kartong låda box kvitto garanti inkl inklusive samt vit svart blå röd grön grå silver guld rosa lila white black blue red green grey gray gold pink the a new superfin toppskick begagnad kr snabb affär obs frakt surfplatta digitalkamera systemkamera systemkamerahus kamera mobiltelefon mobil telefon smartphone drönare hörlurar trådlösa spelkonsol konsol'.split(' '));
 const BAD = /\b(trasig\w*|defekt\w*|sönder|reservdel\w*|för delar|till delar|parts only|for parts|fungerar (ej|inte)|funkar (ej|inte)|startar (ej|inte)|låst|icloud|kopia|replika|replica|fake|dummy|attrapp|endast (kartong|låda|box)|tom(ma)? (kartong|låda|box)|box only|empty box|bara (kartong|låda)|sprucken|spräckt|skärmskad\w*|skadad\w*|skada\b|repobjekt|rep-objekt|och andra|köpes|sökes|skrot|(ej|inte) testa(t|d)|otesta(t|d))/i;
 const ACC = /(fodral|skal\b|skärmskydd|laddare|laddkabel|kabel\b|batteri(er)?\b|adapter|hållare|manual|bruksanvisning|propell\w*|linsskydd|motljusskydd|fjärrkontroll|väska|\bcase\b|\bcover\b|charger|armband|rem\b|klistermärke|affisch|poster|reklam|broschyr|tillbehör|dammpås\w*|filter\b|kåpa|knapp\w*|handkontroll\w*|dualsense|dualshock|joy-?con\w*|brännare|minneskort|minne\b|ersättning\w*|kudd(e|ar)\b|öronkudd\w*|gångjärn|\bdock\b|keyboard|tangentbord|etui|\w*krok\b|\bdelar\b|fötter|diskett\w*|\w*grepp\b|härdat|\blcd\b|-skärm|\blp\b|vinyl|\bcd\b|pok[eé]mon|toner|bläck\w*|\bfot\b|headset|\bgrepp\b|stativ|passar|kompatibel)/i;
+// Reservdelar till telefoner, surfplattor, datorer och konsoler
+const PART = /\bincell\b|\b(iphone|ipad|galaxy|macbook|pixel|ps\d|playstation|switch|watch)\b.*(skärm|display|moderkort|logikkort|kameramodul|baksida|bakstycke|\bglas\b|högtalare|flexkabel|kylfläkt|nätaggregat)/i;
 const PRE = /^(till|för|for)\s|\b(till|för|for|to)\s+(\w+\s)?(playstation|ps\d|xbox|nintendo|iphone|ipad|macbook|samsung|galaxy|dji|gopro|garmin|sony|canon|nikon|dyson|makita|apple|bose)\b/i;
 
 export function norm(t){return String(t||'').toLowerCase().replace(/\d+[.,]\d+\s*(gb|tb)\b/g,' ').replace(/[^\p{L}\p{N}+]+/gu,' ').replace(/(\d+)\s+(gb|tb|mm)\b/g,'$1$2').trim()}
@@ -32,7 +34,7 @@ export function modelKey(title){
 
 export function reject(title,desc){
   const t=String(title||'');
-  return BAD.test(t)||ACC.test(t)||PRE.test(t)||BAD.test(String(desc||'').slice(0,1500));
+  return BAD.test(t)||ACC.test(t)||PRE.test(t)||PART.test(t)||BAD.test(String(desc||'').slice(0,1500));
 }
 
 export function toListing(it){
