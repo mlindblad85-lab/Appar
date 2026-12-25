@@ -200,7 +200,12 @@ Deno.serve(async (req) => {
       if (n >= 3) break;
       if (r.kind === "bil" ? r.price / r.value > 0.62 || r.value - r.price < 20000 : r.price / r.value > S.push_ratio || r.value - r.price < S.min_save) continue;
       if (r.kind === "auktion" && !inWindow(r.ends_at, now)) continue;
-      if (await push({ title: `${kr(r.price)}: ${r.title}`.slice(0, 90), body: `${r.kind === "auktion" ? "Auktion. " : ""}${r.kind === "bil" ? `${r.info.year}, ${Math.round(r.info.km / 10)} mil. Liknande ligger ute för` : "Brukar säljas för"} ${kr(r.value)}.${r.wary ? " Misstänkt billigt, kontrollera noga." : ""}`, url: r.url, tag: r.ext_id })) {
+      const warn = r.wary ? "Misstänkt billigt, kontrollera säljaren. " : "";
+      const end = r.ends_at ? new Date(r.ends_at).toLocaleTimeString("sv-SE", { timeZone: "Europe/Stockholm", hour: "2-digit", minute: "2-digit" }) : "";
+      const text = r.kind === "bil" ? `${r.info.year}, ${kr(r.info.km / 10).replace(" kr", "")} mil, ${String(r.info.fuel).toLowerCase()}, ${String(r.info.gear).toLowerCase()}. Liknande ligger ute för ${kr(r.value)}.`
+        : r.kind === "auktion" ? `Slutar ${end}. ${r.bids || 0} bud. Brukar säljas för ${kr(r.value)}.`
+        : `Spara ${kr(r.value - r.price)}. Brukar säljas för ${kr(r.value)}. Fast pris.`;
+      if (await push({ title: `${kr(r.price)}: ${r.title}`.slice(0, 90), body: warn + text, url: r.url, tag: r.ext_id })) {
         await sb.from("fyndradar_items").update({ notified_at: st.last_run }).eq("id", r.id); n++;
       }
     }

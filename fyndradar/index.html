@@ -5,83 +5,129 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fyndradar">
 <style>
 @font-face{font-family:Archivo;src:url(archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
-:root{--bg:#E9ECE8;--card:#fff;--ink:#17201B;--mut:#56615A;--line:#CDD4CE;--tag:#FFD91A;--tagink:#17140A;--red:#C4161C;--btn:#17201B;--btnt:#fff;color-scheme:light dark}
+:root{--bg:#E9ECE8;--card:#fff;--ink:#17201B;--mut:#56615A;--line:#CDD4CE;--tag:#FFD91A;--tagink:#17140A;--red:#B3141A;--btn:#17201B;--btnt:#fff;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#161A18;--card:#212724;--ink:#EDF1EE;--mut:#A3AEA7;--line:#37403B;--red:#FF8A83;--btn:#EDF1EE;--btnt:#17201B}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Archivo,system-ui,sans-serif;-webkit-text-size-adjust:100%}
-main{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
-button,input,select{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}:focus-visible{outline:3px solid #2F6FDE;outline-offset:2px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:24px;font-stretch:85%;font-weight:800;margin:0}
-.icon{background:none;border:0;min-width:44px;height:44px;margin-right:-10px;text-decoration:underline;text-underline-offset:3px}
-#stat{color:var(--mut);font-size:14px;margin:0 0 16px}
-.note{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 16px;font-size:15px}
-h2{font-size:18px;font-weight:700;margin:32px 0 4px}h2+p{margin:0 0 10px;color:var(--mut);font-size:14px}
-.top{background:var(--tag);color:var(--tagink);border-radius:6px;padding:16px;margin-bottom:12px;--mut:#4D4413;--btn:#17140A;--btnt:#fff;--red:#A30D13}
-.two{background:var(--card);border-radius:6px;padding:14px 16px;margin-bottom:12px;border-top:6px solid var(--tag)}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px}.row img{width:92px;height:92px;object-fit:cover;border-radius:4px;background:#fff}
-.t{font-weight:600;overflow-wrap:anywhere;margin:0;font-size:17px;line-height:1.3}
-.pris{font-stretch:75%;font-weight:900;font-size:40px;line-height:1;margin:8px 0 6px;font-variant-numeric:tabular-nums}.top .pris{font-size:68px;letter-spacing:-.01em}
-.info{margin:0;font-size:15px}.info b{font-weight:700}.meta{margin:4px 0 0;font-size:14px;color:var(--mut)}.wary{margin:8px 0 0;font-size:14px;font-weight:600;color:var(--red)}
-.act{display:flex;gap:10px;margin-top:14px}.b{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:6px;border:0;background:var(--btn);color:var(--btnt);font-weight:700;text-decoration:none}.b.main{flex:1}
-.g{background:none;color:inherit;border:1px solid currentColor;font-weight:500}
-ul{list-style:none;margin:0;padding:0}li{border-top:1px solid var(--line)}li a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:12px 0;text-decoration:none;min-height:48px;align-items:center}
-li .p{text-align:right;font-weight:800;font-stretch:80%;font-size:20px;white-space:nowrap}li small{display:block;color:var(--mut);font-size:14px;font-weight:400;font-stretch:100%}
-dialog{border:0;border-radius:12px;background:var(--card);color:var(--ink);width:min(92vw,440px);padding:20px}dialog::backdrop{background:#000a}dialog h2{margin:0 0 14px}
-label{display:block;font-weight:600;margin:16px 0 6px}select,input{width:100%;min-height:46px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);padding:0 12px;font-size:16px}
-.hint{font-size:14px;color:var(--mut);margin:6px 0 0}[hidden]{display:none!important}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.45 Archivo,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}a{color:inherit;touch-action:manipulation}:focus-visible{outline:3px solid #2F6FDE;outline-offset:2px}
+p,h1,h2,h3{margin:0;overflow-wrap:anywhere}[hidden]{display:none!important}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:1.5rem;font-stretch:85%;font-weight:800}
+.link{background:none;border:0;min-height:44px;min-width:44px;padding:0;text-decoration:underline;text-underline-offset:3px}
+#stat{color:var(--mut);font-size:.875rem;margin:0 0 14px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0 0 14px}.note h2{font-size:1.125rem;font-weight:700;margin:0 0 4px}
+.sec{font-size:1.125rem;font-weight:700;margin:32px 0 6px}
+.c{background:var(--card);border-radius:6px;padding:14px 16px 16px;margin:0 0 12px;position:relative}
+.top,.none{border-radius:6px 28px 6px 6px}
+.top{background:var(--tag);color:var(--tagink);--mut:#4D4413;--btn:#17140A;--btnt:#fff;--red:#A30D13;--line:#D9B700}
+.top::after,.none::after{content:"";position:absolute;top:14px;right:14px;width:16px;height:16px;border-radius:50%;background:var(--bg)}
+.none{border:2px solid var(--ink);padding:18px 16px 20px;position:relative}.none::after{background:none;border:2px solid var(--ink)}
+.none h2{font-size:2rem;font-weight:900;font-stretch:75%;line-height:1.1;margin:0 28px 8px 0}
+.k{display:flex;flex-wrap:wrap;gap:0 8px;font-size:.875rem;line-height:1.45;color:var(--mut);margin:0 0 6px}.top .k{padding-right:28px}.k b{color:var(--ink);font-weight:700}.top .k b{color:var(--tagink)}
+.k .ny{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}.r img{width:92px;height:92px;object-fit:cover;border-radius:4px;background:var(--line);display:block}
+.t{font-weight:600;font-size:1.0625rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pris{font-stretch:75%;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.top .pris{font-size:clamp(3rem,17vw,4.25rem);letter-spacing:-.01em;margin:8px 0 4px}
+.top .r .pris{font-size:clamp(2.1rem,11.5vw,3.5rem)}.fakta{font-size:.9375rem;margin-top:4px}
+.two .pris{display:inline-block;background:var(--tag);color:var(--tagink);font-size:1.875rem;padding:6px 14px 4px 10px;border-radius:4px 14px 4px 4px;margin:10px 0 8px}
+.save{font-size:1.25rem;line-height:1.25;font-weight:800;font-stretch:85%}.sub{font-size:.875rem;color:var(--mut);margin-top:3px}
+.wary{margin-top:8px;font-size:.875rem;font-weight:600;color:var(--red)}
+.act{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.b{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 18px;border-radius:6px;border:0;background:var(--btn);color:var(--btnt);font-weight:700;text-decoration:none;text-align:center}.b.main{flex:1 1 auto}
+.b.g{background:none;color:inherit;border:1px solid currentColor;font-weight:500}
+ul{list-style:none;margin:0;padding:0}ul>li{border-top:1px solid var(--line)}li a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:12px 0;text-decoration:none;min-height:48px;align-items:center}
+li .p{text-align:right;font-weight:800;font-stretch:80%;font-size:1.25rem;white-space:nowrap}li small{display:block;color:var(--mut);font-size:.875rem;font-weight:400;font-stretch:100%}
+.foot{font-size:.875rem;color:var(--mut);margin-top:28px;display:grid;gap:8px}
+#bar{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 16px;min-height:52px;z-index:2}#bar .link{font-weight:700}
+dialog{border:0;border-radius:16px 16px 0 0;background:var(--card);color:var(--ink);width:100%;max-width:560px;margin:auto auto 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:90dvh;overflow:auto}dialog::backdrop{background:#000a}dialog h2{font-size:1.25rem;font-weight:800;font-stretch:85%;margin:0 0 12px}
+.nrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 14px;border-bottom:1px solid var(--line)}.nrow strong{display:block}
+label{display:block;font-weight:600;margin:16px 0 6px}select,input{width:100%;min-height:46px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);padding:0 12px;font-size:max(16px,1rem)}
+.hint{font-size:.875rem;color:var(--mut);margin:6px 0 0}#pm ol{margin:6px 0 0;padding-left:22px}
+@media(max-width:300px){.r,li a{grid-template-columns:minmax(0,1fr)}li .p{text-align:left}}
 </style></head><body><main>
-<header><h1>Fyndradar</h1><button class="icon" id="open" hidden>Inställningar</button></header>
-<p id="stat" aria-live="polite"></p><div id="app"></div>
+<header><h1>Fyndradar</h1><button class="link" id="open" hidden>Inställningar</button></header>
+<p id="stat"></p><div id="app"></div>
 </main>
+<div id="bar" hidden><span id="bart" role="status"></span><button class="link" id="barb"></button></div>
 <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">Inställningar</h2>
-<button class="b main" id="pb" style="width:100%">Slå på notiser</button><p class="hint" id="pm" aria-live="polite"></p>
-<label for="ms">Minsta besparing</label><select id="ms"><option value="200">200 kr<option value="500">500 kr<option value="1000">1 000 kr<option value="2000">2 000 kr<option value="5000">5 000 kr</select>
+<div class="nrow"><div><strong>Notiser</strong><span class="hint" id="pn"></span></div><button class="b g" id="pb"></button></div><p class="hint" id="pm" role="status"></p>
+<label for="ms">Visa fynd där jag sparar minst</label><select id="ms"><option value="200">200 kr<option value="500">500 kr<option value="1000">1 000 kr<option value="2000">2 000 kr<option value="5000">5 000 kr</select>
+<p class="hint">Gäller både listan och notiserna. För bilar är gränsen alltid minst 10 000 kr.</p>
 <label for="pr">Skicka notis när priset är högst</label><select id="pr"><option value="0.2">20 % av normalpriset<option value="0.3">30 % av normalpriset<option value="0.4">40 % av normalpriset<option value="0.5">50 % av normalpriset</select>
-<p class="hint">Ändringen gäller från nästa sökning.</p>
+<p class="hint">40 % betyder att en vara som brukar kosta 1 000 kr får kosta högst 400 kr. Bilar har en egen gräns, minst 20 000 kr under liknande bilar.</p>
 <div class="act"><button class="b main" id="save">Spara</button><button class="b g" id="close">Stäng</button></div></dialog>
 <script>
 const SB='https://zlmtmewpxsmbeifuarrr.supabase.co',KEY='sb_publishable_5k0nkdXLbMnR2t-GTFCCvg_dPpK5QOu',$=i=>document.getElementById(i);
-const store={get(){try{return localStorage.getItem('fyndradar_kod')||''}catch{return ''}},set(v){try{localStorage.setItem('fyndradar_kod',v)}catch{}}};
-let code=store.get(),F=null,gone=new Set(),old=false;
-const h=location.hash.match(/kod=([\w-]+)/);if(h){code=h[1];store.set(code);history.replaceState(null,'',location.pathname)}
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),kr=n=>Math.round(n).toLocaleString('sv-SE')+' kr',safe=u=>/^https:\/\//.test(u||'')?esc(u):'#';
-const ago=t=>{const m=Math.max(0,Math.round((Date.now()-new Date(t))/6e4));return m<1?'nyss':m<60?m+' min sedan':m<1440?Math.round(m/60)+' tim sedan':Math.round(m/1440)+' dagar sedan'};
-const left=t=>{const m=Math.max(0,Math.round((new Date(t)-Date.now())/6e4));return m<60?m+' min':Math.floor(m/60)+' tim '+m%60+' min'};
+const ls={get(k){try{return localStorage.getItem('fyndradar_'+k)||''}catch{return ''}},set(k,v){try{localStorage.setItem('fyndradar_'+k,v)}catch{}}};
+let code=ls.get('kod'),F=null,gone=new Set(),old=false,pushOn=null,last='',shown='',held=false,barT=0,undo=null;
+const since=+ls.get('sist')||Date.now();
+const h=location.hash.match(/kod=([\w-]+)/);if(h){code=h[1];ls.set('kod',code);history.replaceState(null,'',location.pathname+location.search)}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nb=s=>s.replace(/ /g,'\u00a0'),kr=n=>nb(Math.round(+n||0).toLocaleString('sv-SE')+' kr'),safe=u=>/^https:\/\//.test(u||'')?esc(u):'#';
+const mins=t=>Math.round((new Date(t)-Date.now())/6e4);
+const ago=t=>{const m=Math.max(0,-mins(t))||0;return m<1?'nyss':m<60?`för ${m} min sedan`:m<1440?`för ${Math.round(m/60)} tim sedan`:m<2880?'i går':`för ${Math.floor(m/1440)} dagar sedan`};
+const left=t=>{const m=mins(t);return m<1?'mindre än en minut':m<60?m+' min':`${Math.floor(m/60)} tim ${m%60} min`};
+const kl=t=>new Date(t).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});
+const opened=new Set(ls.get('oppnade').split(',').filter(Boolean));
 const soon=m=>new Date(Date.now()+m*6e4).toISOString();
-const demo=()=>[{id:-1,title:'DJI Neo 2 drönare, oanvänd',kind:'fast',price:350,value:2650,wary:true,found_at:soon(-2)},{id:-2,title:'Festool TS 55 sänksåg med skena',kind:'auktion',price:1450,value:4200,bids:3,ends_at:soon(155),found_at:soon(-14)},{id:-6,title:'Volvo V70 D4 Momentum',kind:'bil',price:89000,value:139000,info:{year:2015,km:168000,fuel:'Diesel',gear:'Automat'},found_at:soon(-9)},{id:-3,title:'Sony WH-1000XM5 hörlurar',kind:'fast',price:700,value:2100,found_at:soon(-6)},{id:-4,title:'iPhone 14 128 GB',kind:'auktion',price:1500,value:3700,bids:6,ends_at:soon(204),found_at:soon(-31)},{id:-5,title:'Garmin Fenix 7',kind:'fast',price:1400,value:3300,found_at:soon(-48)}].map(d=>({...d,url:'https://www.tradera.com/',demo:true}));
-async function rpc(f,a){const r=await fetch(SB+'/rest/v1/rpc/fyndradar_'+f,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code,...a})});if(!r.ok)throw Error(r.status);return r.json()}
-const carText=d=>`${d.info.year}, ${Math.round(d.info.km/10).toLocaleString('sv-SE')} mil, ${esc(d.info.fuel.toLowerCase())}, ${esc(d.info.gear.toLowerCase())}`;
-function card(d,i){return `<article class="${i?'two':'top'}"><div class="${d.image?'row':''}"><div><p class="t">${esc(d.title)}</p><p class="pris">${kr(d.price)}</p></div>${d.image?`<img src="${safe(d.image)}" alt="" loading="lazy">`:''}</div>
-<p class="info">${d.kind==='bil'?'Liknande bilar ligger ute för':'Brukar säljas för'} ${kr(d.value)}. Du sparar <b>${kr(d.value-d.price)}</b>.</p>
-<p class="meta">${d.kind==='auktion'?`Auktion, ${d.bids||0} bud, slutar om ${left(d.ends_at)}`:d.kind==='bil'?carText(d):'Fast pris'}. Hittad ${ago(d.found_at)}.</p>
-${d.info&&d.info.typo?'<p class="meta">Felstavad annons, så färre hittar den.</p>':''}${d.kind==='bil'?'<p class="meta">Kontrollera skulder, besiktning och skick innan du betalar.</p>':''}
-${d.wary?`<p class="wary">Misstänkt billigt. ${d.kind==='bil'?'Betala inget i förskott.':'Kontrollera säljaren och betala via Tradera.'}</p>`:''}
-<div class="act"><a class="b main" href="${safe(d.url)}" target="_blank" rel="noopener">${d.demo?'Öppna Tradera':'Visa på Tradera'}</a><button class="b g" data-hide="${d.id}">Dölj</button></div></article>`}
-function draw(){
-  $('open').hidden=false;const s=F.status||{},live=s.connected,ds=(live?F.deals:demo()).filter(d=>!gone.has(d.id)),stale=live&&Date.now()-new Date(s.last_run)>6e5;
-  $('stat').textContent=old?'Ingen kontakt just nu. Du ser det senaste som hämtades.':live?`Senast sökt ${ago(s.last_run)}. ${(s.seen||0).toLocaleString('sv-SE')} annonser lästa i dag.`:'Visar testdata';
-  let o='';
-  if(!live)o+='<p class="note">Fynden här är påhittade så att du ser hur appen fungerar. Riktiga fynd visas när Traderas nyckel är inlagd.</p>';
-  else if(s.error)o+=`<p class="note">Senaste sökningen fick problem: ${esc(s.error)}. Appen försöker igen av sig själv.</p>`;
+const DEMO=[{id:-1,title:'DJI Neo 2 drönare, oanvänd',kind:'fast',price:350,value:2650,wary:true,found_at:soon(-2)},{id:-2,title:'Festol TS55 sänksåg med skena',kind:'auktion',price:1450,value:4200,bids:3,ends_at:soon(155),found_at:soon(-14),info:{typo:'festol'}},{id:-6,title:'Volvo V70 D4 Momentum',kind:'bil',price:89000,value:139000,info:{year:2015,km:168000,fuel:'Diesel',gear:'Automat'},found_at:soon(-9)},{id:-3,title:'Sony WH-1000XM5 hörlurar',kind:'fast',price:700,value:2100,found_at:soon(-6)}].map(d=>({...d,url:'https://www.tradera.com/',demo:true}));
+async function rpc(f,a,keep){const r=await fetch(SB+'/rest/v1/rpc/fyndradar_'+f,{method:'POST',keepalive:!!keep,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code,...a})});if(!r.ok)throw Error(r.status);return r.json()}
+const car=d=>d.kind==='bil'&&d.info?`${+d.info.year||''}, ${nb(Math.round((+d.info.km||0)/10).toLocaleString('sv-SE')+' mil')}, ${esc(String(d.info.fuel||'').toLowerCase())}, ${esc(String(d.info.gear||'').toLowerCase())}`:'';
+const typ=d=>({fast:'Fast pris',auktion:'Auktion',bil:'Bil'}[d.kind]||'')+(d.info&&d.info.typo?', felstavad':'');
+const tid=d=>d.kind==='auktion'?`slutar ${kl(d.ends_at)}, om ${left(d.ends_at)}, ${+d.bids||0} bud`:'hittad '+ago(d.found_at);
+const ny=d=>!d.demo&&new Date(d.found_at)>since;
+function card(d,i){return `<article class="c ${i?'two':'top'}" aria-labelledby="t${d.id}"><p class="k">${opened.has(String(d.id))?'<b>Öppnad</b>':ny(d)?'<b class="ny">Ny</b>':''}<b>${typ(d)}</b><span>${tid(d)}</span></p>
+<div class="${d.image?'r':''}"><div><h2 class="t" id="t${d.id}">${esc(d.title)}</h2>${d.kind==='bil'?`<p class="fakta">${car(d)}</p>`:''}${d.kind==='auktion'?'<p class="fakta">Bud just nu</p>':''}<p class="pris">${kr(d.price)}</p></div>${d.image?`<img src="${safe(d.image)}" alt="" loading="lazy">`:''}</div>
+<p class="save">${d.kind==='bil'?`${kr(d.value-d.price)} under liknande bilar`:d.kind==='auktion'?`${kr(d.value-d.price)} under normalpris`:`Du sparar ${kr(d.value-d.price)}`}</p>
+<p class="sub">${d.kind==='bil'?`Liknande ligger ute för ${kr(d.value)}`:'Brukar säljas för '+kr(d.value)}${d.kind==='auktion'?`<br>Räknas som fynd upp till ungefär ${kr(Math.floor(d.value*.5/50)*50)}`:''}</p>
+${d.wary?`<p class="wary">Misstänkt billigt. ${d.kind==='bil'?'Betala inget i förskott.':'Kolla säljaren och betala via Tradera.'}</p>`:''}
+<div class="act"><a class="b main" data-f="v${d.id}" href="${safe(d.url)}" target="_blank" rel="noopener">${d.demo?'Öppna Tradera':'Visa på Tradera'}</a><button class="b g" data-f="h${d.id}" data-hide="${d.id}" aria-label="Dölj ${esc(d.title)}">Dölj</button></div></article>`}
+const list=()=>((F.status||{}).connected?(F.deals||[]):DEMO).filter(d=>!gone.has(d.id)&&d.price>0&&d.value>0&&(d.kind!=='auktion'||mins(d.ends_at)>0));
+function html(){
+  const s=F.status||{},live=s.connected,ds=list(),stale=live&&Date.now()-new Date(s.last_run)>6e5;let o='';
+  if(!live)o+='<p class="note">Fynden här är påhittade så att du ser hur appen fungerar.</p>';
   else if(stale)o+='<p class="note">Sökningen verkar ha stannat. Fynden kan vara gamla.</p>';
-  o+=ds.length?ds.slice(0,3).map(card).join(''):'<p class="note">Inga fynd just nu. Appen behöver några dagar för att lära sig vad varor brukar kosta.</p>';
-  if(ds.length>3)o+='<h2>Fler fynd</h2><p>Lite mindre att spara eller mindre säkra.</p><ul>'+ds.slice(3).map(d=>`<li><a href="${safe(d.url)}" target="_blank" rel="noopener"><span>${esc(d.title)}<small>${d.kind==='auktion'?'Slutar om '+left(d.ends_at):d.kind==='bil'?carText(d):'Fast pris'}</small></span><span class="p">${kr(d.price)}<small>${d.kind==='bil'?'liknande':'normalt'} ${kr(d.value)}</small></span></a></li>`).join('')+'</ul>';
-  o+='<h2>Nytt på Klaravik</h2>'+(F.klaravik.length?'<p>Från dina bevakningar. Moms och avgift kan tillkomma.</p><ul>'+F.klaravik.map(d=>`<li><a href="${safe(d.url)}" target="_blank" rel="noopener"><span>${esc(d.title)}</span><small>${ago(d.found_at)}</small></a></li>`).join('')+'</ul>':'<p>Inte kopplat ännu. Här visas objekt från dina bevakningsmejl.</p>');
-  if(live)o+='<p class="meta" style="margin-top:28px">Normalpriserna kommer från Tradera och bygger på sålda varor. Bilar jämförs med vad liknande bilar ligger ute för. Frakt ingår inte.</p>';
-  $('app').innerHTML=o}
-function ask(m=''){$('open').hidden=true;$('stat').textContent='';$('app').innerHTML=`<form class="note" id="f"><label for="k" style="margin-top:0">Din kod</label><input id="k" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="ke"><p class="hint" id="ke" aria-live="polite">${m}</p><div class="act"><button class="b main">Öppna</button></div></form>`;
-  $('f').onsubmit=e=>{e.preventDefault();const v=$('k').value.trim();code=(v.match(/kod=([\w-]+)/)||[,v])[1];if(!code){$('ke').textContent='Skriv in koden först.';return}load()}}
-async function load(){if(!code)return ask();try{const r=await rpc('feed',{});if(!r){store.set('');code='';F=null;return ask('Koden stämmer inte. Kontrollera att hela koden är med.')}F=r;old=false;store.set(code);draw()}catch{old=true;if(F)draw();else $('stat').textContent='Ingen kontakt. Kontrollera nätet, appen försöker igen snart.'}}
-$('app').onclick=e=>{const b=e.target.closest('[data-hide]');if(!b)return;const id=+b.dataset.hide;gone.add(id);draw();if(id>0)rpc('hide',{p_item:id}).catch(()=>{})};
-const can=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
-const sub=async()=>can()?(await navigator.serviceWorker.ready).pushManager.getSubscription():null;
-async function pst(){if(!can()){$('pb').hidden=true;$('pm').textContent='Lägg först till appen på hemskärmen och öppna den därifrån. Då går det att slå på notiser.';return}$('pb').hidden=false;$('pb').textContent=await sub()?'Stäng av notiser':'Slå på notiser'}
-$('pb').onclick=async()=>{const m=$('pm');try{const s=await sub();if(s){await rpc('push_delete',{p_endpoint:s.endpoint});await s.unsubscribe();m.textContent='Notiserna är avstängda.'}else{
-  if(await Notification.requestPermission()!=='granted'){m.textContent='Telefonen tillåter inte notiser. Ändra det i telefonens inställningar för Fyndradar.';return}
-  const raw=atob(F.vapid.replace(/-/g,'+').replace(/_/g,'/')),n=await(await navigator.serviceWorker.ready).pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(raw,c=>c.charCodeAt(0))});
-  if(!await rpc('push_save',{p_sub:n.toJSON()}))throw 0;m.textContent='Klart. En testnotis är på väg.'}}catch{m.textContent='Det gick inte just nu. Försök igen om en stund.'}pst()};
-$('open').onclick=()=>{const s={min_save:500,push_ratio:.4,...F.settings};$('ms').value=s.min_save;$('pr').value=String(s.push_ratio);$('pm').textContent='';pst();$('dlg').showModal()};
-$('close').onclick=()=>$('dlg').close();
-$('save').onclick=async()=>{try{await rpc('settings',{p_min_save:+$('ms').value,p_push_ratio:+$('pr').value});$('dlg').close();load()}catch{$('pm').textContent='Det gick inte att spara. Försök igen.'}};
+  if(live&&!stale&&s.error)o+='<p class="note">Senaste sökningen gick inte igenom. Appen försöker igen av sig själv.</p>';
+  o+=ds.length?ds.slice(0,3).map(card).join(''):`<section class="none"><h2>Inget fynd just nu</h2><p>${pushOn===false?'Appen söker varje minut. Slå på notiser så missar du inget.':'Appen söker varje minut och skickar en notis när något dyker upp.'}</p>${pushOn===false?'<div class="act"><button class="b" data-f="nt" data-set>Slå på notiser</button></div>':''}</section>`;
+  if(ds.length>3)o+='<h2 class="sec">Fler fynd</h2><ul>'+ds.slice(3).map(d=>`<li><a data-f="l${d.id}" href="${safe(d.url)}" target="_blank" rel="noopener"><span>${esc(d.title)}<small>${opened.has(String(d.id))?'Öppnad. ':ny(d)?'Ny. ':''}${typ(d)}, ${d.kind==='bil'?car(d):tid(d)}</small>${d.wary?'<small class="wary" style="margin-top:2px;font-weight:600;color:var(--red)">Misstänkt billigt</small>':''}</span><span class="p">${kr(d.price)}<small>${d.kind==='bil'?'liknande':'normalt'} ${kr(d.value)}</small></span></a></li>`).join('')+'</ul>';
+  if((F.klaravik||[]).length)o+='<h2 class="sec">Nytt på Klaravik</h2><ul>'+F.klaravik.map(d=>`<li><a href="${safe(d.url)}" target="_blank" rel="noopener"><span>${esc(d.title)}</span><small>${ago(d.found_at)}</small></a></li>`).join('')+'</ul>';
+  if(live)o+=`<div class="foot">${ds.some(d=>d.kind==='bil')?'<p>Kontrollera skulder, besiktning och skick innan du betalar en bil.</p>':''}<p>Normalpriset bygger på vad liknande varor sålts för på Tradera. Bilar jämförs med vad liknande bilar ligger ute för. Frakt ingår inte.</p><p>${(s.seen||0).toLocaleString('sv-SE')} annonser lästa i dag.</p></div>`;
+  return o}
+function draw(force){
+  $('open').hidden=false;const s=F.status||{};
+  $('stat').textContent=old?'Ingen kontakt just nu. Du ser det senaste som hämtades.':s.connected?`Sökte ${ago(s.last_run)}`:'Visar testdata';
+  const ids=list().map(d=>d.id).join();
+  // Flytta inte innehållet under fingret: nya fynd väntar tills man trycker eller är högst upp
+  if(!force&&shown&&ids!==shown&&scrollY>120){if(list().some(d=>!shown.split(',').includes(String(d.id))))bar('Nya fynd har kommit','Visa',()=>{scrollTo(0,0);draw(true)},0);return}
+  if(!force&&held)return;
+  const o=html();if(o===last)return;const f=document.activeElement?.dataset?.f;$('app').innerHTML=o;last=o;shown=ids||'-';if(f)$('app').querySelector(`[data-f="${f}"]`)?.focus({preventScroll:true})}
+function bar(t,b,fn,ms){clearTimeout(barT);$('bart').textContent=t;$('barb').textContent=b;$('barb').onclick=()=>{$('bar').hidden=true;clearTimeout(barT);fn()};$('bar').hidden=false;if(ms)barT=setTimeout(()=>{$('bar').hidden=true},ms)}
+const commit=keep=>{if(!undo)return;clearTimeout(undo.t);const id=undo.id;undo=null;if(id>0)rpc('hide',{p_item:id},keep).then(x=>{if(!x)throw 0}).catch(()=>{if(keep)return;gone.delete(id);draw(true);bar('Det gick inte att dölja','Försök igen',()=>hide(id),8000)})};
+function hide(id){commit();const nx=list()[list().findIndex(d=>d.id===id)+1];gone.add(id);undo={id,t:setTimeout(()=>commit(),6000)};draw(true);if(nx)$('app').querySelector(`[data-f="h${nx.id}"]`)?.focus({preventScroll:true});bar('Fyndet är dolt','Ångra',()=>{if(undo){clearTimeout(undo.t);undo=null}gone.delete(id);draw(true)},6000)}
+addEventListener('pagehide',()=>commit(true));
+function ask(m='',v=''){last='';shown='';$('open').hidden=true;$('stat').textContent='Letar efter varor på Tradera som säljs långt under normalpris.';$('app').innerHTML=`<form class="note" id="f"><label for="k" style="margin-top:0">Klistra in din länk eller kod</label><input id="k" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="ke"><p class="hint" id="ke" role="alert">${m}</p><div class="act"><button class="b main">Öppna</button></div></form>`;
+  $('k').value=v;if(m){$('k').setAttribute('aria-invalid','true');$('k').focus()}
+  $('k').oninput=()=>{$('ke').textContent='';$('k').removeAttribute('aria-invalid')};
+  $('f').onsubmit=e=>{e.preventDefault();const v=$('k').value.trim();code=(v.match(/kod=([\w-]+)/)||[,v])[1].toLowerCase();if(!code){$('ke').textContent='Klistra in länken eller koden först.';return}$('ke').textContent='Öppnar.';load()}}
+async function load(){if(!code)return ask();let r;try{r=await rpc('feed',{})}catch{return lost()}
+  if(!r){const c=code;ls.set('kod','');code='';F=null;return ask('Koden stämmer inte. Kontrollera att hela koden är med.',c)}const first=!F;F=r;old=false;ls.set('kod',code);draw(first)}
+function lost(){old=true;if(F)return draw();if($('ke')){$('ke').textContent='Ingen kontakt. Kontrollera nätet och försök igen.';return}
+  $('stat').textContent='';$('app').innerHTML='<div class="note"><h2>Ingen kontakt</h2><p>Kontrollera nätet. Appen försöker igen var 30:e sekund.</p><div class="act"><button class="b" data-retry>Försök nu</button></div></div>'}
+$('app').addEventListener('click',e=>{const b=e.target.closest('[data-hide],[data-set],[data-retry]');if(!b)return;if(b.dataset.hide)hide(+b.dataset.hide);else if('set'in b.dataset)openSet();else load()});
+$('app').addEventListener('click',e=>{const a=e.target.closest('a[data-f]');if(a){opened.add(a.dataset.f.slice(1));ls.set('oppnade',[...opened].slice(-200).join())}});
+$('app').addEventListener('error',e=>{if(e.target.tagName==='IMG'){e.target.parentNode.className='';e.target.remove()}},true);
+addEventListener('pointerdown',()=>{held=true},{passive:true});for(const n of ['pointerup','pointercancel'])addEventListener(n,()=>setTimeout(()=>{held=false},400),{passive:true});
+const can=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const ready=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,n)=>setTimeout(n,4000))]);
+const sub=async()=>{try{return can()?await(await ready()).pushManager.getSubscription():null}catch{return null}};
+async function pst(){$('pn').textContent=pushOn?'På':'Av';$('pb').textContent=pushOn?'Stäng av':'Slå på';$('pb').hidden=!can();const s=await sub();pushOn=!!s;$('pn').textContent=s?'På':'Av';$('pb').hidden=!can();$('pb').textContent=s?'Stäng av':'Slå på';if(!can()&&ios)$('pm').innerHTML='Så får du notiser på iPhone:<ol><li>Öppna sidan i Safari.<li>Tryck på Dela.<li>Välj Lägg till på hemskärmen.<li>Öppna Fyndradar därifrån och klistra in din kod igen.</ol>';else if(!can())$('pm').textContent='Den här webbläsaren stödjer inte notiser. Öppna appen i Chrome i stället.';if(F)draw()}
+$('pb').onclick=async()=>{const m=$('pm'),b=$('pb');if(b.disabled)return;b.disabled=true;m.textContent='Vänta lite.';try{const s=await sub();if(s){await rpc('push_delete',{p_endpoint:s.endpoint});await s.unsubscribe();m.textContent='Notiserna är avstängda.'}
+  else if(await Notification.requestPermission()!=='granted')m.textContent='Telefonen tillåter inte notiser. Ändra det för Fyndradar i telefonens inställningar eller i webbläsarens inställningar för sidan.';
+  else{const raw=atob(F.vapid.replace(/-/g,'+').replace(/_/g,'/')),n=await(await ready()).pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(raw,c=>c.charCodeAt(0))});
+  if(!await rpc('push_save',{p_sub:n.toJSON()}))throw 0;m.textContent='Klart. En testnotis är på väg.'}}catch{m.textContent='Det gick inte just nu. Försök igen om en stund.'}b.disabled=false;pst()};
+function openSet(){const s={min_save:500,push_ratio:.4,...F.settings};$('ms').value=s.min_save;$('pr').value=String(s.push_ratio);$('pm').textContent='';pst();$('dlg').showModal()}
+$('open').onclick=openSet;$('close').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg')&&e.clientY<$('dlg').getBoundingClientRect().top)$('dlg').close()};
+$('save').onclick=async()=>{try{if(!await rpc('settings',{p_min_save:+$('ms').value,p_push_ratio:+$('pr').value}))throw 0;$('dlg').close();bar('Sparat. Gäller nya fynd.','Okej',()=>{},4000);load()}catch{$('pm').textContent='Det gick inte att spara. Försök igen.'}};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-load();setInterval(()=>{if(!document.hidden&&code&&F)load()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code)load()});
+addEventListener('hashchange',()=>{const m=location.hash.match(/kod=([\w-]+)/);if(m){code=m[1];history.replaceState(null,'',location.pathname);load()}});
+load();pst();setInterval(()=>{if(!document.hidden&&code)load()},30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(F)ls.set('sist',Date.now())}else if(code)load()});addEventListener('online',()=>{if(code)load()});
 </script></body></html>
