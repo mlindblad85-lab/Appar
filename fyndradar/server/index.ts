@@ -1,6 +1,6 @@
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { fits, DAY, priority, modelKey, reject, toListing, judge, inWindow, nextPage, parseKlaravik, worth, query, valueFrom, TYPOS, typoIn, toCar, toComp, carGuess, carValue, badCar, badItem, elsewhere } from "./core.js";
+import { gate, fits, DAY, priority, modelKey, reject, toListing, judge, inWindow, nextPage, parseKlaravik, worth, query, valueFrom, TYPOS, typoIn, toCar, toComp, carGuess, carValue, badCar, badItem, elsewhere } from "./core.js";
 
 // Fyndradar: körs varje minut av pg_cron. Läser Traderas officiella API. Lägger aldrig bud.
 const API = "https://api.tradera.com/v4";
@@ -174,7 +174,7 @@ Deno.serve(async (req) => {
     const newDeals = deals.filter((d) => !seenIds.has(d.l.ext_id)).sort((a, b) => b.j.score - a.j.score).slice(0, 8);
     for (const d of newDeals) {
       const it: any = await api("/items/" + d.l.ext_id).catch((e: any) => { if (e.status === 404 || e.status === 410) return null; throw e; });
-      d.bad = !it || it.status?.ended || (d.l.kind === "bil" ? badCar(d.l.title, it.longDescription) || elsewhere(it.seller?.alias, it.longDescription) : badItem(it.longDescription));
+      d.bad = !it || it.status?.ended || (d.l.kind === "bil" ? badCar(d.l.title, it.longDescription) || elsewhere(it.seller?.alias, it.longDescription) : badItem(it.longDescription)) || !!gate(d.l, it.longDescription);
     }
     for (const { l, j, bad } of newDeals) {
       const { typ: _t, prio: _p, ...row } = l;
@@ -191,7 +191,7 @@ Deno.serve(async (req) => {
       try {
         const it: any = await api("/items/" + r.ext_id);
         const price = r.kind !== "auktion" ? it.buyItNowPrice : it.nextBid || it.maxBid;
-        if (it.status?.ended || it.status?.gotWinner || !price || (r.kind === "bil" ? badCar(r.title, it.longDescription) || elsewhere(it.seller?.alias, it.longDescription) : reject(r.title) || badItem(it.longDescription))) u.ended = true;
+        if (it.status?.ended || it.status?.gotWinner || !price || (r.kind === "bil" ? badCar(r.title, it.longDescription) || elsewhere(it.seller?.alias, it.longDescription) : reject(r.title) || badItem(it.longDescription)) || gate({ ...r, price }, it.longDescription)) u.ended = true;
         else { const j = judge({ ...r, price }, { suggested: r.value, low: r.low }, S.min_save); u.price = price; u.bids = it.totalBids ?? r.bids; if (j) u.score = j.score; else u.ended = true; }
       } catch (e: any) { if (e.status === 404 || e.status === 410) u.ended = true; else throw e; }
       await sb.from("fyndradar_items").update(u).eq("id", r.id);

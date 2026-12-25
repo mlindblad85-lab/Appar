@@ -116,10 +116,25 @@ export const elsewhere=(alias,d)=>AUCTIONEER.test(String(alias||''))||ELSEWHERE.
 export const plain=h=>dec(String(h||'').replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(+n)));
 export const badCar=(t,d)=>BADCAR.test(String(t||''))||BADCAR.test(plain(d).slice(0,4000))||BADCAR2.test(String(t||''))||BADCAR2.test(plain(d).slice(0,4000));
 export const badItem=d=>BAD.test(plain(d).slice(0,1500).replace(/(se|läs|läs hela) (beskrivning|text)\p{L}*/giu,' '));
+// ---- Kvalitetsgrind: hellre få och bra fynd än många tveksamma ----
+// "Inga sprickor" och "utan fel" är bra tecken och ska inte läsas som varningar.
+const NEG=/(\binga?\b|\binget\b|\butan\b|\binte (några|någon|något)\b|\bvarken\b|\bno\b|\bwithout\b)\s+(\p{L}+[\s,]+(eller |och |or )?){0,4}?(sprick\p{L}*|skad\p{L}*|defekt\p{L}*|fel\p{L}*|rep(a|or|ig)\b|buckl\p{L}*|rost\p{L}*|problem|anmärkning\p{L}*|brister|läckage|missljud|glapp|damages?|scratch\p{L}*|cracks?|issues?|faults?)/giu;
+const FAULT=/(sprick|sprucken|sprucket|spräck|trasig|sönder|defekt|\bpaj\b|kass\b|glapp|flimr|inbränn|döda pixlar|fläckar (på|i) skärm|låst\b|icloud|(fungerar|funkar|startar|laddar|går) (tyvärr )?(ej|inte|bara|endast|dåligt|sådär)|(har|hade) inte (fungerat|funkat|gjort)|slutat (fungera|funka)|(ej|inte|aldrig) (blivit )?(testa|funktionstesta|provad|kontrollera|verifiera)|otesta|kan (inte|ej) (garantera|testa|verifiera)|okän(d|t) (skick|funktion)|(skick|funktion\p{L}*|batterihälsa\p{L}*) är okän|befintligt skick|reservdel|reparat|renoverings|för delar|behöver (en |ett |ny|nytt|nya|byt|lag|rep|åtgärd|fix|service|kärlek)|måste (byt|lag|åtgärd)|bör byt|rekommenderas att byta|(inget|utan|saknar|saknas|sitter inget) (batteri|laddare|skärm|hårddisk|fjärr|nyckel|moderkort)|saknas\b|tappad|vattenskad|fuktskad|fel på|tråkiga|brister|problem med|for parts|not working|broken|cracked|untested|as is\b|ingen garanti eller retur)/iu;
+const GOODSIGN=/(funger(ar|ande)|funkar|funktionstest|testa(d|t) och|nyskick|(mycket |väldigt |riktigt )?(bra|fint|gott|utmärkt|perfekt|toppen) skick|toppskick|felfri|oanvän|helt ny|oöppna|obruten|plomberad|knappt använ|sparsamt använ|varsamt|välskött|välvårda|inga (synliga )?(repor|fel|skador|märken)|fully (working|functional)|works (perfectly|great|well|fine)|(excellent|very good|good|mint|perfect) condition|runs well|\bnew\b|garanti kvar|kvitto finns)/iu;
+const CARFAULT=/((fungerar|funkar|startar|går|laddar) (tyvärr )?(ej|inte|dåligt|ojämnt)|trasig|sönder|defekt|läck(a|er|t|age)|behöver (en |ett |ny|nytt|nya|byt|lag|rep|åtgärd|fix|serva|svets|lack)|måste (byt|lag|åtgärd|svets)|bör byt|fel på|problem med|tråkiga|minus(et)? (är|med)|nackdel|brister|sliten bil|servo\p{L}* (tung|trög)|glapp|vibrer|rost(hål|skad|ig|angrep|at)|genomrost|underkänd|ombesikt|(ej|inte|o)\s?besiktig|avställd|körförbud|befintligt skick|renover|reservdel|kan (inte|ej) garantera|saknar (besiktning|registrering|nyckel)|krock|skada(d|t|n)\b|hagelskad)/iu;
+const CARGOOD=/(besiktigad|besiktad|nybesikt|servad|servicebok|full servicehistorik|fullservad|välskött|välvårda|mycket bra skick|fint skick|bra skick|gott skick|toppskick|felfri|fungerar (bra|perfekt|utmärkt)|funkar (bra|perfekt|utmärkt)|går (bra|perfekt|utmärkt|fint)|garanti)/iu;
+// Svarar med null när varan klarar grinden, annars med orsaken.
+export function gate(l,desc){
+  const d=plain(desc).slice(0,6000).replace(NEG,' ok '),t=String(l.title||'').replace(NEG,' ok ');
+  if(d.length<40)return 'för lite text';
+  if(l.kind==='bil'){if(l.price<20000)return 'för billig bil';if(CARFAULT.test(t)||CARFAULT.test(d))return 'fel nämns';return CARGOOD.test(t+' '+d)?null:'skick framgår inte'}
+  if(FAULT.test(t)||FAULT.test(d))return 'fel nämns';
+  return GOODSIGN.test(t+' '+d)?null:'skick framgår inte';
+}
 export function toCar(it){
   const A=it.attributeValues||{},t=n=>(A.termAttributeValues||[]).find(x=>x.name===n)?.values||[],num=n=>(A.numberAttributeValues||[]).find(x=>x.name===n)?.values?.[0];
   const brand=t('vehicle_brand')[0],model=t('car_model').find(x=>!/modeller$/i.test(x)),fuel=t('fuel_type')[0],gear=t('gearbox')[0],year=num('model_year_numeric'),km=num('mileage'),price=it.buyItNowPrice||0;
-  if(!brand||!model||!fuel||!gear||!(year>=2003)||!(km>=0)||price<8000||it.isEnded||badCar(it.shortDescription)||elsewhere(it.sellerAlias,it.shortDescription))return null;
+  if(!brand||!model||!fuel||!gear||!(year>=2003)||!(km>=0)||price<20000||it.isEnded||badCar(it.shortDescription)||elsewhere(it.sellerAlias,it.shortDescription))return null;
   return {source:'tradera',ext_id:String(it.id),title:String(it.shortDescription||'').slice(0,160),url:String(it.itemUrl||'').replace(/^http:/,'https:'),image:String(it.thumbnailLink||'').replace(/^http:/,'https:')||null,price,kind:'bil',bids:0,ends_at:null,category_id:it.categoryId,model:['bil',brand,model,fuel,gear,year].join('|'),info:{brand,model,fuel,gear,year,km}};
 }
 const PREM={porsche:3,'land rover':1.7,tesla:1.5,'mercedes-benz':1.5,mercedes:1.5,bmw:1.4,lexus:1.4,audi:1.3,volvo:1.2,toyota:1.05,volkswagen:1,kia:1,skoda:.95,renault:.75,peugeot:.75,'citroën':.7,opel:.7,fiat:.6,dacia:.6,nissan:.8};
