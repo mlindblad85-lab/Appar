@@ -1,10 +1,10 @@
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { gate, fits, DAY, priority, modelKey, reject, toListing, judge, inWindow, nextPage, parseKlaravik, worth, query, valueFrom, TYPOS, typoIn, toCar, toComp, carGuess, carValue, badCar, badItem, elsewhere } from "./core.js";
+import { scale, gate, fits, DAY, priority, modelKey, reject, toListing, judge, inWindow, nextPage, parseKlaravik, worth, query, valueFrom, TYPOS, typoIn, toCar, toComp, carGuess, carValue, badCar, badItem, elsewhere } from "./core.js";
 
 // Fyndradar: körs varje minut av pg_cron. Läser Traderas officiella API. Lägger aldrig bud.
 const API = "https://api.tradera.com/v4";
-const CARS = 1001, DAY_SEARCH = 9400, DAY_PRICE = 950;
+const CHINA = [2011, 2012, 2007, 2022], CARS = 1001, DAY_SEARCH = 9400, DAY_PRICE = 950;
 const SKIP = /frimärk|vykort|mynt|sedl|böcker|tidning|biljett|resor|samlarbild|dvd|kläder|skor$|accessoar|konst|samlarsak|antikt|smycken|barnartik|skönhet|^fordon$/i;
 const HOT = /dator|telefon|tele|foto|kamera|elektronik|ljud|verktyg|bygg|klock|spel|instrument/i;
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
@@ -66,7 +66,9 @@ Deno.serve(async (req) => {
       const tree: any = await api("/categories");
       const top = Array.isArray(tree) ? tree : tree.categories || tree.items || [];
       const rows = top.filter((c: any) => c.id && !SKIP.test(c.name)).map((c: any) => ({ id: c.id, name: c.name, every_min: HOT.test(c.name) ? 2 : 10 }));
-      if (rows.length) { await sb.from("fyndradar_cats").upsert(rows); await put("cats_day", today); }
+      // Porslin, glas och silver ligger under Antikt & Design
+      rows.push({ id: 2011, name: "Keramik & porslin, svenskt", every_min: 5 }, { id: 2012, name: "Keramik & porslin, utländskt", every_min: 5 }, { id: 2007, name: "Glas", every_min: 5 }, { id: 2022, name: "Silver", every_min: 10 });
+      if (rows.length > 4) { await sb.from("fyndradar_cats").upsert(rows); await put("cats_day", today); }
     }
     const { data: cats } = await sb.from("fyndradar_cats").select("*");
     const over = (c: any) => (now - new Date(c.new_at || 0).getTime()) / 6e4 / c.every_min;
@@ -82,7 +84,7 @@ Deno.serve(async (req) => {
           raw.push(...(r.items || [])); await sb.from("fyndradar_cats").update({ new_at: st.last_run }).eq("id", c.id);
         }),
         ...auc.map(async (c) => {
-          const r = await search({ categoryId: c.id, itemType: "Auction", orderBy: "EndDateAscending", priceMinimum: 100, pageNumber: c.auc_page });
+          const r = await search({ categoryId: c.id, itemType: "Auction", orderBy: "EndDateAscending", priceMinimum: CHINA.includes(c.id) ? 1 : 100, pageNumber: c.auc_page });
           const it = r.items || []; raw.push(...it.filter((x: any) => inWindow(x.endDate, now, DAY)));
           await sb.from("fyndradar_cats").update({ auc_at: st.last_run, auc_page: nextPage(c.auc_page, it, now, r.totalNumberOfPages) }).eq("id", c.id);
         }),
@@ -111,7 +113,7 @@ Deno.serve(async (req) => {
       const m = modelKey(l.title); if (!m || m.key.length < 3) continue;
       if (l.kind === "auktion" && !inWindow(l.ends_at, now, DAY)) continue;
       ids.add(l.ext_id); const typo = typoIn(l.title);
-      cand.push({ ...l, model: m.key, typ: m.typ, prio: priority(l, m, now), ...(typo ? { info: { typo } } : {}) });
+      cand.push({ ...l, model: m.key, typ: m.typ, prio: priority(l, m, now), china: !!m.china, ...(typo || m.china ? { info: { ...(typo ? { typo } : {}), ...(m.china ? { antal: m.qty } : {}) } } : {}) });
     }
     const carCand: any[] = [];
     for (const x of cars) { const l = toCar(x); if (l && !ids.has(l.ext_id)) { ids.add(l.ext_id); carCand.push(l); } }
@@ -126,9 +128,9 @@ Deno.serve(async (req) => {
     const add = (l: any, v: any) => { const j = judge(l, v, S.min_save); if (j) deals.push({ l, j }); };
     for (const l of cand) {
       const v = known.get(pk(l));
-      if (v?.fetched_at && v.comps && now - new Date(v.fetched_at).getTime() < 14 * 864e5) { if (fits(l, v)) add(l, v); continue; }
+      if (v?.fetched_at && v.comps && now - new Date(v.fetched_at).getTime() < 14 * 864e5) { const w = scale(l, v); if (fits(l, w)) add(l, w); continue; }
       const prio = l.prio, o = pend.get(pk(l));
-      if (worth(l.price, l.typ) && (!o || prio > o.prio)) pend.set(pk(l), { pk: pk(l), model: l.model, category_id: l.category_id, prio, cand: l, queued_at: st.last_run });
+      if ((l.china || worth(l.price, l.typ)) && (!o || prio > o.prio)) pend.set(pk(l), { pk: pk(l), model: l.model, category_id: l.category_id, prio, cand: l, queued_at: st.last_run });
     }
     const thisYear = new Date(now).getUTCFullYear();
     for (const l of carCand) {
@@ -145,12 +147,13 @@ Deno.serve(async (req) => {
       const { data: q } = await sb.from("fyndradar_prices").select("*").not("cand", "is", null).not("pk", "like", "bil|%").gte("queued_at", new Date(now - 2 * 36e5).toISOString()).order("prio", { ascending: false }).limit(left);
       for (const r of q || []) {
         st.prices++; let v: any = {};
-        const from = new Date(now - 90 * 864e5).toISOString().slice(0, 10);
+        const from = new Date(now - (r.model.startsWith("porslin|") ? 45 : 90) * 864e5).toISOString().slice(0, 10);
         try { v = await api(`/pricing/sold-items?query=${encodeURIComponent(query(r.model))}&soldFrom=${from}`); }
         catch (e: any) { if (e.status !== 400 && e.status !== 404) throw e; }
         const { cats: comps = [], ...p }: any = valueFrom(v.items, r.model);
         await sb.from("fyndradar_prices").update({ ...p, comps, fetched_at: st.last_run, cand: null }).eq("pk", r.pk);
-        if (fits(r.cand, { ...p, comps }) && (r.cand.kind !== "auktion" || inWindow(r.cand.ends_at, now, DAY))) add(r.cand, p);
+        const w = scale(r.cand, { ...p, comps });
+        if (fits(r.cand, w) && (r.cand.kind !== "auktion" || inWindow(r.cand.ends_at, now, DAY))) add(r.cand, w);
       }
     }
 
@@ -177,7 +180,7 @@ Deno.serve(async (req) => {
       d.bad = !it || it.status?.ended || (d.l.kind === "bil" ? badCar(d.l.title, it.longDescription) || elsewhere(it.seller?.alias, it.longDescription) : badItem(it.longDescription)) || !!gate(d.l, it.longDescription);
     }
     for (const { l, j, bad } of newDeals) {
-      const { typ: _t, prio: _p, ...row } = l;
+      const { typ: _t, prio: _p, china: _c, ...row } = l;
       await sb.from("fyndradar_items").upsert({ ...row, value: j.value, low: j.low, high: j.high, score: j.score, wary: j.wary, ended: !!bad, checked_at: st.last_run }, { onConflict: "source,ext_id" });
     }
 

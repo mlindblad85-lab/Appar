@@ -29,7 +29,35 @@ function generic(w,title){
   let e=m+1;while(e<w.length&&e<m+3&&/^(mk\d|mark|ii|iii|iv|pro|max|plus|mini|ultra|se|g\d|gen\d|\d{3,4}|[a-z]{0,2}\d{2,4}[a-z]{0,3})$/.test(w[e])&&!UNIT.test(w[e]))e++;
   return {key:w.slice(0,e).join(' '),typ:null,gen:true,good:GOOD.has(w[0])||Object.hasOwn(BRANDS,w[0])};
 }
+// ---- Porslin, glas och silver: serie eller formgivare plus vilken del det är, räknat per styck ----
+const SERIES='berså|spisa ribb|prunus|tahiti|blå aster|turtur|karneval|pungo|reptil|salix|fortuna|blå eld|gröna anna|pomona|mon amie|ostindia|blå blom|picknick|swedish grace|sundborn|filippa|my garden|argenta|surrea|stig lindberg|lisa larson|wilhelm kåge|berndt friberg|gunnar nylund|stålhane|karin björquist|signe persson|marianne westman|hertha bengtson|ingrid atterberg|flora danica|musselmalet|blå blomst|blå vifte|konkylie|meissen|herend|versace|hermès|paratiisi|figgjo lotte|old country roses|wedgwood|rosenthal|sèvres|savoy|ravenna|bertil vallien|kaj franck|oiva toikka|erik höglund|simon gate|edvin öhrström|sven palmqvist|helena tynell|wirkkala|sarpaneva|ultima thule|kastehelmi|lalique|baccarat|intermezzo|georg jensen|wiwen nilsson|josef frank|svenskt tenn|skultuna|royal copenhagen|bing gröndahl|kosta boda|orrefors|iittala'.split('|');
+const PIECE=[['mumin',/mumin\s?mugg/],['espressokopp',/(espresso|mocka)\s?kopp/],['tekopp',/te\s?kopp/],['kaffekopp',/kaffe\s?kopp|\bkopp(ar)?\b/],['mugg',/mugg(ar)?\b/],['djuptallrik',/(djup|sopp)(a)?\s?tallrik/],['mattallrik',/(mat|flat|middags)(a)?\s?tallrik/],['assiett',/assiett/],['sockerskål',/socker\s?skål/],['terrin',/terrin/],['kaffekanna',/kaffe\s?kanna|kaffe\s?panna/],['tekanna',/te\s?kanna/],['gräddkanna',/(grädd|mjölk)\s?kanna/],['kanna',/kanna|tillbringare/],['vas',/\bvas(er)?\b|\p{L}+vas\b/u],['skål',/skål(ar)?\b/],['uppläggningsfat',/(uppläggnings|serverings)\s?fat/],['champagneglas',/champagne\s?glas/],['vinglas',/vin\s?glas|vitvinsglas|rödvinsglas/],['snapsglas',/snaps\s?glas/],['karaff',/karaff/],['ljusstake',/ljusstak/],['lykta',/lykta/],['figurin',/figurin|figur\b|skulptur/],['lejon',/lejon/],['katt',/\bkatt/],['hund',/\bhund|bulldog/],['fågel',/fågel/],['burk',/burk\b/],['kastrull',/kastrull|gryta/],['armband',/armband|armring/],['brosch',/brosch/],['ring',/\bring\b/],['tallrik',/tallrik/]];
+const NOTCHINA=/(tyg|\bduk|kudd|handduk|gardin|tapet|bricka|plåt|papper|servett|vykort|magnet|nyckelring|kopia|liknande|i stil|inspirerad|endast lock|\block till|andra sorter|2:?a sorter|ii:?a? ?sorter|sekunda|\bbok\b|katalog|affisch|poster|servis|delar|blandat|parti|\bset\b|samling)/i;
+const CHINAFAULT=/(nagg|flis(a|or|ig)|krackel|spri(ck|cka)|sprucken|lagad|limmad|lagning|kantstött|glasyr(fel|skad|släpp)|missfärg|sliten dekor|slitage (på|i) dekor|defekt|skadad|trasig)/i;
+const TAL={en:1,ett:1,två:2,tre:3,fyra:4,fem:5,sex:6,sju:7,åtta:8,nio:9,tio:10,tolv:12};
+export function china(title){
+  const t=' '+String(title||'').toLowerCase().replace(/[^\p{L}\p{N}:]+/gu,' ')+' ';
+  if(NOTCHINA.test(t))return null;
+  const p=PIECE.find(x=>x[1].test(t));if(!p)return null;
+  const serie=p[0]==='mumin'?'arabia muminmugg':SERIES.find(x=>t.includes(' '+x+' '));if(!serie)return null;
+  const n=t.match(/ (\d{1,2}) ?(st|stycken|x|kaffe|te|kopp|mugg|tallrik|mat|djup|assiett|glas|vin|snaps|champagne|skål|vas)/)||t.match(/ (två|tre|fyra|fem|sex|sju|åtta|nio|tio|tolv) (?!cm)/);
+  const qty=n?(+n[1]||TAL[n[1]]||1):1;
+  if(qty<1||qty>24)return null;
+  // Flertal utan antal: vi vet inte hur många som ingår.
+  if(!n&&/(koppar|muggar|tallrikar|assietter|skålar|vaser|ljusstakar)\b/.test(t))return null;
+  return {key:'porslin|'+serie+'|'+p[0],typ:null,china:true,qty};
+}
+export function chinaValue(sold,key){
+  const base=[],cnt={};for(const x of sold||[]){const m=china(x.title);if(x.soldPrice>0&&m&&m.key===key&&!CHINAFAULT.test(x.title)){base.push({p:x.soldPrice/m.qty,c:x.categoryId});cnt[x.categoryId]=(cnt[x.categoryId]||0)+1}}
+  const cats=Object.keys(cnt).filter(c=>cnt[c]>=base.length*.15).map(Number),use=base.filter(x=>cats.includes(x.c)).map(x=>x.p).sort((a,b)=>a-b);
+  if(use.length<6)return {suggested:null,low:null,high:null};
+  const q=f=>{const i=(use.length-1)*f,a=Math.floor(i);return Math.round(use[a]+(use[Math.ceil(i)]-use[a])*(i-a))};
+  return {suggested:q(.5),low:q(.25),high:q(.75),cats};
+}
+// Priserna sparas per styck och räknas upp till antalet i annonsen.
+export const scale=(l,v)=>{const n=l.info?.antal||1;return n===1?v:{...v,suggested:v.suggested&&v.suggested*n,low:v.low&&v.low*n,high:v.high&&v.high*n}};
 export function modelKey(title){
+  const c=china(title);if(c)return c;
   const flat=' '+norm(title)+' ',nm=NAMED.find(x=>flat.includes(' '+x+' '));
   if(nm&&flat.indexOf(' '+nm+' ')<30&&!/ (airpods pro|steam deck|oura ring) \d/.test(flat))return {key:nm,typ:3000,gen:true};
   const k=modelKey0(title);
@@ -76,8 +104,9 @@ const VAR=/^(pro|max|plus|mini|ultra|air|lite|fe|se|oled|ti|super|slim|ii|iii|mk
 // Samma ord i rubriken och inga andra modellord räknas också som samma vara.
 function loose(title,key){const t=norm(title).split(' '),k=key.split(' ');return k.length>1&&k.every(x=>t.includes(x))&&!t.some(x=>VAR.test(x)&&!k.includes(x))}
 const gb=k=>k.replace(/ \d+(gb|tb)\b/g,'');
-export const query=gb;
+export const query=k=>k.startsWith('porslin|')?k.split('|')[1]:gb(k);
 export function valueFrom(sold,key){
+  if(key.startsWith('porslin|'))return chinaValue(sold,key);
   const base=[];for(const x of sold||[]){if(!(x.soldPrice>0)||reject(x.title))continue;const m=modelKey(x.title);if((m&&gb(m.key)===gb(key))||loose(x.title,key))base.push({k:m?m.key:key,p:x.soldPrice,c:x.categoryId})}
   const same=base.filter(x=>x.k===key),pool=same.length>=4?same:base,cnt={};
   // Bara kategorier där varan verkligen brukar säljas. Skal och reservdelar ligger i andra kategorier.
@@ -118,7 +147,8 @@ export const badCar=(t,d)=>BADCAR.test(String(t||''))||BADCAR.test(plain(d).slic
 export const badItem=d=>BAD.test(plain(d).slice(0,1500).replace(/(se|läs|läs hela) (beskrivning|text)\p{L}*/giu,' '));
 // ---- Kvalitetsgrind: hellre få och bra fynd än många tveksamma ----
 // "Inga sprickor" och "utan fel" är bra tecken och ska inte läsas som varningar.
-const NEG=/(\binga?\b|\binget\b|\butan\b|\binte (några|någon|något)\b|\bvarken\b|\bno\b|\bwithout\b)\s+(\p{L}+[\s,]+(eller |och |or )?){0,4}?(sprick\p{L}*|skad\p{L}*|defekt\p{L}*|fel\p{L}*|rep(a|or|ig)\b|buckl\p{L}*|rost\p{L}*|problem|anmärkning\p{L}*|brister|läckage|missljud|glapp|damages?|scratch\p{L}*|cracks?|issues?|faults?)/giu;
+const DEF='(nagg\\p{L}*|flis\\p{L}*|krackel\\p{L}*|sprick\\p{L}*|skad\\p{L}*|defekt\\p{L}*|fel\\p{L}*|rep(a|or|ig)\\b|buckl\\p{L}*|rost\\p{L}*|problem|anmärkning\\p{L}*|brister|läckage|missljud|glapp|damages?|scratch\\p{L}*|cracks?|issues?|faults?)';
+const NEG=new RegExp('(\\binga?\\b|\\binget\\b|\\butan\\b|\\binte (några|någon|något)\\b|\\bvarken\\b|\\bno\\b|\\bwithout\\b)\\s+(\\p{L}+[\\s,]+(eller |och |or )?){0,4}?'+DEF+'((\\s*,|\\s+eller|\\s+och|\\s+or|\\s+and)\\s+(\\p{L}+\\s+)?'+DEF+')*','giu');
 const FAULT=/(sprick|sprucken|sprucket|spräck|trasig|sönder|defekt|\bpaj\b|kass\b|glapp|flimr|inbränn|döda pixlar|fläckar (på|i) skärm|låst\b|icloud|(fungerar|funkar|startar|laddar|går) (tyvärr )?(ej|inte|bara|endast|dåligt|sådär)|(har|hade) inte (fungerat|funkat|gjort)|slutat (fungera|funka)|(ej|inte|aldrig) (blivit )?(testa|funktionstesta|provad|kontrollera|verifiera)|otesta|kan (inte|ej) (garantera|testa|verifiera)|okän(d|t) (skick|funktion)|(skick|funktion\p{L}*|batterihälsa\p{L}*) är okän|befintligt skick|reservdel|reparat|renoverings|för delar|behöver (en |ett |ny|nytt|nya|byt|lag|rep|åtgärd|fix|service|kärlek)|måste (byt|lag|åtgärd)|bör byt|rekommenderas att byta|(inget|utan|saknar|saknas|sitter inget) (batteri|laddare|skärm|hårddisk|fjärr|nyckel|moderkort)|saknas\b|tappad|vattenskad|fuktskad|fel på|tråkiga|brister|problem med|for parts|not working|broken|cracked|untested|as is\b|ingen garanti eller retur)/iu;
 const GOODSIGN=/(funger(ar|ande)|funkar|funktionstest|testa(d|t) och|nyskick|(mycket |väldigt |riktigt )?(bra|fint|gott|utmärkt|perfekt|toppen) skick|toppskick|felfri|oanvän|helt ny|oöppna|obruten|plomberad|knappt använ|sparsamt använ|varsamt|välskött|välvårda|inga (synliga )?(repor|fel|skador|märken)|fully (working|functional)|works (perfectly|great|well|fine)|(excellent|very good|good|mint|perfect) condition|runs well|\bnew\b|garanti kvar|kvitto finns)/iu;
 const CARFAULT=/((fungerar|funkar|startar|går|laddar) (tyvärr )?(ej|inte|dåligt|ojämnt)|trasig|sönder|defekt|läck(a|er|t|age)|behöver (en |ett |ny|nytt|nya|byt|lag|rep|åtgärd|fix|serva|svets|lack)|måste (byt|lag|åtgärd|svets)|bör byt|fel på|problem med|tråkiga|minus(et)? (är|med)|nackdel|brister|sliten bil|servo\p{L}* (tung|trög)|glapp|vibrer|rost(hål|skad|ig|angrep|at)|genomrost|underkänd|ombesikt|(ej|inte|o)\s?besiktig|avställd|körförbud|befintligt skick|renover|reservdel|kan (inte|ej) garantera|saknar (besiktning|registrering|nyckel)|krock|skada(d|t|n)\b|hagelskad)/iu;
@@ -129,6 +159,7 @@ export function gate(l,desc){
   if(d.length<40)return 'för lite text';
   if(l.kind==='bil'){if(l.price<20000)return 'för billig bil';if(CARFAULT.test(t)||CARFAULT.test(d))return 'fel nämns';return CARGOOD.test(t+' '+d)?null:'skick framgår inte'}
   if(FAULT.test(t)||FAULT.test(d))return 'fel nämns';
+  if(String(l.model||'').startsWith('porslin|'))return CHINAFAULT.test(t)||CHINAFAULT.test(d)?'fel nämns':/(\bok\b|\bhel(a|t)?\b|skick|oanvän|\bny(a|tt)?\b|perfekt)/i.test(t+' '+d)?null:'skick framgår inte';
   return GOODSIGN.test(t+' '+d)?null:'skick framgår inte';
 }
 export function toCar(it){
@@ -151,7 +182,7 @@ export function carValue(comps,c){
 
 // Vad som slås upp först: kända märken, sedan auktioner som slutar snart.
 export function priority(l,m,now){
-  const base=m.typ!=null?1000+m.typ-l.price:m.good?1000+Math.min(l.price,1500):Math.min(l.price,1000)/10;
+  const base=m.china?1900:m.typ!=null?1000+m.typ-l.price:m.good?1000+Math.min(l.price,1500):Math.min(l.price,1000)/10;
   return base+(l.kind==='auktion'?1500*(1-Math.min(1,(new Date(l.ends_at).getTime()-now)/(DAY*H))):0);
 }
 export const H=36e5,DAY=24;
