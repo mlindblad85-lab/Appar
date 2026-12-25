@@ -12,25 +12,29 @@ const PRE = /^(till|för|for)\s|\b(till|för|for|to)\s+(\w+\s)?(playstation|ps\d
 export const TYPOS = {ipone:'iphone',iphne:'iphone',ihpone:'iphone',iphoen:'iphone',iphon:'iphone',samsumg:'samsung',samsug:'samsung',samsun:'samsung',macbok:'macbook',mcbook:'macbook',macboock:'macbook',playsation:'playstation',playstaion:'playstation',playstaton:'playstation',playstion:'playstation',nitendo:'nintendo',ninetendo:'nintendo',nintedo:'nintendo',festol:'festool',festoll:'festool',makitta:'makita',milwauke:'milwaukee',milwakee:'milwaukee',milwaukie:'milwaukee',dewallt:'dewalt',husquarna:'husqvarna',husqvana:'husqvarna',husqarna:'husqvarna',stilh:'stihl',dysson:'dyson',rollex:'rolex',tissott:'tissot',mocamaster:'moccamaster',moccamster:'moccamaster',mockamaster:'moccamaster',senheiser:'sennheiser',sennheisser:'sennheiser',sonoss:'sonos',marschall:'marshall',gibsson:'gibson',fujiflim:'fujifilm',fujifillm:'fujifilm',nikkon:'nikon',haselblad:'hasselblad',lenova:'lenovo',airpod:'airpods',roborok:'roborock',garmine:'garmin',specialised:'specialized'};
 export const typoIn=t=>(String(t||'').toLowerCase().match(/\p{L}+/gu)||[]).find(x=>Object.hasOwn(TYPOS,x))||null;
 
-export function norm(t){return String(t||'').toLowerCase().replace(/\p{L}+/gu,x=>Object.hasOwn(TYPOS,x)?TYPOS[x]:x).replace(/\d+[.,]\d+\s*(gb|tb)\b/g,' ').replace(/\d+([.,]\d+)?\s*[x×]\s*\d+([.,]\d+)?(\s*[x×]\s*\d+)?/g,' ').replace(/\b(s\d\d|tab s\d+)\+/g,'$1 plus').replace(/[^\p{L}\p{N}]+/gu,' ').replace(/(\d+)\s+(gb|tb|mm)\b/g,'$1$2').trim()}
+export function norm(t){return String(t||'').toLowerCase().replace(/\p{L}+/gu,x=>Object.hasOwn(TYPOS,x)?TYPOS[x]:x).replace(/\d+[.,]\d+\s*(gb|tb)\b|\d+\s*%/g,' ').replace(/\d+([.,]\d+)?\s*[x×]\s*\d+([.,]\d+)?(\s*[x×]\s*\d+)?/g,' ').replace(/\b(s\d\d|tab s\d+)\+/g,'$1 plus').replace(/[^\p{L}\p{N}]+/gu,' ').replace(/(\d+)\s+(gb|tb|mm)\b/g,'$1$2').trim()}
 
 // Gör en rubrik till en sökbar modell, t.ex. "DJI Neo 2 drönare i nyskick" -> "dji neo 2". Null när modellen är oklar.
 // Modeller utan siffror som ändå är tydliga nog att slå upp.
 const NAMED=['airpods max','airpods pro','apple watch ultra','xbox series x','xbox series s','nintendo switch oled','nintendo switch lite','steam deck oled','steam deck','playstation portal','meta quest pro','dyson airwrap','dyson supersonic','dyson corrale','sonos arc','sonos beam','sonos move','sonos roam','sonos amp','sonos port','sonos sub mini','kitchenaid artisan','bose quietcomfort ultra','marshall stanmore','marshall woburn','marshall acton','marshall emberton','theragun elite','theragun pro','oura ring','nespresso creatista','roland tr','ipad pro m4','ipad pro m2','apple tv 4k'];
 const UNIT=/^((19|20)\d\d|\d+(gb|tb|mb|mah|mm|cm|m|kg|g|ml|cl|l|st|w|kw|v|a|ah|hz|khz|mhz|ghz|tum|tums|kr|års?|tal|talet|grader|pack|delar|p|k|x|%)|\d+x\d*.*|ddr\d.*|pc\d.*|usb\d?|\d{5,}|ip\d\d|r\d\d|m\d|i[3579]|\d+th|\d+:?an?)$/;
+// Märken utan prisnivå men med andrahandsvärde. Slås upp före okända namn.
+const GOOD=new Set('hp dell acer msi synology qnap netgear ubiquiti unifi cisco aoc benq eizo lg philips tcl hisense epson brother technics pioneer denon marantz yamaha onkyo nad rotel kef dali jamo klipsch focal infinity jvc akai grundig luxor teac revox tascam harman beyerdynamic shure akg audio jabra polar suunto fitbit xiaomi huawei honor oneplus nokia oppo motorola google meta oculus htc valve razer logitech corsair steelseries elgato panasonic olympus om pentax minolta sigma tamron tokina zeiss ricoh insta360 zhiyun manfrotto profoto godox citizen casio certina longines tag breitling tudor oris hamilton mido rado zenith frederique hitachi metabo ryobi bahco fein flex einhell dremel karcher kärcher nilfisk electrolux miele smeg sage gaggia rancilio ninja wilfa braun oral korg moog casio nord behringer focusrite boss ibanez epiphone hagström ludwig pearl shimano garmin wahoo tacx abu daiwa penn taylormade callaway titleist ping remington steiner swarovski leupold aimpoint hammer fiskars gardena honda'.split(' '));
+const CARS_=/^(volvo|bmw|audi|skoda|saab|vw|volkswagen|mercedes|ford|toyota|peugeot|citroën|citroen|scania|renault|opel|kia|nissan|mazda|fiat|seat|porsche|hyundai|subaru|mitsubishi)$/;
 function generic(w,title){
+  if(CARS_.test(w[0]))return null;
   if(/\b(stl|strl|storlek|size|eu ?\d\d|nummer|guldnummer|parti|blandat|paket med|bok|tidning|affisch|tavla|frimärk|mynt|spel\b.*(ps\d|playstation|xbox|nintendo))/i.test(title))return null;
   const m=w.findIndex((x,i)=>i>0&&!UNIT.test(x)&&(/^\d{3,4}$/.test(x)||(/\d/.test(x)&&/\p{L}/u.test(x)&&x.length>=3)));
   if(m<1||m>3||/\d/.test(w[0])||w[0].length<2)return null;
   let e=m+1;while(e<w.length&&e<m+3&&/^(mk\d|mark|ii|iii|iv|pro|max|plus|mini|ultra|se|g\d|gen\d|\d{3,4}|[a-z]{0,2}\d{2,4}[a-z]{0,3})$/.test(w[e])&&!UNIT.test(w[e]))e++;
-  return {key:w.slice(0,e).join(' '),typ:null,gen:true};
+  return {key:w.slice(0,e).join(' '),typ:null,gen:true,good:GOOD.has(w[0])||Object.hasOwn(BRANDS,w[0])};
 }
 export function modelKey(title){
   const flat=' '+norm(title)+' ',nm=NAMED.find(x=>flat.includes(' '+x+' '));
   if(nm&&flat.indexOf(' '+nm+' ')<30&&!/ (airpods pro|steam deck|oura ring) \d/.test(flat))return {key:nm,typ:3000,gen:true};
   const k=modelKey0(title);
   // För vaga för att jämföra: skärmstorlek eller batterisystem säger inte vilken vara det är.
-  return k&&/^(imac \d\d|macbook( air| pro)? \d\d|milwaukee m\d\d|makita \d\dv?|dewalt \d\dv?|bosch \d\dv?)$/.test(k.key)?null:k;
+  return k&&/^(imac \d\d|macbook( air| pro)?( retina)?( 20\d\d)? \d\d|milwaukee m\d\d|makita \d\dv?|dewalt \d\dv?|bosch \d\dv?)$/.test(k.key)?null:k;
 }
 function modelKey0(title){
   const w=norm(title).split(' ').filter(x=>x&&!STOP.has(x));
@@ -41,7 +45,7 @@ function modelKey0(title){
   if(b>1)return null;
   if(b>=0){
     if((w[b]==='samsung'&&w[b+1]==='galaxy')||(w[b]==='sony'&&/^(playstation|ps\d)$/.test(w[b+1]||'')))b++;
-    const part=w.slice(b,b+4),d=part.findIndex((x,i)=>i>0&&/\d/.test(x)&&!/^((19|20)\d\d|\d+(gb|tb|mb|mm|cm|kg|st|w|v|tum))$/.test(x));
+    const part=w.slice(b,b+4),d=part.findIndex((x,i)=>i>0&&/\d/.test(x)&&!/^((19|20)\d\d|\d+(gb|tb|mb|mm|cm|kg|st|w|v|tum)|i[3579])$/.test(x));
     if(d<0&&!/\d/.test(part[0]))return b===0?generic(w,String(title||'')):null;
     let end=(d<0?0:d)+1;
     // behåll ord som skiljer modeller åt
@@ -123,6 +127,11 @@ export function carValue(comps,c){
   return {suggested:q(.5),low:q(.25),high:q(.75),n:use.length};
 }
 
+// Vad som slås upp först: kända märken, sedan auktioner som slutar snart.
+export function priority(l,m,now){
+  const base=m.typ!=null?1000+m.typ-l.price:m.good?1000+Math.min(l.price,1500):Math.min(l.price,1000)/10;
+  return base+(l.kind==='auktion'?1500*(1-Math.min(1,(new Date(l.ends_at).getTime()-now)/(DAY*H))):0);
+}
 export const H=36e5,DAY=24;
 // Auktioner som slutar om 1 till 6 timmar. Aldrig senare: appen ska inte tajma bud mot slutet.
 export const inWindow=(end,now,h=6)=>{const d=new Date(end).getTime()-now;return d>=H&&d<=h*H};
