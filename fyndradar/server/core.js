@@ -2,9 +2,9 @@
 // Märken med ungefärlig prisnivå. Styr bara vilken vara som prisslås först, aldrig själva värdet.
 export const BRANDS = {dji:3000,iphone:3500,ipad:3000,macbook:6000,airpods:1000,imac:4000,samsung:2500,galaxy:2500,pixel:2500,playstation:2500,ps5:3500,ps4:1200,xbox:1800,nintendo:1500,switch:1500,'steam':3500,gopro:1800,garmin:2000,sony:2000,canon:2000,nikon:2000,fujifilm:4000,leica:9000,hasselblad:9000,bose:1200,sonos:1800,marshall:1200,bang:2500,beoplay:1500,jbl:800,sennheiser:1000,dyson:2000,kitchenaid:2000,moccamaster:1000,roborock:2000,festool:2500,makita:1200,milwaukee:1500,dewalt:1300,hilti:2500,bosch:900,husqvarna:2000,stihl:2000,rolex:40000,omega:12000,seiko:1500,tissot:1500,fender:5000,gibson:9000,roland:2500,yamaha:2000,lenovo:2000,thinkpad:2000,asus:2000,rtx:3000,geforce:2500,radeon:2000,ryzen:1200,lego:800,thule:1500,specialized:5000,trek:4000,cube:4000,weber:1500,remarkable:2500,kindle:700,nespresso:700,delonghi:1500,jura:3000};
 const STOP = new Set('ny nya nytt nyskick oanvänd oanvänt säljes säljs fin fint fina bra skick mycket i med och en ett på till för från som är komplett billigt original äkta originalkartong kartong låda box kvitto garanti inkl inklusive samt vit svart blå röd grön grå silver guld rosa lila white black blue red green grey gray gold pink the a new superfin toppskick begagnad kr snabb affär obs frakt surfplatta digitalkamera systemkamera systemkamerahus kamera mobiltelefon mobil telefon smartphone drönare hörlurar trådlösa spelkonsol konsol'.split(' '));
-const BAD = /\b(trasig\w*|defekt\w*|sönder|reservdel\w*|för delar|till delar|parts only|for parts|fungerar (ej|inte)|funkar (ej|inte)|startar (ej|inte)|låst|icloud|kopia|replika|replica|fake|dummy|attrapp|endast (kartong|låda|box)|tom(ma)? (kartong|låda|box)|box only|empty box|bara (kartong|låda)|sprucken|spräckt|köpes|sökes|skrot|(ej|inte) testa(t|d)|otesta(t|d))/i;
-const ACC = /(fodral|skal\b|skärmskydd|laddare|laddkabel|kabel\b|batteri(er)?\b|adapter|hållare|manual|bruksanvisning|propell\w*|linsskydd|motljusskydd|fjärrkontroll|väska|\bcase\b|\bcover\b|charger|armband|rem\b|klistermärke|affisch|poster|reklam|broschyr|tillbehör|dammpås\w*|filter\b|kåpa|knapp\w*|minneskort|minne\b|ersättning\w*|kudd(e|ar)\b|öronkudd\w*|gångjärn|\bdock\b|keyboard|tangentbord|etui|\w*krok\b|\bdelar\b|fötter|diskett\w*|\w*grepp\b|härdat|\blcd\b|-skärm|\blp\b|vinyl|\bcd\b|pok[eé]mon|toner|bläck\w*|\bfot\b|headset|\bgrepp\b|stativ|passar|kompatibel)/i;
-const PRE = /^(till|för|for)\s/i;
+const BAD = /\b(trasig\w*|defekt\w*|sönder|reservdel\w*|för delar|till delar|parts only|for parts|fungerar (ej|inte)|funkar (ej|inte)|startar (ej|inte)|låst|icloud|kopia|replika|replica|fake|dummy|attrapp|endast (kartong|låda|box)|tom(ma)? (kartong|låda|box)|box only|empty box|bara (kartong|låda)|sprucken|spräckt|skärmskad\w*|skadad\w*|skada\b|repobjekt|rep-objekt|och andra|köpes|sökes|skrot|(ej|inte) testa(t|d)|otesta(t|d))/i;
+const ACC = /(fodral|skal\b|skärmskydd|laddare|laddkabel|kabel\b|batteri(er)?\b|adapter|hållare|manual|bruksanvisning|propell\w*|linsskydd|motljusskydd|fjärrkontroll|väska|\bcase\b|\bcover\b|charger|armband|rem\b|klistermärke|affisch|poster|reklam|broschyr|tillbehör|dammpås\w*|filter\b|kåpa|knapp\w*|handkontroll\w*|dualsense|dualshock|joy-?con\w*|brännare|minneskort|minne\b|ersättning\w*|kudd(e|ar)\b|öronkudd\w*|gångjärn|\bdock\b|keyboard|tangentbord|etui|\w*krok\b|\bdelar\b|fötter|diskett\w*|\w*grepp\b|härdat|\blcd\b|-skärm|\blp\b|vinyl|\bcd\b|pok[eé]mon|toner|bläck\w*|\bfot\b|headset|\bgrepp\b|stativ|passar|kompatibel)/i;
+const PRE = /^(till|för|for)\s|\b(till|för|for|to)\s+(\w+\s)?(playstation|ps\d|xbox|nintendo|iphone|ipad|macbook|samsung|galaxy|dji|gopro|garmin|sony|canon|nikon|dyson|makita|apple|bose)\b/i;
 
 export function norm(t){return String(t||'').toLowerCase().replace(/\d+[.,]\d+\s*(gb|tb)\b/g,' ').replace(/[^\p{L}\p{N}+]+/gu,' ').replace(/(\d+)\s+(gb|tb|mm)\b/g,'$1$2').trim()}
 
@@ -46,6 +46,17 @@ export function toListing(it){
 }
 
 // Värd ett prisuppslag? Mycket låga priser är nästan alltid tillbehör, höga priser är inget fynd.
+// Räknar normalpriset på sålda exemplar av samma modell, utan tillbehör och trasiga varor.
+const gb=k=>k.replace(/ \d+(gb|tb)\b/g,'');
+export const query=gb;
+export function valueFrom(sold,key){
+  const base=[];for(const x of sold||[]){if(!(x.soldPrice>0)||reject(x.title))continue;const m=modelKey(x.title);if(m&&gb(m.key)===gb(key))base.push({k:m.key,p:x.soldPrice})}
+  const same=base.filter(x=>x.k===key),use=(same.length>=4?same:base).map(x=>x.p).sort((a,b)=>a-b);
+  if(use.length<4)return {suggested:null,low:null,high:null};
+  const q=f=>{const i=(use.length-1)*f,a=Math.floor(i);return Math.round(use[a]+(use[Math.ceil(i)]-use[a])*(i-a))};
+  return {suggested:q(.5),low:q(.25),high:q(.75)};
+}
+
 export const worth=(price,typ)=>price>=Math.max(150,typ*.08)&&price<=typ*.8;
 
 // v = {suggested,low,high}. Returnerar null när det inte är ett fynd.

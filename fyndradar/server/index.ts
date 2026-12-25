@@ -1,10 +1,10 @@
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { modelKey, reject, toListing, judge, inWindow, nextPage, parseKlaravik, worth } from "./core.js";
+import { modelKey, reject, toListing, judge, inWindow, nextPage, parseKlaravik, worth, query, valueFrom } from "./core.js";
 
 // Fyndradar: körs varje minut av pg_cron. Läser Traderas officiella API. Lägger aldrig bud.
 const API = "https://api.tradera.com/v4";
-const DAY_SEARCH = 9000, DAY_PRICE = 480;
+const DAY_SEARCH = 9000, DAY_PRICE = 950;
 const SKIP = /frimärk|vykort|mynt|sedl|böcker|tidning|biljett|resor|samlarbild|dvd|barnkläder|skönhet/i;
 const HOT = /dator|telefon|tele|foto|kamera|elektronik|ljud|verktyg|bygg|klock|spel|instrument/i;
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
       ids.add(l.ext_id); cand.push({ ...l, model: m.key, typ: m.typ });
     }
     st.seen += raw.length;
-    const pk = (l: any) => l.model + "|" + l.category_id;
+    const pk = (l: any) => l.model;
     const known = new Map<string, any>(), keys = [...new Set(cand.map(pk))];
     for (let i = 0; i < keys.length; i += 80) {
       const { data } = await sb.from("fyndradar_prices").select("*").in("pk", keys.slice(i, i + 80));
@@ -110,20 +110,21 @@ Deno.serve(async (req) => {
     for (const l of cand) {
       const v = known.get(pk(l));
       if (v?.fetched_at && now - new Date(v.fetched_at).getTime() < 14 * 864e5) { add(l, v); continue; }
-      const prio = l.typ / l.price, o = pend.get(pk(l));
+      const prio = l.typ - l.price, o = pend.get(pk(l));
       if (worth(l.price, l.typ) && (!o || prio > o.prio)) pend.set(pk(l), { pk: pk(l), model: l.model, category_id: l.category_id, prio, cand: l, queued_at: st.last_run });
     }
     if (pend.size) await sb.from("fyndradar_prices").upsert([...pend.values()]);
 
-    // Prisuppslag: högst 480 per dygn, jämnt fördelade så att de räcker hela dagen.
-    const minute = (now - Date.parse(today)) / 6e4, left = Math.min(3, Math.floor(40 + minute * 0.305) - st.prices, DAY_PRICE - st.prices);
+    // Prisuppslag: högst 950 per dygn, jämnt fördelade så att de räcker hela dagen.
+    const minute = (now - Date.parse(today)) / 6e4, left = Math.min(4, Math.floor(80 + minute * 0.6) - st.prices, DAY_PRICE - st.prices);
     if (left > 0) {
       const { data: q } = await sb.from("fyndradar_prices").select("*").not("cand", "is", null).gte("queued_at", new Date(now - 2 * 36e5).toISOString()).order("prio", { ascending: false }).limit(left);
       for (const r of q || []) {
         st.prices++; let v: any = {};
-        try { v = await api(`/pricing/suggestion?query=${encodeURIComponent(r.model)}&categoryId=${r.category_id}`); }
+        const from = new Date(now - 90 * 864e5).toISOString().slice(0, 10);
+        try { v = await api(`/pricing/sold-items?query=${encodeURIComponent(query(r.model))}&soldFrom=${from}`); }
         catch (e: any) { if (e.status !== 400 && e.status !== 404) throw e; }
-        const p = { suggested: v.suggested ?? null, low: v.low ?? null, high: v.high ?? null };
+        const p = valueFrom(v.items, r.model);
         await sb.from("fyndradar_prices").update({ ...p, fetched_at: st.last_run, cand: null }).eq("pk", r.pk);
         if (r.cand.kind === "fast" || inWindow(r.cand.ends_at, now)) add(r.cand, p);
       }
