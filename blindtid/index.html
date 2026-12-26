@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Blindtid</title>
+<meta name="description" content="Stoppa klockan på rätt sekund utan att se tiden. Level, övning, duell och cup.">
+<meta property="og:type" content="website"><meta property="og:title" content="Blindtid">
+<meta property="og:description" content="Stoppa klockan på rätt sekund utan att se tiden. Level, övning, duell och cup.">
+<meta property="og:url" content="https://mlindblad85-lab.github.io/Appar/blindtid/"><meta property="og:image" content="https://mlindblad85-lab.github.io/Appar/blindtid/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Blindtid">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffc727">
+<style>
+@font-face{font-family:"Lilita One";src:url(lilita.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Outfit;src:url(outfit.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--bg:#ffc727;--ink:#251605;--red:#df2c1c;--deep:#a81a0e;--pale:#fff6d8;--mid:#f0ab00}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Outfit,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+h1,h2,.num,.go{font-family:"Lilita One",Outfit,sans-serif;font-weight:400;line-height:1.05;margin:0}
+p{margin:0}
+button{font:600 17px/1.2 Outfit,system-ui,sans-serif;color:var(--ink);background:none;border:0;padding:0 14px;min-height:46px;border-radius:14px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{min-height:100%;max-width:460px;margin:auto;padding:12px 18px 22px;display:flex;flex-direction:column;gap:12px;text-align:center}
+header{display:flex;justify-content:space-between;align-items:center;min-height:46px;font-weight:600}
+header button{background:var(--mid)}
+#watch{display:block;width:min(74vw,300px,40vh);min-height:180px;margin:auto;overflow:visible}
+#band{transition:transform .3s,opacity .2s;transform:translateY(-70px);opacity:0}
+#hand{transform-origin:150px 195px;transition:transform .7s cubic-bezier(.2,1.4,.5,1)}
+.run #band{transform:none;opacity:1}
+.run #slot,.run #shade{opacity:0}
+body{transition:background .15s}
+body.live{background:var(--ink);color:var(--pale)}
+.live header button{color:var(--ink)}
+.run #watch{animation:shake .17s linear infinite}
+@keyframes shake{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-3px,1px) rotate(-1.6deg)}75%{transform:translate(3px,-1px) rotate(1.6deg)}}
+.run #msg{font-size:28px;line-height:1.2;color:var(--bg)}
+.go{display:block;width:100%;min-height:84px;font-size:34px;color:#fff;background:var(--red);border-radius:26px;box-shadow:0 8px 0 var(--deep);touch-action:none}
+.go:active,.run .go{transform:translateY(5px);box-shadow:0 3px 0 var(--deep)}
+</style>
+<main id="app">
+<header><button id="back" hidden>Tillbaka</button><span id="info"></span></header>
+
+<svg id="watch" viewBox="0 0 300 335" role="img" aria-label="Ett tidtagarur med ansikte">
+<defs><clipPath id="cp"><circle cx="150" cy="195" r="130"/></clipPath></defs>
+<ellipse id="shade" cx="150" cy="328" rx="92" ry="7" fill="#dc9a00"/>
+<rect x="132" y="28" width="36" height="46" fill="#8c8375"/><rect x="152" y="28" width="16" height="46" fill="#6d6559"/>
+<rect x="112" y="4" width="76" height="34" rx="10" fill="#df2c1c"/><path d="M150 4h28a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10h-28z" fill="#a81a0e"/>
+<g transform="rotate(42 150 195)"><rect x="136" y="42" width="28" height="30" rx="6" fill="#6d6559"/></g>
+<circle cx="150" cy="195" r="130" fill="#d9d2c4"/>
+<path d="M242 103a130 130 0 0 1-184 184z" fill="#a89f8f"/>
+<circle cx="150" cy="195" r="110" fill="#fffdf4"/>
+<path id="slot" fill="#ffc727"/>
+<g id="ticks" stroke="#251605" stroke-linecap="round"></g>
+<g id="eyes"><ellipse cx="108" cy="188" rx="15" ry="19" fill="#251605"/><ellipse cx="192" cy="188" rx="15" ry="19" fill="#251605"/><circle cx="113" cy="181" r="5" fill="#fff"/><circle cx="197" cy="181" r="5" fill="#fff"/></g>
+<path id="mouth" fill="none" stroke="#251605" stroke-width="7" stroke-linecap="round"/>
+<g id="hand"><path d="M144 195 150 104l6 91z" fill="#df2c1c"/></g>
+<circle cx="150" cy="195" r="11" fill="#251605"/>
+<g id="band"><path d="M272 178l30-18-6 26 12 22-34-10z" fill="#a81a0e"/><g clip-path="url(#cp)"><path d="M10 160q140-24 280 0v58q-140-16-280 0z" fill="#df2c1c"/><path d="M10 205q140-18 280 0v13q-140-16-280 0z" fill="#a81a0e"/></g></g>
+</svg>
+
+<style>
+h1{font-size:clamp(50px,16vw,72px)}
+#home{display:grid;gap:14px}.two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#home .alt,.alt{width:100%;min-height:56px;background:var(--pale);font-size:19px;border-radius:18px}
+</style>
+<section id="home">
+<h1>Blindtid</h1>
+<p>Starta klockan, räkna i huvudet och stoppa på rätt sekund. Du får inte se tiden.</p>
+<button class="go" id="toLevels">Spela</button>
+<div class="two"><button class="alt" id="toPractice">Öva</button><button class="alt" id="toDuel">Duell</button><button class="alt" id="toCup">Cup</button></div>
+</section>
+
+<style>
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+#grid button{min-height:88px;padding:8px 2px;background:var(--pale);border-radius:18px;display:grid;align-content:center;gap:2px}
+#grid b{font:400 27px/1 "Lilita One",sans-serif}
+#grid span{font-size:14px}
+#grid button:disabled{background:var(--mid);color:#5c3c00;cursor:default}
+#grid .now{background:var(--red);color:#fff}
+.stars{display:flex;justify-content:center;gap:3px;height:20px}
+.stars svg{width:20px;height:20px;fill:#d8c998}.stars .on{fill:var(--red)}
+#grid .stars svg{width:16px;height:16px}
+#levels h2{font-size:38px}
+</style>
+<section id="levels" hidden><h2>Välj level</h2><div id="grid"></div></section>
+
+<style>
+#play{display:grid;gap:10px}
+#big{font-size:clamp(50px,17vw,74px);font-variant-numeric:tabular-nums;min-height:1.05em}
+#msg{min-height:3em;font-weight:600;text-wrap:balance}
+#pick{display:grid;gap:8px}
+#chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#chips button,#own button{padding:0;background:var(--pale)}
+#chips [aria-pressed=true],#help[aria-pressed=true]{background:var(--ink);color:#fff}
+#own{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;font-weight:600}
+#own button{font-size:24px}
+#help{background:var(--pale);width:100%}
+#stat{font-size:15px;min-height:1.4em}
+.run #pick,.run #second,.run #stat{visibility:hidden}
+</style>
+<section id="play" hidden>
+<div class="num" id="big"></div>
+<div class="stars" id="stars"></div>
+<p id="msg" aria-live="polite"></p>
+<button class="go" id="go">Starta</button>
+<button class="alt" id="second" hidden>Kör igen för fler stjärnor</button>
+<div id="pick">
+<p id="stat"></p>
+<div id="chips"></div>
+<div id="own"><button id="less" aria-label="En sekund mindre">−</button><span id="ownv"></span><button id="more" aria-label="En sekund mer">+</button></div>
+<button id="help" aria-pressed="false">Visa klockan första halvan</button>
+</div>
+</section>
+
+<style>
+#cup{text-align:left;display:grid;gap:14px}
+#cup h2{font-size:36px;text-align:center}
+#cup h3{font:400 23px/1.1 "Lilita One",sans-serif;margin:0 0 6px}
+#names{width:100%;min-height:190px;padding:14px;border:3px solid var(--ink);border-radius:18px;background:var(--pale);color:var(--ink);font:600 18px/1.5 Outfit,sans-serif;resize:vertical;-webkit-user-select:text;user-select:text}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.seg button{background:var(--pale);padding:0 4px}.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.seg button:disabled{background:var(--mid);color:#7a5200}
+.next{background:var(--ink);color:var(--pale);border-radius:24px;padding:18px 16px;text-align:center;display:grid;gap:8px}
+.next strong{font:400 32px/1.1 "Lilita One",sans-serif;color:var(--bg);overflow-wrap:anywhere}
+.next .go{min-height:66px;font-size:27px}.next .txt{color:var(--pale)}
+.box{background:var(--pale);border-radius:20px;padding:14px}
+.box table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.box th{font-size:14px;font-weight:600;text-align:right;padding:2px 4px}.box td{text-align:right;padding:8px 4px;border-top:2px solid #ecdca8;font-weight:600}
+.box th:first-child,.box td:first-child{text-align:left;overflow-wrap:anywhere}
+.box .up td{background:#ffe08a}.box .pt{font:400 21px/1 "Lilita One",sans-serif}
+#cup .row{display:grid;grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);align-items:center;gap:6px;width:100%;min-height:50px;padding:6px 4px;border-radius:0;border-top:2px solid #ecdca8;overflow-wrap:anywhere}
+#cup .row span:first-child{text-align:right}#cup .row span:last-child{text-align:left}
+#cup .row b{font:400 19px/1 "Lilita One",sans-serif;text-align:center}#cup .row:disabled{color:#7a6a45;font-weight:400;cursor:default}
+#cup .row .l{color:#7a6a45;font-weight:400}
+#cup small{font-size:15px;display:block}
+#sheet{border:0;border-radius:24px;background:var(--pale);color:var(--ink);width:min(92vw,400px);padding:20px;text-align:center}
+#sheet::backdrop{background:#251605cc}
+#sheet form,#sheet div{display:grid;gap:10px}
+#sheet .st{grid-template-columns:minmax(0,1fr) 48px 36px 48px;align-items:center;text-align:left;font-weight:600}
+#sheet .st button{background:var(--bg);padding:0;font-size:23px}#sheet .st b{font:400 28px/1 "Lilita One",sans-serif;text-align:center}
+#sheet .wide{background:var(--bg)}#sheet .dark{background:var(--ink);color:#fff}#sheet .dark:disabled{background:#d8c998;color:#5c3c00}
+</style>
+<section id="cup" hidden></section>
+</main>
+<dialog id="sheet"></dialog>
+
+<style>
+#duel{position:fixed;inset:0;display:grid;grid-template-rows:1fr auto 1fr;text-align:center;touch-action:none;transition:grid-template-rows .6s}
+.half{position:relative;overflow:hidden;display:grid;align-content:center;justify-items:center;gap:5px;border-radius:0;width:100%;padding:8px 16px;touch-action:none;background:var(--bg)}
+.half:focus-visible{outline-offset:-8px}
+#p1{transform:rotate(180deg);background:var(--red);color:#fff}
+.half b{font:400 clamp(40px,14vw,66px)/1.05 "Lilita One",sans-serif;font-variant-numeric:tabular-nums}
+.half span{font-size:18px;line-height:1.3;max-width:20em;min-height:2.6em}
+.half strong{font:400 25px/1.1 "Lilita One",sans-serif}
+.half em{font-style:normal;font-size:16px}
+.half i{display:flex;gap:7px}
+.half i u{width:24px;height:24px;border-radius:50%;border:3px solid var(--ink);background:var(--pale);opacity:.6;text-decoration:none;color:var(--ink);font:700 14px/18px Outfit,sans-serif}
+.half i .w0{background:var(--bg);opacity:1}.half i .w1{background:var(--red);color:#fff;opacity:1}.half i .dr{background:#8c8375;opacity:1}
+.half i .nu{opacity:1;transform:scale(1.3)}
+#p1 i u,#duel .going i u{border-color:#fff}
+#duel .going{background:var(--ink);color:var(--pale)}
+#duel .going b{color:var(--bg);animation:shake .17s linear infinite}
+.half .me{min-height:0;font-weight:700;margin-right:5px;align-self:center}
+.half .win{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.2)}}
+.half s{position:absolute;top:-20px;width:10px;height:16px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(75vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.half s{display:none}}
+#mid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 14px;background:var(--pale)}
+#mid button{min-height:68px;display:grid;align-content:center;gap:6px;line-height:1.1}
+#mid .flip{transform:rotate(180deg)}
+.half .cd{font-size:clamp(76px,27vw,120px);line-height:.95;animation:pop .4s}
+#dquit{background:var(--bg)}
+#dgo{background:var(--ink);color:#fff;font-size:21px}
+#dgo:disabled{background:#d8c998;color:#5c3c00}
+</style>
+<section id="duel" hidden>
+<button class="half" id="p1"></button>
+<div id="mid"><button id="dquit"></button><button id="dgo"></button></div>
+<button class="half" id="p0"></button>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i),app=$('app');
+// Levels: s = sekunder, p = tillåten avvikelse, trick = klockan räknar fel med flit
+const LV=[{s:3,p:.10},{s:5,p:.10},{s:2,p:.10},{s:7,p:.09},{s:10,p:.08},{s:5,p:.08,trick:1},
+{s:12,p:.07},{s:15,p:.06},{s:8,p:.06,trick:1},{s:20,p:.05},{s:30,p:.04},{s:10,p:.03,trick:1}];
+const PRAC=.10,CH=[1,3,5,10,20];
+const load=()=>{try{return JSON.parse(localStorage.getItem('blindtid1'))||{}}catch{return{}}};
+const D=Object.assign({stars:[],hist:{},sec:3},load());
+const save=()=>{try{localStorage.setItem('blindtid1',JSON.stringify(D))}catch{}};
+const f=n=>n.toFixed(2).replace('.',','),sek=n=>n+(n===1?' sekund':' sekunder');
+const slot=(s,p)=>[Math.ceil(s*100*(1-p)-1e-6),Math.floor(s*100*(1+p)+1e-6)];
+const starsFor=(cs,s,p)=>{const[a,b]=slot(s,p),e=Math.abs(cs-s*100)/(s*100*p);return cs<a||cs>b?0:e<=.25?3:e<=.5?2:1};
+const starHTML=n=>[1,2,3].map(i=>`<svg viewBox="0 0 24 24" class="${i<=n?'on':''}"><path d="M12 1l3.3 7.2 7.7.9-5.700 5.300 1.500 7.700L12 18.300 5.200 22.100l1.500-7.700L1 9.100l7.700-.9z"/></svg>`).join('');
+let view='home',mode='level',lv=0,cur=LV[0],run=false,t0=0,lock=0,passed=false,help=false,timers=[],raf=0,last=0;
+
+const pt=(r,a)=>{a=(a-90)*Math.PI/180;return[150+r*Math.cos(a),195+r*Math.sin(a)].map(n=>n.toFixed(1)).join(' ')};
+$('slot').setAttribute('d',`M${pt(110,-40)}A110 110 0 0 1 ${pt(110,40)}L${pt(78,40)}A78 78 0 0 0 ${pt(78,-40)}z`);
+$('ticks').innerHTML=Array.from({length:36},(_,i)=>`<path stroke-width="${i%3?2:5}" d="M${pt(103,i*10)}L${pt(i%3?97:92,i*10)}"/>`).join('');
+const mood=m=>$('mouth').setAttribute('d',{glad:'M112 240q38 40 76 0',ok:'M122 248q28 14 56 0',sur:'M118 262q32-26 64 0',tyst:'M132 252h36'}[m]);
+const hand=a=>$('hand').style.transform=`rotate(${a}deg)`;
+
+function show(v){
+  stopRun();view=v;lock=0;
+  for(const s of['home','levels','play','duel','cup'])$(s).hidden=s!==v;
+  app.hidden=v==='duel';
+  $('watch').style.display=v==='levels'||v==='cup'?'none':'';
+  $('back').hidden=v==='home';$('info').textContent='';
+  if(v==='home'){mood('glad');hand(0)}
+  if(v==='levels')grid();
+  if(v==='cup')rCup();
+  scrollTo(0,0);
+}
+function grid(){
+  const open=D.stars.filter(Boolean).length;
+  $('grid').innerHTML=LV.map((l,i)=>`<button data-i="${i}" ${i>open?'disabled':''} class="${i===open?'now':''}" aria-label="Level ${i+1}, ${sek(l.s)}${i>open?', låst':''}"><span>Level ${i+1}</span><b>${l.s} s</b>${i<open?`<div class="stars">${starHTML(D.stars[i])}</div>`:`<span>${i>open?'Låst':'Spela'}</span>`}</button>`).join('');
+}
+function idle(){
+  stopRun();passed=false;hand(0);mood('ok');
+  $('big').textContent=sek(cur.s);$('go').textContent='Starta';$('second').hidden=true;
+  $('stars').innerHTML='';$('stars').hidden=mode!=='level';$('pick').hidden=mode==='level';
+  if(mode==='level'){
+    const[a,b]=slot(cur.s,cur.p);
+    $('info').textContent=`Level ${lv+1} av ${LV.length}`;
+    $('stars').innerHTML=starHTML(D.stars[lv]||0);
+    $('msg').textContent=`Stoppa mellan ${f(a/100)} och ${f(b/100)}.`+(cur.trick?' Se upp, klockan räknar fel med flit!':'');
+  }else{$('info').textContent='Övning';$('msg').textContent='Tryck på start och stoppa när du tror att tiden har gått.';prac()}
+}
+function prac(){
+  $('chips').innerHTML=CH.map(s=>`<button data-s="${s}" aria-pressed="${s===cur.s}">${s} s</button>`).join('');
+  $('ownv').textContent='Egen tid: '+cur.s+' s';
+  const h=D.hist[cur.s]||[];
+  if(h.length<3)$('stat').textContent=h.length?`Försök på ${cur.s} s: ${h.length}`:'';
+  else{const m=Math.round(h.reduce((a,b)=>a+b,0)/h.length);
+    $('stat').textContent=`Senaste ${h.length} försöken: `+(m?`i snitt ${f(Math.abs(m)/100)} s för ${m<0?'tidigt':'sent'}`:'i snitt mitt i prick')}
+}
+function setSec(s){D.sec=Math.min(60,Math.max(1,s));cur={s:D.sec,p:PRAC};save();idle()}
+function startLevel(i){mode='level';lv=i;cur=LV[i];show('play');idle()}
+function stopRun(){run=false;app.classList.remove('run');document.body.classList.remove('live');timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf)}
+
+function start(t){
+  run=true;t0=t;passed=false;app.classList.add('run');document.body.classList.add('live');try{navigator.vibrate?.(60)}catch{}hand(0);mood('tyst');
+  $('go').textContent='Stoppa';$('second').hidden=true;$('msg').textContent='Tiden går!';$('big').textContent='?';$('stars').innerHTML='';
+  timers.push(setTimeout(()=>{idle();$('msg').textContent='Oj, tiden sprang iväg. Försök igen!'},cur.s*2000+4000));
+  if(mode==='level'&&cur.trick){
+    let n=0;const next=()=>{timers.push(setTimeout(()=>{$('big').textContent=++n;next()},600+Math.random()*900))};next();
+  }
+  if(mode==='practice'&&help){
+    const tick=()=>{const e=(performance.now()-t0)/1000;if(e<cur.s/2){$('big').textContent=f(Math.max(0,e));raf=requestAnimationFrame(tick)}else $('big').textContent='?'};tick();
+  }
+}
+function stop(t){
+  if(t-t0<250)return;
+  stopRun();lock=t+650;
+  const cs=Math.round((t-t0)/10),d=cs-cur.s*100,st=starsFor(cs,cur.s,cur.p);
+  hand(Math.max(-150,Math.min(150,d/(cur.s*100*cur.p)*40)));
+  $('big').textContent=f(cs/100);
+  const off=d?`${f(Math.abs(d)/100)} s för ${d<0?'tidigt':'sent'}`:'exakt på hundradelen';
+  mood(st>1?'glad':st?'ok':'sur');
+  try{navigator.vibrate?.(st?[40,60,40]:120)}catch{}
+  if(mode==='level'){
+    $('stars').innerHTML=starHTML(st);passed=st>0;
+    if(st){D.stars[lv]=Math.max(st,D.stars[lv]||0);save()}
+    const end=lv===LV.length-1;
+    $('msg').textContent=st?(st===3?'Mitt i prick! ':'Klarat! ')+(d?off:'Exakt på hundradelen')+'.'+(end?' Du har klarat hela spelet!':''):`Nästan! ${off}.`;
+    $('go').textContent=st?(end?'Alla levels':'Nästa level'):'Försök igen';
+    $('second').hidden=!st||st===3;
+  }else{
+    const h=D.hist[cur.s]||(D.hist[cur.s]=[]);h.push(d);if(h.length>10)h.shift();save();
+    $('msg').textContent=(st===3?'Mitt i prick! ':st?'Bra! ':'')+`${off[0].toUpperCase()+off.slice(1)}. Det är ${(Math.abs(d)/cur.s).toFixed(1).replace('.',',')} procent fel.`;
+    $('go').textContent='Starta igen';prac();
+  }
+}
+function press(t){
+  if(run)return stop(t);
+  if(t<lock)return;
+  if(mode==='level'&&passed){lv<LV.length-1?startLevel(lv+1):show('levels');lock=t+350;return}
+  start(t);
+}
+$('go').addEventListener('pointerdown',e=>{if(e.button)return;last=e.timeStamp;press(performance.now())});
+$('go').addEventListener('click',e=>{if(e.detail===0&&e.timeStamp-last>400){last=e.timeStamp;press(performance.now())}});
+addEventListener('keydown',e=>{
+  if(view!=='play'||(e.key!==' '&&e.key!=='Enter'))return;
+  if(!run&&document.activeElement?.tagName==='BUTTON'&&document.activeElement.id!=='go')return;
+  e.preventDefault();if(!e.repeat){last=e.timeStamp;press(performance.now())}
+});
+document.addEventListener('contextmenu',e=>{if(e.target.id!=='names')e.preventDefault()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&['count','run'].includes(W.st))return dAbort('Rundan avbröts. Kör igen!');if(document.hidden&&run){idle();$('msg').textContent='Försöket avbröts när du lämnade spelet.'}});
+$('second').onclick=()=>{if(performance.now()>lock)idle()};
+$('toLevels').onclick=()=>show('levels');
+$('toPractice').onclick=()=>{mode='practice';show('play');setSec(D.sec)};
+$('back').onclick=()=>show(view==='play'&&mode==='level'?'levels':'home');
+$('grid').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)startLevel(+b.dataset.i)};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b)setSec(+b.dataset.s)};
+$('less').onclick=()=>setSec(cur.s-1);$('more').onclick=()=>setSec(cur.s+1);
+$('help').onclick=()=>{help=!help;$('help').setAttribute('aria-pressed',help)};
+
+// Duell: fem rundor, två spelare mitt emot varandra
+const KIND={
+  vanlig:{n:'Vanlig runda',p:1,d:'Närmast tar 1 poäng.'},
+  blixt:{n:'Blixtrunda',p:1,d:'Superkort tid! Närmast tar 1 poäng.'},
+  lurad:{n:'Lurad',p:1,d:'Siffrorna på skärmen ljuger! Närmast tar 1 poäng.'},
+  lang:{n:'Långkörare',p:1,d:'Håll ut! Närmast tar 1 poäng.'},
+  final:{n:'Finalrunda',p:1,d:'Sista rundan! Närmast tar 1 poäng.'},
+  extra:{n:'Avgörande runda',p:1,d:'Det är lika! Nästa poäng vinner allt.'}};
+const NAME=['Gul','Röd'],ROUNDS=5;
+// st: ready, count, run, reveal, done, over
+const W={st:'off',sec:0,t:0,res:[null,null],pts:[0,0],log:[],plan:[],kind:null,lock:0,timers:[],raf:0,match:null};
+const poang=n=>n+' poäng',rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const wait=(fn,ms)=>W.timers.push(setTimeout(fn,ms));
+const dClear=()=>{W.timers.forEach(clearTimeout);W.timers=[];cancelAnimationFrame(W.raf)};
+// Samma text åt båda håll så att båda spelarna kan läsa knappen
+const lbl=(id,t)=>{$(id).innerHTML=`<span class="flip" aria-hidden="true">${t}</span><span>${t}</span>`};
+lbl('dquit','Avsluta');
+let ac;
+function beep(...notes){try{
+  ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+  notes.forEach(([hz,at,len])=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;
+    o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)})}catch{}}
+const lead=i=>{const a=W.pts[i],b=W.pts[1-i];
+  return a===b?(a?`Lika, ${a} mot ${b}`:'0 mot 0'):a>b?`Du leder med ${a} mot ${b}`:`${NAME[1-i]} leder med ${b} mot ${a}`};
+const left=()=>{const n=ROUNDS-W.log.length;return n>1?`${n} rundor kvar`:n===1?'1 runda kvar':'Avgörande runda'};
+const roundNo=()=>W.log.length<ROUNDS?`Runda ${W.log.length+1} av ${ROUNDS}`:'Extrarunda';
+function half(i,o){
+  const e=$('p'+i),now=['ready','count','run','reveal'].includes(W.st)?W.log.length:-1;
+  e.classList.toggle('going',!!o.go);
+  e.innerHTML=`<i>${W.match?`<span class="me">${NAME[i]}</span>`:''}${Array.from({length:Math.max(ROUNDS,W.log.length+(now>=0?1:0))},(_,n)=>`<u class="${n<W.log.length?(W.log[n]<0?'dr':'w'+W.log[n]):n===now?'nu':''}"></u>`).join('')}</i><em>${o.top}</em><strong>${o.score||lead(i)}</strong><b class="${o.win?'win':o.cd?'cd':''}">${o.big}</b><span>${o.sub}</span>`;
+}
+const both=fn=>{for(const i of[0,1])half(i,fn(i))};
+function split(){const d=Math.max(-.22,Math.min(.22,(W.pts[0]-W.pts[1])*.08));$('duel').style.gridTemplateRows=`${1-d}fr auto ${1+d}fr`}
+function confetti(i,n){const c=['#fff6d8','#251605','#ffc727','#df2c1c','#fff'];
+  $('p'+i).insertAdjacentHTML('beforeend',Array.from({length:n},()=>`<s style="left:${rnd(2,96)}%;background:${c[rnd(0,4)]};animation-delay:${Math.random()*.6}s"></s>`).join(''))}
+function dNew(){
+  const mid=['blixt','lurad','lang'];for(let i=2;i;i--){const j=rnd(0,i);[mid[i],mid[j]]=[mid[j],mid[i]]}
+  W.plan=['vanlig',...mid,'final'];W.pts=[0,0];W.log=[];dReady();
+}
+function dReady(note){
+  dClear();W.st='ready';W.kind=KIND[W.plan[W.log.length]||'extra'];
+  let n;do n=W.kind===KIND.blixt?rnd(1,2):W.kind===KIND.lang?rnd(13,20):rnd(3,12);while(n===W.sec);W.sec=n;
+  split();both(()=>({top:`${roundNo()}: ${W.kind.n}`,big:sek(n),sub:note||W.kind.d}));
+  $('dgo').disabled=false;lbl('dgo','Starta rundan');
+}
+function dCount(){
+  W.st='count';$('dgo').disabled=true;lbl('dgo','Gör er redo');
+  // 0,7 sekunder per steg: tydligt men ingen sekundtakt att räkna vidare på
+  const say=n=>{both(()=>({top:roundNo(),big:n,cd:true,sub:`Klockan startar strax. Stoppa på ${sek(W.sec)}`}));beep([330,0,.12])};
+  say(3);wait(()=>say(2),700);wait(()=>say(1),1400);wait(dStart,2100);
+}
+function dStart(){
+  W.st='run';W.res=[null,null];W.t=performance.now();
+  try{navigator.vibrate?.(60)}catch{}beep([880,0,.3]);
+  both(()=>({top:roundNo(),big:'Tiden går!',sub:`Stoppa på ${sek(W.sec)}`,go:true}));
+  lbl('dgo','Klockan är igång');
+  if(W.kind===KIND.lurad){let n=0;const next=()=>wait(()=>{n++;
+    for(const i of[0,1])if(W.res[i]===null)$('p'+i).querySelector('b').textContent=n;next()},rnd(550,1500));next()}
+  wait(dReveal,W.sec*2000+3000);
+}
+function dTap(i,t){
+  if(W.st!=='run'||W.res[i]!==null||t-W.t<250)return;
+  W.res[i]=Math.round((t-W.t)/10);beep([520,0,.1]);
+  half(i,{top:roundNo(),big:'Stoppad!',sub:'Väntar på '+(W.match?NAME[1-i]:NAME[1-i].toLowerCase())});
+  if(W.res[1-i]!==null)dReveal();
+}
+function dReveal(){
+  dClear();W.st='reveal';$('dgo').disabled=true;lbl('dgo','Vem var närmast?');
+  both(()=>({top:roundNo(),big:'0,00',sub:`Målet är ${sek(W.sec)}`}));
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return dEnd();
+  const max=Math.max(...W.res.map(r=>r||0)),t0=performance.now();
+  const step=()=>{const q=Math.min(1,(performance.now()-t0)/1600),v=max*(1-(1-q)**2);
+    for(const i of[0,1])$('p'+i).querySelector('b').textContent=f(Math.min(v,W.res[i]||0)/100);
+    if(q<1)W.raf=requestAnimationFrame(step);else wait(dEnd,350)};
+  step();
+}
+const quip=(e,s)=>{const q=Math.abs(e)/(s*100);
+  return q<=.03?'Rena schweizerklockan!':q<=.1?'Riktigt nära!':e<0?(q>.3?'Hade du bråttom?':'Lite för ivrig.'):(q>.3?'Somnade du?':'Lite för lugn.')};
+function dEnd(){
+  dClear();
+  const d=W.res.map(r=>r===null?Infinity:Math.abs(r-W.sec*100)),w=d[0]===d[1]?-1:d[0]<d[1]?0:1,p=W.kind.p;
+  if(w>=0)W.pts[w]+=p;
+  W.log.push(w);
+  const diff=Math.abs(W.pts[0]-W.pts[1]),rest=W.plan.slice(W.log.length).reduce((a,k)=>a+KIND[k].p,0);
+  const over=diff>rest,champ=W.pts[0]>W.pts[1]?0:1;
+  W.st=over?'over':'done';W.lock=performance.now()+700;split();
+  both(i=>{
+    const o=W.res[1-i],his=o===null?`${NAME[1-i]} stoppade aldrig.`:`${NAME[1-i]}: ${f(Math.abs(o-W.sec*100)/100)} s fel.`;
+    const r=W.res[i],e=r===null?0:r-W.sec*100,time=r===null?'Ingen tid':f(r/100);
+    const off=(r===null?'Du glömde trycka! ':e?`${f(Math.abs(e)/100)} s för ${e<0?'tidigt':'sent'}. `:'Exakt på hundradelen! ')+his;
+    const who=w<0?'Oavgjort, ingen poäng.':w===i?`Du tog ${poang(p)}!`:`${NAME[w]} tog ${poang(p)}.`;
+    if(over)return{top:W.log.length<ROUNDS?`Avgjort! Bara ${poang(rest)} kvar att ta`:'Duellen är slut',score:`${W.pts[i]} mot ${W.pts[1-i]}`,big:i===champ?'Du vann!':NAME[champ]+' vann',win:i===champ,sub:`${off}<br>${who}`};
+    return{top:left(),big:time,win:w===i,sub:`${off}<br>${who}${r===null||!e?'':' '+quip(e,W.sec)}`};
+  });
+  if(over){confetti(champ,60);beep([523,0,.2],[659,.15,.2],[784,.3,.2],[1047,.45,.6])}
+  else if(w>=0){confetti(w,18);beep([659,0,.15],[880,.13,.3])}else beep([300,0,.3]);
+  try{navigator.vibrate?.([40,60,40])}catch{}
+  $('dgo').disabled=false;lbl('dgo',over?(W.match?'Till cupen':'Revansch'):'Nästa runda');
+  if(over&&W.match)setRes(W.match,W.pts.slice());
+}
+function dAbort(m){dReady(m)}
+for(const i of[0,1]){
+  $('p'+i).addEventListener('pointerdown',()=>dTap(i,performance.now()));
+  $('p'+i).addEventListener('click',e=>{if(e.detail===0)dTap(i,performance.now())});
+}
+$('dgo').onclick=()=>{if(performance.now()<W.lock)return;W.st==='over'?(W.match?dQuit():dNew()):W.st==='done'?dReady():W.st==='ready'&&dCount()};
+function dQuit(){dClear();W.st='off';lbl('dquit','Avsluta');W.match?show('cup'):show('home');W.match=null}
+let sure=0;
+$('dquit').onclick=()=>{
+  if(W.st==='over'||(W.st==='ready'&&!W.log.length)||performance.now()<sure)return dQuit();
+  sure=performance.now()+2500;lbl('dquit','Säkert?');setTimeout(()=>lbl('dquit','Avsluta'),2500)};
+function dOpen(match,a,b){W.match=match;NAME[0]=a;NAME[1]=b;sure=0;show('duel');dNew()}
+$('toDuel').onclick=()=>dOpen(null,'Gul','Röd');
+
+// Cup: gruppspel där alla möter alla, sedan slutspel. Sparas i D.cup
+const esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),GR='ABCD',PLACE=['Etta','Tvåa','Trea','Fyra'];
+let tab='tabell',ng=0,askNew=0;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const parse=t=>{const seen={};return t.split(/[\n,;]+/).map(x=>x.trim().slice(0,14)).filter(Boolean).map(x=>{const k=x.toLowerCase();seen[k]=(seen[k]||0)+1;return seen[k]>1?x+' '+seen[k]:x})};
+const fits=(n,g)=>n>=[99,3,6,99,12][g]&&n<=24,auto=n=>n>=12?4:n>=6?2:1;
+const sizes=(n,g)=>Array.from({length:g},(_,i)=>Math.floor(n/g)+(i<n%g?1:0));
+const koCount=(n,g)=>g===4?8:n===3?1:4;
+const nm=x=>x.id!=null?esc(D.cup.names[x.id]):x.t;
+function draw(names,g){
+  const ids=shuffle(names.map((_,i)=>i)),groups=Array.from({length:g},()=>[]);ids.forEach((id,i)=>groups[i%g].push(id));
+  // Rundschema: alla möter alla en gång, grupperna varvas så att man får vila
+  const rounds=groups.map((q,gi)=>{const a=q.length%2?[...q,null]:[...q],n=a.length,out=[];
+    for(let k=0;k<n-1;k++){const l=[];for(let i=0;i<n/2;i++){const x=a[i],y=a[n-1-i];if(x!==null&&y!==null)l.push(k%2?{g:gi,a:y,b:x}:{g:gi,a:x,b:y})}out.push(l);a.splice(1,0,a.pop())}return out});
+  const m=[];for(let k=0;k<Math.max(...rounds.map(q=>q.length));k++)for(let i=0;i<12;i++)for(const q of rounds)if(q[k]?.[i])m.push(q[k][i]);
+  D.cup={names,groups,m,ko:{},lot:shuffle(names.map((_,i)=>i))};save();
+}
+function table(gi){
+  const c=D.cup,t=c.groups[gi].map(id=>({id,n:0,v:0,f:0,a:0}));
+  const at=id=>t.find(q=>q.id===id),ms=c.m.filter(m=>m.g===gi&&m.r);
+  for(const m of ms){const x=at(m.a),y=at(m.b),[p,q]=m.r;x.n++;y.n++;x.f+=p;x.a+=q;y.f+=q;y.a+=p;p>q?x.v++:y.v++}
+  const cmp=(x,y)=>y.v-x.v||(y.f-y.a)-(x.f-x.a)||y.f-x.f;
+  t.sort((x,y)=>cmp(x,y)||c.lot[x.id]-c.lot[y.id]);
+  for(let i=0;i<t.length-1;i++)if(!cmp(t[i],t[i+1])&&t.filter(q=>!cmp(q,t[i])).length===2){
+    const h=ms.find(m=>[m.a,m.b].includes(t[i].id)&&[m.a,m.b].includes(t[i+1].id));
+    if(h&&(h.r[0]>h.r[1]?h.a:h.b)===t[i+1].id)[t[i],t[i+1]]=[t[i+1],t[i]];i++}
+  return t;
+}
+const through=()=>{const c=D.cup;return c.groups.length>1?2:c.names.length>3?4:2};
+function cupAll(){
+  const c=D.cup,g=c.groups.length,done=c.m.every(m=>m.r),T=c.groups.map((_,i)=>table(i)),ko=[];
+  const pos=(q,k)=>done?{id:T[q][k].id}:{t:`${PLACE[k]} ${g>1?'i grupp '+GR[q]:'i gruppen'}`};
+  const add=(key,label,a,b)=>{const s=c.ko[key],r=s&&a.id!=null&&b.id!=null&&s.a===a.id&&s.b===b.id?s.r:null;
+    ko.push({key,label,a,b,r});const w=r&&(r[0]>r[1]?a:b),l=r&&(r[0]>r[1]?b:a);
+    return[w||{t:'Vinnare '+label.toLowerCase()},l||{t:'Förlorare '+label.toLowerCase()}]};
+  let S;
+  if(g===4){const Q=[[0,1],[2,3],[1,0],[3,2]].map(([x,y],i)=>add('Q'+i,'Kvartsfinal '+(i+1),pos(x,0),pos(y,1))[0]);S=[[Q[0],Q[1]],[Q[2],Q[3]]]}
+  else if(g===2)S=[[pos(0,0),pos(1,1)],[pos(1,0),pos(0,1)]];
+  else if(c.names.length>3)S=[[pos(0,0),pos(0,3)],[pos(0,1),pos(0,2)]];
+  let F=[pos(0,0),pos(0,1)];
+  if(S){const x=S.map((q,i)=>add('S'+i,'Semifinal '+(i+1),...q));add('B','Bronsmatch',x[0][1],x[1][1]);F=[x[0][0],x[1][0]]}
+  const champ=add('F','Final',...F);
+  const gm=c.m.map((m,i)=>({key:'g'+i,label:g>1?'Grupp '+GR[m.g]:'Gruppspel',a:{id:m.a},b:{id:m.b},r:m.r||null}));
+  return{gm,ko,all:[...gm,...ko],T,done,champ};
+}
+const find=key=>cupAll().all.find(m=>m.key===key);
+function setRes(key,r){
+  if(key[0]==='g'){const m=D.cup.m[+key.slice(1)];r?m.r=r:delete m.r}
+  else if(r){const m=find(key);D.cup.ko[key]={a:m.a.id,b:m.b.id,r}}else delete D.cup.ko[key];
+  save();
+}
+const row=m=>{const ok=m.a.id!=null&&m.b.id!=null,c=i=>m.r&&m.r[i]<m.r[1-i]?'l':'';
+  return`<button class="row" data-m="${m.key}" ${ok?'':'disabled'}><span class="${c(0)}">${nm(m.a)}</span><b>${m.r?m.r.join('–'):'mot'}</b><span class="${c(1)}">${nm(m.b)}</span></button>`};
+function setup(){
+  $('cup').innerHTML=`<h2>Ny cup</h2><label for="names">Skriv alla namn, ett på varje rad.</label><textarea id="names" autocomplete="off" spellcheck="false" placeholder="Namn 1&#10;Namn 2&#10;Namn 3">${esc(D.names||'')}</textarea><div id="opt"></div><button class="go" id="mk">Lotta cupen</button>`;
+  $('names').oninput=()=>{D.names=$('names').value;save();opt()};
+  $('mk').onclick=()=>{const n=parse($('names').value);if(n.length<3||n.length>24)return $('names').focus();draw(n,fits(n.length,ng)?ng:auto(n.length));tab='tabell';rCup();scrollTo(0,0)};
+  opt();
+}
+function opt(){
+  const n=parse($('names').value).length,g=fits(n,ng)?ng:auto(n);
+  if(n<3||n>24){$('opt').innerHTML=`<p>${n>24?'Max 24 spelare.':n?`${n} namn. Det behövs minst 3.`:'Det behövs minst 3 spelare.'}</p>`;return}
+  const k=sizes(n,g).reduce((a,x)=>a+x*(x-1)/2,0)+koCount(n,g);
+  $('opt').innerHTML=`<div class="seg">${[1,2,4].map(x=>`<button data-g="${x}" aria-pressed="${x===g}" ${fits(n,x)?'':'disabled'}>${x} ${x>1?'grupper':'grupp'}</button>`).join('')}</div><p style="margin-top:10px">${n} spelare och ${k} matcher. Räkna med ungefär ${k*2} minuter på en mobil.</p>`;
+}
+function rCup(){
+  if(!D.cup)return setup();
+  const c=D.cup,A=cupAll(),left=A.all.filter(m=>!m.r),nx=left.filter(m=>m.a.id!=null&&m.b.id!=null),up=through(),win=!left.length;
+  let h=win?`<div class="next"><span>Cupen är avgjord</span><strong>${nm(A.champ[0])} vann cupen!</strong><span>Tvåa: ${nm(A.champ[1])}${(()=>{const b=A.ko.find(m=>m.key==='B');return b?`<br>Trea: ${nm(b.r[0]>b.r[1]?b.a:b.b)}`:''})()}</span></div>`
+    :`<div class="next"><span>Nästa match: ${nx[0].label}</span><strong>${nm(nx[0].a)} mot ${nm(nx[0].b)}</strong><button class="go" data-play="${nx[0].key}">Spela</button><button class="txt" data-m="${nx[0].key}">Skriv in resultat</button><span>${nx[1]?`Gör er redo: ${nm(nx[1].a)} och ${nm(nx[1].b)}. `:''}${left.length>1?left.length+' matcher kvar.':'Sista matchen!'}</span></div>`;
+  h+=`<div class="seg">${[['tabell',c.groups.length>1?'Grupper':'Tabell'],['matcher','Matcher'],['slut','Slutspel']].map(([k,t])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${t}</button>`).join('')}</div>`;
+  if(tab==='tabell')h+=A.T.map((t,i)=>`<div class="box"><h3>${c.groups.length>1?'Grupp '+GR[i]:'Tabell'}</h3><table><thead><tr><th>Namn</th><th>Spelade</th><th>Rundor</th><th>Poäng</th></tr></thead><tbody>${t.map((q,k)=>`<tr class="${k<up?'up':''}"><td>${k+1}. ${esc(c.names[q.id])}</td><td>${q.n}</td><td>${q.f}–${q.a}</td><td class="pt">${q.v*3}</td></tr>`).join('')}</tbody></table></div>`).join('')+`<small>Vinst ger 3 poäng. De ${up===4?'fyra':'två'} främsta${c.groups.length>1?' i varje grupp':''} går vidare. Vid lika poäng räknas skillnad i rundor, vunna rundor, inbördes möte och till sist lotten.</small>`;
+  if(tab==='matcher')h+=c.groups.map((_,i)=>`<div class="box"><h3>${c.groups.length>1?'Grupp '+GR[i]:'Gruppspel'}</h3>${A.gm.filter((_,k)=>c.m[k].g===i).map(row).join('')}</div>`).join('')+'<small>Tryck på en match för att spela den, skriva in resultat eller rätta.</small>';
+  if(tab==='slut')h+=A.ko.map(m=>`<div class="box"><h3>${m.label}</h3>${row(m)}</div>`).join('');
+  h+=`<button class="alt" data-new="1">Ny cup</button>`;
+  $('cup').innerHTML=h;
+}
+function playM(key){const m=find(key);$('sheet').open&&$('sheet').close();dOpen(key,nm(m.a),nm(m.b))}
+function sheet(key){
+  const m=find(key),v=m.r?[...m.r]:[0,0],d=$('sheet');
+  const paint=()=>{d.innerHTML=`<div><h2>${m.label}</h2>${m.r?'':'<button class="wide" data-x="play">Spela på den här mobilen</button><p>Eller skriv in vunna rundor</p>'}${[m.a,m.b].map((p,i)=>`<div class="st"><span>${nm(p)}</span><button data-x="-${i}" aria-label="Färre">−</button><b>${v[i]}</b><button data-x="+${i}" aria-label="Fler">+</button></div>`).join('')}<button class="dark" data-x="ok" ${v[0]===v[1]?'disabled':''}>${v[0]===v[1]?'Det måste finnas en vinnare':'Spara resultat'}</button>${m.r?'<button class="wide" data-x="del">Ta bort resultatet</button>':''}<button data-x="no">Stäng</button></div>`};
+  d.onclick=e=>{const x=e.target.closest('button')?.dataset.x;if(!x)return;
+    if(x==='play')return playM(key);
+    if(x==='no')return d.close();
+    if(x==='ok'||x==='del'){setRes(key,x==='ok'?v:null);d.close();return rCup()}
+    const i=+x[1];v[i]=Math.max(0,Math.min(9,v[i]+(x[0]==='+'?1:-1)));paint()};
+  paint();d.showModal();
+}
+$('cup').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;
+  if(q.play)playM(q.play);else if(q.m)sheet(q.m);else if(q.tab){tab=q.tab;rCup()}else if(q.g){ng=+q.g;opt()}
+  else if(q.new){if(performance.now()<askNew){askNew=0;D.cup=null;save();rCup();scrollTo(0,0)}else{askNew=performance.now()+4000;b.textContent='Tryck igen för att radera cupen'}}};
+$('toCup').onclick=()=>show('cup');
+// Håll skärmen tänd medan man spelar
+let wl=null;
+const awake=async()=>{if(!wl&&view!=='home'&&!document.hidden)try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}catch{}};
+addEventListener('click',awake);document.addEventListener('visibilitychange',awake);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+show('home');
+}
+</script>
+</body>
+</html>
